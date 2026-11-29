@@ -84,7 +84,9 @@
         {#if others.length}
             <section>
                 <h2 class="mb-3 text-title-2 text-on-surface">إعلانات أخرى</h2>
-                <div class="-mx-gutter px-gutter flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar">
+                <div
+                    class="-mx-gutter px-gutter flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar scroll-px-gutter pb-1"
+                >
                     {#each others as other (other.id)}
                         <button
                             type="button"
