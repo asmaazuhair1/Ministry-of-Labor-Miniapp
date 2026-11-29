@@ -71,7 +71,15 @@
                     <h1 class="text-title-1 text-on-surface">{category.title}</h1>
                     <p class="mt-2 text-body text-on-surface-variant">تصفح خدمات هذا التصنيف والتقديم عليها مباشرة.</p>
                 </div>
-                <IconFrame icon={category.icon} size="lg" class="bg-surface-container" />
+                {#if category.logo}
+                    <img
+                        src={category.logo}
+                        alt=""
+                        class="w-20 h-20 shrink-0 rounded-full bg-surface-container object-cover shadow-e1"
+                    />
+                {:else}
+                    <IconFrame icon={category.icon} size="lg" class="bg-surface-container" />
+                {/if}
             </div>
             <div class="relative mt-5 flex items-center gap-3">
                 <span class="w-14 h-1 shrink-0 rounded-pill bg-primary"></span>

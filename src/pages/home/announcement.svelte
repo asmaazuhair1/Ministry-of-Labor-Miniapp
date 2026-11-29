@@ -1,12 +1,10 @@
 <script lang="ts">
-    import AppIcon from "@/components/app-icon.svelte";
     import EmptyState from "@/components/empty-state.svelte";
     import Skeleton from "@/components/loading/skeleton.svelte";
     import EditorialArticle from "@/components/editorial/editorial-article.svelte";
     import { createQuery } from "@/hooks/create-query.svelte";
     import { getCategories } from "@/pages/services/service";
     import { formatArabicDate } from "@/utils/format.util";
-    import { rise, stagger } from "@/utils/motion";
     import { go, goReplace } from "@/utils/navigation";
     import { getAnnouncementById, getAnnouncements } from "./service";
     import type { Announcement } from "@/types/content";
@@ -59,28 +57,6 @@
         icon="megaphone"
         {kicker}
     >
-        {#if item.points?.length}
-            <section class="rounded-hero bg-surface-container p-5 shadow-e1">
-                <h2 class="flex items-center gap-2 text-headline text-on-surface">
-                    <span class="grid place-items-center w-8 h-8 rounded-full bg-primary-container text-primary">
-                        <AppIcon name="list-checks" size={18} weight="bold" />
-                    </span>
-                    ما يهمّك معرفته
-                </h2>
-                <ol class="mt-4 flex flex-col gap-3">
-                    {#each item.points as point, i (i)}
-                        <li class="flex items-start gap-3" in:rise={{ delay: stagger(i + 5) }}>
-                            <span
-                                class="grid place-items-center w-6 h-6 shrink-0 rounded-full bg-primary text-caption font-bold text-on-primary tabular-nums"
-                                >{i + 1}</span
-                            >
-                            <span class="pt-0.5 text-body text-on-surface">{point}</span>
-                        </li>
-                    {/each}
-                </ol>
-            </section>
-        {/if}
-
         {#if others.length}
             <section>
                 <h2 class="mb-3 text-title-2 text-on-surface">إعلانات أخرى</h2>

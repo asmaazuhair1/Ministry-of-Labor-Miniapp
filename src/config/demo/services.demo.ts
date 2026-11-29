@@ -176,7 +176,7 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
     },
     {
         id: "emp-loans",
-        categoryId: "employment",
+        categoryId: "loans",
         title: "خدمة القروض",
         description: "خدمة القروض",
         icon: "hand-coins",

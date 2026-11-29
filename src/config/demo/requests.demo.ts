@@ -157,7 +157,7 @@ export const REQUEST_DETAILS: RequestDetail[] = [
         serviceId: "emp-loans",
         serviceTitle: "خدمة القروض",
         serviceIcon: "hand-coins",
-        categoryId: "employment",
+        categoryId: "loans",
         status: "action-required",
         submittedAt: "2026-10-30T13:45:00",
         stages: [
