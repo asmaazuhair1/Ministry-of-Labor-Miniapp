@@ -75,26 +75,27 @@
                 <IconFrame {icon} size="xl" class="bg-surface-container" />
             </span>
         {/if}
+
+        <!-- Gold arch date stamp, on the photo's top corner -->
+        <span
+            class="absolute top-5 start-gutter grid w-14 h-[72px] place-content-center shape-arch bg-secondary text-center text-on-secondary ring-4 ring-surface shadow-e2"
+            style="view-transition-name: {kind}-date-{id}"
+            in:pop={{ delay: reducedMotion() ? 0 : 220 }}
+        >
+            <span class="absolute inset-1 shape-arch border border-on-secondary/30" aria-hidden="true"></span>
+            <span class="relative mt-1.5 text-title-2 tabular-nums leading-none">{formatArabicDay(date)}</span>
+            <span class="relative mt-0.5 px-0.5 text-caption leading-4 text-on-secondary/90"
+                >{formatArabicMonth(date)}</span
+            >
+        </span>
     </div>
 
     <!-- Sheet lifting over the photo -->
     <div class="relative -mt-10 rounded-t-hero bg-surface px-gutter pt-7 pb-10">
-        <!-- Gold arch date stamp -->
-        <span
-            class="absolute -top-14 end-gutter grid w-[68px] h-[88px] place-content-center shape-arch bg-secondary text-center text-on-secondary ring-[6px] ring-surface shadow-e2"
-            style="view-transition-name: {kind}-date-{id}"
-            in:pop={{ delay: reducedMotion() ? 0 : 220 }}
-        >
-            <span class="absolute inset-1.5 shape-arch border border-on-secondary/30" aria-hidden="true"></span>
-            <span class="relative mt-2 text-title-1 tabular-nums leading-none">{formatArabicDay(date)}</span>
-            <span class="relative mt-1 px-1 text-caption leading-4 text-on-secondary/90">{formatArabicMonth(date)}</span
-            >
-        </span>
-
         {#if kicker}
-            <p class="pe-20 text-label text-primary" in:rise>{kicker}</p>
+            <p class="text-label text-primary" in:rise>{kicker}</p>
         {/if}
-        <h1 class="mt-1 pe-20 text-title-1 text-on-surface" style="view-transition-name: {kind}-title-{id}">{title}</h1>
+        <h1 class="mt-1 text-title-1 text-on-surface" style="view-transition-name: {kind}-title-{id}">{title}</h1>
         <div
             class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-on-surface-muted"
             in:rise={{ delay: stagger(1) }}
