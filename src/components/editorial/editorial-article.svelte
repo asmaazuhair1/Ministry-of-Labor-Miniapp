@@ -1,15 +1,14 @@
 <script lang="ts">
     import type { Snippet } from "svelte";
-    import AppIcon from "@/components/app-icon.svelte";
     import IconFrame from "@/components/ui/icon-frame.svelte";
     import LatticePattern from "@/assets/patterns/lattice-pattern.svelte";
-    import { formatArabicDate, formatArabicDay, formatArabicMonth, readingLabel } from "@/utils/format.util";
+    import { formatArabicDay, formatArabicMonth } from "@/utils/format.util";
     import { pop, reducedMotion, rise, stagger } from "@/utils/motion";
 
     /*
      * Editorial "magazine page" shared by news and announcement details:
      * full-bleed photo with gentle parallax, a content sheet that lifts over it,
-     * and a gold arch date-stamp standing on the sheet's edge (the moment).
+     * and a gold arch date-stamp on the photo's top corner (the moment).
      * Scroll-linked effects are transform-only and rAF-throttled; parallax is off
      * under reduced motion.
      */
@@ -96,19 +95,6 @@
             <p class="text-label text-primary" in:rise>{kicker}</p>
         {/if}
         <h1 class="mt-1 text-title-1 text-on-surface" style="view-transition-name: {kind}-title-{id}">{title}</h1>
-        <div
-            class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-on-surface-muted"
-            in:rise={{ delay: stagger(1) }}
-        >
-            <span class="inline-flex items-center gap-1"
-                ><AppIcon name="calendar" size={14} /> {formatArabicDate(date)}</span
-            >
-            {#if body}
-                <span class="inline-flex items-center gap-1"
-                    ><AppIcon name="clock" size={14} /> {readingLabel(body)}</span
-                >
-            {/if}
-        </div>
 
         {#if lead}
             <p
