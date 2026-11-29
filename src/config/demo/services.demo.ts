@@ -87,7 +87,129 @@ const WF_SIMPLE: ServiceWorkflowStage[] = [
     { key: "result", title: "النتيجة" },
 ];
 
+/** Placeholder application shared by the ministry's bodies until each defines its own form. */
+const GENERIC_REQUEST = {
+    requiredDocuments: ["صورة الهوية الوطنية."],
+    eligibility: ["أن يكون المتقدم عراقي الجنسية."],
+    declarations: ["أقر بأن جميع البيانات المقدمة صحيحة وتحت مسؤوليتي القانونية."],
+    fee: null,
+    processingTime: "تقديري: من ٧ إلى ١٥ يوم عمل",
+    workflow: WF_NO_PAYMENT,
+    schema: [
+        personalSection,
+        {
+            title: "تفاصيل الطلب",
+            fields: [
+                {
+                    name: "details",
+                    label: "وصف الطلب",
+                    type: "textarea",
+                    required: true,
+                    validation: ["required"],
+                },
+            ],
+        },
+    ],
+} satisfies Partial<ServiceDetail>;
+
 export const SERVICE_DETAILS: ServiceDetail[] = [
+    {
+        id: "sp-authority",
+        categoryId: "social-protection",
+        title: "هيئة الحماية الاجتماعية",
+        description: "خدمات المستفيدين من شبكة الحماية الاجتماعية.",
+        icon: "users-three",
+        logo: "/images/services/social-protection-authority.png",
+        availability: "available",
+        popularity: 97,
+        ...GENERIC_REQUEST,
+    },
+    {
+        id: "sp-retirement",
+        categoryId: "social-protection",
+        title: "دائرة التقاعد والضمان الاجتماعي للعاملين",
+        description: "خدمات التقاعد والضمان الاجتماعي للعاملين.",
+        icon: "shield-check",
+        logo: "/images/services/retirement.png",
+        availability: "available",
+        popularity: 96,
+        ...GENERIC_REQUEST,
+    },
+    {
+        id: "emp-labour",
+        categoryId: "employment",
+        title: "دائرة العمل المتميزة",
+        description: "خدمات العمل والتشغيل ودعم الباحثين عن عمل.",
+        icon: "briefcase",
+        logo: "/images/services/employment.png",
+        availability: "available",
+        popularity: 95,
+        ...GENERIC_REQUEST,
+    },
+    {
+        id: "emp-loans",
+        categoryId: "employment",
+        title: "القروض",
+        description: "خدمات القروض لأصحاب المشاريع المسجلة.",
+        icon: "hand-coins",
+        logo: "/images/services/loans.png",
+        availability: "unavailable",
+        popularity: 80,
+        requiredDocuments: ["صورة الهوية الوطنية.", "وثائق تسجيل المشروع."],
+        eligibility: ["أن يمتلك المتقدم مشروعاً مسجلاً لدى الوزارة."],
+        declarations: ["أقر بأن جميع البيانات المقدمة صحيحة.", "أتعهد بسداد أقساط القرض في مواعيدها."],
+        fee: null,
+        processingTime: "تقديري: من ١٥ إلى ٣٠ يوم عمل",
+        workflow: WF_NO_PAYMENT,
+        schema: [
+            personalSection,
+            {
+                title: "بيانات القرض",
+                fields: [
+                    {
+                        name: "amount",
+                        label: "مبلغ القرض المطلوب (دينار)",
+                        type: "number",
+                        required: true,
+                        validation: ["required", "positiveNumber"],
+                    },
+                ],
+            },
+        ],
+    },
+    {
+        id: "emp-health",
+        categoryId: "employment",
+        title: "المركز الوطني للصحة العامل المهني",
+        description: "خدمات الصحة المهنية للعاملين.",
+        icon: "first-aid-kit",
+        logo: "/images/services/occupational-health.png",
+        availability: "available",
+        popularity: 94,
+        ...GENERIC_REQUEST,
+    },
+    {
+        id: "sp-survivors",
+        categoryId: "social-protection",
+        title: "مديرية العامة السابقة الناجيات الإيزيديات",
+        description: "خدمات الناجيات الإيزيديات.",
+        icon: "hand-heart",
+        logo: "/images/services/yazidi-survivors.png",
+        availability: "available",
+        popularity: 93,
+        ...GENERIC_REQUEST,
+    },
+    {
+        id: "sp-disability",
+        categoryId: "social-protection",
+        title: "هيئة الحقوق الاعاقة والاحتياجات الخاصة",
+        description: "خدمات ذوي الإعاقة والاحتياجات الخاصة.",
+        icon: "wheelchair",
+        logo: "/images/services/disability-rights.png",
+        availability: "available",
+        popularity: 92,
+        ...GENERIC_REQUEST,
+    },
     {
         id: "emp-project-registration",
         categoryId: "employment",
@@ -174,36 +296,6 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
             },
         ],
     },
-    {
-        id: "emp-loans",
-        categoryId: "loans",
-        title: "خدمة القروض",
-        description: "خدمة القروض",
-        icon: "hand-coins",
-        availability: "unavailable",
-        popularity: 80,
-        requiredDocuments: ["صورة الهوية الوطنية.", "وثائق تسجيل المشروع."],
-        eligibility: ["أن يمتلك المتقدم مشروعاً مسجلاً لدى الوزارة."],
-        declarations: ["أقر بأن جميع البيانات المقدمة صحيحة.", "أتعهد بسداد أقساط القرض في مواعيدها."],
-        fee: null,
-        processingTime: "تقديري: من ١٥ إلى ٣٠ يوم عمل",
-        workflow: WF_NO_PAYMENT,
-        schema: [
-            personalSection,
-            {
-                title: "بيانات القرض",
-                fields: [
-                    {
-                        name: "amount",
-                        label: "مبلغ القرض المطلوب (دينار)",
-                        type: "number",
-                        required: true,
-                        validation: ["required", "positiveNumber"],
-                    },
-                ],
-            },
-        ],
-    },
 ];
 
 export const SERVICE_SUMMARIES: ServiceSummary[] = SERVICE_DETAILS.map((s) => ({
@@ -212,6 +304,7 @@ export const SERVICE_SUMMARIES: ServiceSummary[] = SERVICE_DETAILS.map((s) => ({
     title: s.title,
     description: s.description,
     icon: s.icon,
+    logo: s.logo,
     availability: s.availability,
     popularity: s.popularity,
 }));

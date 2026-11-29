@@ -221,7 +221,12 @@
             in:rise
         >
             <div class="flex items-start gap-4 p-4">
-                <IconFrame icon={service.icon} size="md" transitionName="service-icon-{service.id}" />
+                <IconFrame
+                    icon={service.icon}
+                    logo={service.logo}
+                    size="md"
+                    transitionName="service-icon-{service.id}"
+                />
                 <div class="min-w-0 flex-1">
                     <h1 class="text-title-2 text-on-surface">{service.title}</h1>
                     <p class="mt-1.5 text-body text-on-surface-variant">{service.description}</p>

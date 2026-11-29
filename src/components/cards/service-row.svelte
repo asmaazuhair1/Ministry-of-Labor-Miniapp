@@ -22,13 +22,14 @@
 >
     <IconFrame
         icon={service.icon}
+        logo={service.logo}
         size="md"
         tone={closed ? "neutral" : "primary"}
         transitionName="service-icon-{service.id}"
     />
     <span class="min-w-0 flex-1">
         <span class="flex items-center gap-2">
-            <span class="text-headline line-clamp-1 {closed ? 'text-on-surface-variant' : 'text-on-surface'}"
+            <span class="text-headline line-clamp-2 {closed ? 'text-on-surface-variant' : 'text-on-surface'}"
                 >{service.title}</span
             >
             {#if closed}

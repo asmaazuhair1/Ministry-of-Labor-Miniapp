@@ -66,19 +66,21 @@
         <!-- Hero -->
         <header class="relative overflow-hidden rounded-hero bg-primary-container p-5" in:rise>
             <LatticePattern tile={36} class="absolute inset-0 w-full h-full text-primary/10" />
-            <div class="relative flex items-center justify-between gap-4">
-                <h1 class="min-w-0 text-title-1 text-on-surface">{category.title}</h1>
+            <div class="relative grid grid-cols-[auto_1fr] items-center gap-x-3">
                 {#if category.logo}
                     <img
                         src={category.logo}
                         alt=""
-                        class="w-16 h-16 shrink-0 rounded-full bg-surface-container object-cover shadow-e1"
+                        class="w-12 h-12 shrink-0 rounded-full bg-surface-container object-cover shadow-e1"
                     />
                 {:else}
-                    <IconFrame icon={category.icon} size="md" class="bg-surface-container" />
+                    <IconFrame icon={category.icon} size="sm" class="bg-surface-container" />
                 {/if}
+                <h1 class="min-w-0 text-title-1 text-on-surface">{category.title}</h1>
+                <p class="col-start-2 mt-1 text-body text-on-surface-variant">
+                    تصفح خدمات هذا التصنيف والتقديم عليها مباشرة.
+                </p>
             </div>
-            <p class="relative mt-3 text-body text-on-surface-variant">تصفح خدمات هذا التصنيف والتقديم عليها مباشرة.</p>
             <div class="relative mt-5 flex items-center gap-3">
                 <span class="w-14 h-1 shrink-0 rounded-pill bg-primary"></span>
                 <span class="flex items-baseline gap-1.5">

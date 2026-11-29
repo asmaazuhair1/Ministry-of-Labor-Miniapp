@@ -31,7 +31,7 @@
 <button
     type="button"
     onclick={() => onClick(category.id)}
-    class="pressable group flex w-full flex-col last:odd:col-span-2 rounded-card border border-outline-variant bg-surface-container p-2 pb-4 text-center shadow-e1 active:shadow-none"
+    class="pressable group flex w-full flex-col rounded-card border border-outline-variant bg-surface-container p-2 pb-4 text-center shadow-e1 active:shadow-none"
     style="view-transition-name: category-{category.id}"
     aria-label="{category.title}، {total} {arabicCountNoun(total, FORMS)}"
 >
@@ -44,13 +44,13 @@
     </span>
 
     <!-- Emblem resting on the panel's edge -->
-    <span class="relative -mt-9 flex justify-center" aria-hidden="true">
+    <span class="relative -mt-8 flex justify-center" aria-hidden="true">
         <span
-            class="grid place-items-center w-[72px] h-[72px] rounded-full bg-surface-container shadow-e2 ring-4 ring-surface-container transition-transform duration-[var(--duration-base)] ease-[var(--ease-standard)] group-active:scale-95"
+            class="grid place-items-center w-16 h-16 rounded-full bg-surface-container shadow-e2 ring-4 ring-surface-container transition-transform duration-[var(--duration-base)] ease-[var(--ease-standard)] group-active:scale-95"
             in:pop|global={{ delay: reducedMotion() ? 0 : 160 + index * 80 }}
         >
             {#if category.logo}
-                <img src={category.logo} alt="" class="w-full h-full rounded-full object-cover" />
+                <img src={category.logo} alt="" class="w-12 h-12 object-contain" />
             {:else}
                 <AppIcon name={category.icon} size={28} weight="fill" class={ACCENT_TEXT[category.accent]} />
             {/if}
@@ -58,7 +58,7 @@
     </span>
 
     <!-- Name + service count -->
-    <span class="mt-3 block px-1 flex-1 text-headline text-on-surface min-h-[48px]">{category.title}</span>
+    <span class="mt-3 block px-1 text-headline text-on-surface line-clamp-2 min-h-[48px]">{category.title}</span>
     <span
         class="mt-2 inline-flex items-center justify-center gap-1 text-caption text-on-surface-variant"
         aria-hidden="true"

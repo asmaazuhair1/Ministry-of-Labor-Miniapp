@@ -18,6 +18,8 @@ export interface ServiceSummary {
     title: string;
     description: string;
     icon: string;
+    /** Optional emblem image (public path); falls back to `icon` when absent. */
+    logo?: string;
     availability: ServiceAvailability;
     popularity: number;
 }
