@@ -55,7 +55,7 @@
     >
         {#if more.length}
             <section>
-                <h2 class="mb-3 text-title-2 text-on-surface">اقرأ أيضاً</h2>
+                <h2 class="mb-3 text-title-2 text-on-surface">أخبار ذات صلة</h2>
                 <ul class="flex flex-col gap-3">
                     {#each more as item (item.id)}
                         <li>

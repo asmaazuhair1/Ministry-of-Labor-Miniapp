@@ -15,16 +15,6 @@
     const query = createQuery<UserProfile>({ key: "profile", fetcher: getProfile });
     const profile = $derived(query.data ?? null);
 
-    const initials = $derived(
-        profile
-            ? profile.fullName
-                  .split(" ")
-                  .slice(0, 2)
-                  .map((p) => p[0])
-                  .join(" ")
-            : "",
-    );
-
     const SUPPORT: { label: string; icon: string }[] = [
         { label: "مركز المساعدة", icon: "life-buoy" },
         { label: "سياسة الخصوصية", icon: "lock" },
@@ -52,7 +42,7 @@
                         class="relative grid place-items-center w-[72px] h-[92px] shrink-0 shape-arch bg-on-primary/15"
                     >
                         <span class="absolute inset-1.5 shape-arch border border-on-primary/30"></span>
-                        <span class="relative mt-2 text-title-2 text-on-primary">{initials}</span>
+                        <AppIcon name="user" size={36} weight="duotone" class="relative mt-1 text-on-primary" />
                         {#if profile.verified}
                             <span
                                 class="absolute -bottom-1 -start-1 grid place-items-center w-7 h-7 rounded-full bg-secondary text-on-secondary ring-4 ring-primary"
@@ -65,7 +55,7 @@
                     </span>
                     <div class="min-w-0">
                         <h1 class="text-title-2 text-on-primary">{profile.fullName}</h1>
-                        <p class="mt-1 text-label font-normal text-on-primary/85 tracking-wide tabular-nums">
+                        <p class="mt-1 text-headline font-normal text-on-primary/85 tracking-wide tabular-nums">
                             <span dir="ltr">{profile.phone}</span>
                         </p>
                     </div>
@@ -78,10 +68,10 @@
             <SectionHeader title="الإعدادات" />
             <div class="rounded-card bg-surface-container shadow-e1 divide-y divide-outline-variant">
                 <div class="flex items-center justify-between gap-3 ps-4 pe-3 py-2.5">
-                    <p class="flex items-center gap-2 text-label text-on-surface whitespace-nowrap">
+                    <p class="flex items-center gap-2 text-headline text-on-surface whitespace-nowrap">
                         <AppIcon name="translate" size={18} class="text-on-surface-variant" /> لغة التطبيق
                     </p>
-                    <div class="shrink-0">
+                    <div class="shrink-0 [&_button]:px-3 [&_button]:text-body [&_button]:font-bold">
                         <Tabs
                             items={[
                                 { id: "ar", label: "العربية" },
@@ -101,7 +91,7 @@
                         class="w-full flex items-center gap-3 px-4 min-h-14 text-start transition-colors duration-[var(--duration-fast)] active:bg-surface-container-high"
                     >
                         <AppIcon name={item.icon} size={18} class="shrink-0 text-on-surface-variant" />
-                        <span class="flex-1 text-label text-on-surface">{item.label}</span>
+                        <span class="flex-1 text-headline text-on-surface">{item.label}</span>
                         <AppIcon name="caret-left" size={16} class="shrink-0 text-on-surface-muted" />
                     </button>
                 {/each}
