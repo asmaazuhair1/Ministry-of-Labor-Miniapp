@@ -8,17 +8,22 @@
     import { haptic } from "@/utils/superqi.util";
 
     /*
-     * "Teal Drop" dock — a light, white floating bar. A teal drop sits behind the
-     * active icon and travels to the next tab on a spring: it stretches sideways while
-     * it moves (squash-and-stretch, scaled by the distance still to cover) and settles
-     * back into a circle on arrival, where the icon pops in white and the label turns
-     * teal. Transform/opacity only; instant under reduced motion.
+     * "Wave" dock — a light floating bar whose own top edge lifts into a soft hill
+     * over the active tab, crested with a gold thread and lit from within. Between
+     * tabs the hill travels on a spring, flattening as it moves and rising again on
+     * arrival, while the icons float up and down to meet it. Instant under reduced
+     * motion.
      */
     const items = appConfig.bottomNav;
-    /** Inner horizontal padding of the tab row (px-1.5). */
-    const INSET = 6;
-    /** Drop diameter. */
-    const DROP = 40;
+    const uid = $props.id();
+
+    /** Inner horizontal padding of the tab row (px-3). */
+    const INSET = 12;
+    /** Corner radius, bar height, and the room above it for the hill. */
+    const R = 12;
+    const BAR = 70;
+    const ROOM = 16;
+    const HILL = 14;
 
     function isActive(path: string, current: string): boolean {
         if (path === "/") return current === "/";
@@ -29,18 +34,35 @@
 
     let width = $state(0);
     const slotW = $derived(width ? (width - INSET * 2) / items.length : 0);
-    const x = new Spring(0, { stiffness: 0.14, damping: 0.62 });
+    const cx = new Spring(0, { stiffness: 0.09, damping: 0.72 });
     let placed = false;
 
     $effect(() => {
         if (!slotW || activeIndex < 0) return;
         const slot = document.documentElement.dir === "rtl" ? items.length - 1 - activeIndex : activeIndex;
-        x.set(INSET + slot * slotW + (slotW - DROP) / 2, { instant: !placed || reducedMotion() });
+        cx.set(INSET + (slot + 0.5) * slotW, { instant: !placed || reducedMotion() });
         placed = true;
     });
 
-    // Stretch while travelling: up to 1.7× wide, never squashed below 0.8× tall.
-    const stretch = $derived(slotW ? Math.min(Math.abs(x.target - x.current) / slotW, 1) : 0);
+    // The hill flattens with the distance still to cover and rises on arrival.
+    const travel = $derived(slotW ? Math.min(Math.abs(cx.target - cx.current) / slotW, 1) : 0);
+    const reach = $derived(Math.max(Math.min(40, cx.current - R, width - cx.current - R), 1));
+    const peak = $derived(activeIndex < 0 ? 0 : HILL * Math.min(reach / 36, 1) * (1 - travel * 0.6));
+
+    // Top edge of the bar sits at y = ROOM inside the drawing.
+    const crest = $derived.by(() => {
+        const c = cx.current;
+        const k = reach * 0.5;
+        const top = ROOM - peak;
+        return (
+            `C${c - k} ${ROOM} ${c - k} ${top} ${c} ${top} ` + `C${c + k} ${top} ${c + k} ${ROOM} ${c + reach} ${ROOM}`
+        );
+    });
+    const outline = $derived(
+        `M0 ${ROOM + R} a${R} ${R} 0 0 1 ${R} ${-R} H${cx.current - reach} ${crest} H${width - R} ` +
+            `a${R} ${R} 0 0 1 ${R} ${R} V${ROOM + BAR - R} a${R} ${R} 0 0 1 ${-R} ${R} H${R} ` +
+            `a${R} ${R} 0 0 1 ${-R} ${-R} Z`,
+    );
 
     function navigate(path: string) {
         if ($location === path) return;
@@ -55,46 +77,77 @@
 -->
 <div class="fixed bottom-0 inset-x-0 z-30 flex justify-center pointer-events-none [view-transition-name:bottom-nav]">
     <div class="w-full max-w-[480px] px-1.5" style="padding-bottom: max(12px, env(safe-area-inset-bottom))">
-        <nav
-            class="pointer-events-auto relative h-[74px] rounded-frame border border-outline-variant bg-surface-container shadow-e3"
-            aria-label="التنقل الرئيسي"
-        >
-            <ul
-                class="relative grid h-full px-1.5"
-                style="grid-template-columns: repeat({items.length}, minmax(0, 1fr))"
-                bind:clientWidth={width}
-            >
-                {#if activeIndex >= 0 && slotW}
-                    <!-- Travelling teal drop -->
-                    <span
-                        class="absolute top-[7px] left-0 rounded-full bg-primary shadow-e2 pointer-events-none"
-                        style="width:{DROP}px; height:{DROP}px; transform: translateX({x.current}px) scale({1 +
-                            stretch * 0.7}, {1 - stretch * 0.2})"
-                        aria-hidden="true"
-                    ></span>
-                {/if}
+        <nav class="pointer-events-auto relative h-[70px]" aria-label="التنقل الرئيسي" bind:clientWidth={width}>
+            {#if width}
+                <svg
+                    class="dock pointer-events-none absolute inset-x-0"
+                    style="top: -{ROOM}px"
+                    {width}
+                    height={ROOM + BAR}
+                    fill="none"
+                    aria-hidden="true"
+                >
+                    <defs>
+                        <linearGradient
+                            id="{uid}-thread"
+                            gradientUnits="userSpaceOnUse"
+                            x1={cx.current - reach}
+                            x2={cx.current + reach}
+                            y1="0"
+                            y2="0"
+                        >
+                            <stop offset="0" stop-color="var(--color-secondary)" stop-opacity="0" />
+                            <stop offset="0.3" stop-color="var(--color-secondary)" />
+                            <stop offset="0.7" stop-color="var(--color-secondary)" />
+                            <stop offset="1" stop-color="var(--color-secondary)" stop-opacity="0" />
+                        </linearGradient>
+                        <radialGradient
+                            id="{uid}-light"
+                            gradientUnits="userSpaceOnUse"
+                            cx={cx.current}
+                            cy={ROOM - 2}
+                            r="46"
+                        >
+                            <stop offset="0" stop-color="var(--color-primary-container)" stop-opacity="0.95" />
+                            <stop offset="1" stop-color="var(--color-primary-container)" stop-opacity="0" />
+                        </radialGradient>
+                    </defs>
+                    <path d={outline} fill="var(--color-surface-container)" />
+                    {#if activeIndex >= 0}
+                        <path d={outline} fill="url(#{uid}-light)" />
+                    {/if}
+                    <path d={outline} stroke="var(--color-outline-variant)" stroke-width="1" />
+                    {#if activeIndex >= 0}
+                        <path
+                            d="M{cx.current - reach} {ROOM} {crest}"
+                            stroke="url(#{uid}-thread)"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                        />
+                    {/if}
+                </svg>
+            {/if}
 
+            <ul class="relative grid h-full px-3" style="grid-template-columns: repeat({items.length}, minmax(0, 1fr))">
                 {#each items as item, i (item.path)}
                     {@const active = i === activeIndex}
-                    <li class="relative">
+                    <li>
                         <button
                             type="button"
                             onclick={() => navigate(item.path)}
                             aria-current={active ? "page" : undefined}
                             aria-label={item.label}
-                            class="group relative flex w-full h-full flex-col items-center pt-[7px]"
+                            class="group flex h-full w-full flex-col items-center pt-[11px]"
                         >
-                            <span class="grid h-10 w-10 place-items-center">
+                            <span class="icon grid h-[26px] w-[26px] place-items-center {active ? 'is-active' : ''}">
                                 <span
-                                    class="grid place-items-center transition-colors duration-[var(--duration-fast)] group-active:scale-90 {active
-                                        ? 'icon-pop text-on-primary'
-                                        : 'text-on-surface-variant'}"
+                                    class="transition-transform duration-[var(--duration-fast)] group-active:scale-90"
                                 >
-                                    <AppIcon name={item.icon} size={22} weight={active ? "fill" : "regular"} />
+                                    <AppIcon name={item.icon} size={24} weight={active ? "fill" : "regular"} />
                                 </span>
                             </span>
                             <span
-                                class="mt-0.5 text-caption leading-4 whitespace-nowrap transition-colors duration-[var(--duration-fast)] {active
+                                class="mt-[5px] text-caption leading-4 whitespace-nowrap transition-colors duration-[var(--duration-base)] {active
                                     ? 'font-bold text-primary'
                                     : 'text-on-surface-variant'}"
                                 aria-hidden="true">{item.label}</span
@@ -108,26 +161,23 @@
 </div>
 
 <style>
-    /* The active icon pops in as the drop arrives under it. */
-    .icon-pop {
-        animation: pop var(--duration-slow) var(--ease-spring) 120ms both;
+    .dock {
+        filter: drop-shadow(0 8px 20px rgb(17 27 25 / 0.12));
     }
-    @keyframes pop {
-        0% {
-            transform: scale(0.6) translateY(4px);
-            opacity: 0.4;
-        }
-        60% {
-            transform: scale(1.15) translateY(-1px);
-            opacity: 1;
-        }
-        100% {
-            transform: none;
-        }
+    .icon {
+        color: var(--color-on-surface-variant);
+        transition:
+            transform var(--duration-hero) var(--ease-decelerate),
+            color var(--duration-base) var(--ease-standard);
+    }
+    /* The active icon floats up into the hill. */
+    .icon.is-active {
+        color: var(--color-primary);
+        transform: translateY(-7px) scale(1.08);
     }
     @media (prefers-reduced-motion: reduce) {
-        .icon-pop {
-            animation: none;
+        .icon {
+            transition: none;
         }
     }
 </style>
