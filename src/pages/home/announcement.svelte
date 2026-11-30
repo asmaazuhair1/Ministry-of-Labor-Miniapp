@@ -3,9 +3,8 @@
     import Skeleton from "@/components/loading/skeleton.svelte";
     import EditorialArticle from "@/components/editorial/editorial-article.svelte";
     import { createQuery } from "@/hooks/create-query.svelte";
-    import { formatArabicDate } from "@/utils/format.util";
-    import { go, goReplace } from "@/utils/navigation";
-    import { getAnnouncementById, getAnnouncements } from "./service";
+    import { goReplace } from "@/utils/navigation";
+    import { getAnnouncementById } from "./service";
     import type { Announcement } from "@/types/content";
 
     interface Props {
@@ -17,10 +16,8 @@
         key: "announcement-details",
         fetcher: () => getAnnouncementById(params?.announcementId ?? ""),
     });
-    const allQuery = createQuery<Announcement[]>({ key: "announcements-related", fetcher: getAnnouncements });
 
     const item = $derived(query.data ?? null);
-    const others = $derived((allQuery.data ?? []).filter((a) => a.id !== item?.id).slice(0, 3));
 </script>
 
 {#if query.isLoading}
@@ -51,32 +48,5 @@
         body={item.body}
         image={item.image}
         icon="megaphone"
-    >
-        {#if others.length}
-            <section>
-                <h2 class="mb-3 text-title-2 text-on-surface">إعلانات أخرى</h2>
-                <div
-                    class="-mx-gutter px-gutter flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar scroll-px-gutter pb-1"
-                >
-                    {#each others as other (other.id)}
-                        <button
-                            type="button"
-                            onclick={() => go(`/announcements/${other.id}`)}
-                            class="pressable snap-start shrink-0 w-[70%] overflow-hidden rounded-card bg-surface-container text-start shadow-e1"
-                        >
-                            {#if other.image}
-                                <img src={other.image} alt="" loading="lazy" class="w-full h-24 object-cover" />
-                            {/if}
-                            <span class="block p-3">
-                                <span class="block text-label text-on-surface line-clamp-2">{other.title}</span>
-                                <span class="mt-1 block text-caption text-on-surface-muted"
-                                    >{formatArabicDate(other.date)}</span
-                                >
-                            </span>
-                        </button>
-                    {/each}
-                </div>
-            </section>
-        {/if}
-    </EditorialArticle>
+    />
 {/if}
