@@ -19,10 +19,10 @@
 
 <div class="px-gutter pt-5 pb-8">
     {#if newsQuery.isLoading}
-        <Skeleton class="-mx-gutter -mt-5 h-[88px] rounded-none rounded-b-card" />
+        <Skeleton class="-mx-gutter -mt-5 h-[126px] rounded-none" />
         <div class="mt-5 flex flex-col gap-5">
             {#each Array(3) as _, i (i)}
-                <Skeleton class="h-[300px] rounded-card" />
+                <Skeleton class="h-[236px] rounded-card" />
             {/each}
         </div>
     {:else if !news.length}

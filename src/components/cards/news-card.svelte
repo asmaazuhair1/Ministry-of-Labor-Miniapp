@@ -50,7 +50,7 @@
         : ''}"
 >
     <!-- Photo, ending in a shoreline -->
-    <span class="relative block h-56 overflow-hidden bg-primary-container" aria-hidden="true">
+    <span class="relative block h-40 overflow-hidden bg-primary-container" aria-hidden="true">
         {#if item.image}
             <img
                 src={item.image}
@@ -67,7 +67,7 @@
             </span>
         {/if}
         <svg
-            class="absolute inset-x-0 -bottom-px h-12 w-full"
+            class="absolute inset-x-0 -bottom-px h-9 w-full"
             viewBox="0 0 400 48"
             preserveAspectRatio="none"
             fill="none"
@@ -87,13 +87,13 @@
     </span>
 
     <!-- Date + headline -->
-    <span class="flex items-center gap-4 px-5 pt-1.5 pb-5" aria-hidden="true">
+    <span class="flex items-center gap-4 px-5 pt-0.5 pb-4" aria-hidden="true">
         <span
             class="grid w-14 shrink-0 justify-items-center text-center"
             style="view-transition-name: news-date-{item.id}"
         >
-            <span class="text-display leading-none text-secondary tabular-nums">{formatArabicDay(item.date)}</span>
-            <span class="mt-1.5 text-caption text-on-surface-variant">{formatArabicMonth(item.date)}</span>
+            <span class="text-title-1 leading-none text-secondary tabular-nums">{formatArabicDay(item.date)}</span>
+            <span class="mt-1 text-caption text-on-surface-variant">{formatArabicMonth(item.date)}</span>
         </span>
         <span class="w-px self-stretch bg-outline-variant"></span>
         <span class="min-w-0 flex-1 text-headline text-on-surface" style="view-transition-name: news-title-{item.id}"

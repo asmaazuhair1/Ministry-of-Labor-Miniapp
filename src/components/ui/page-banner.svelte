@@ -1,43 +1,85 @@
 <script lang="ts">
-    import LatticePattern from "@/assets/patterns/lattice-pattern.svelte";
-    import { rise } from "@/utils/motion";
+    import { rise, stagger } from "@/utils/motion";
 
     /*
-     * "Service Board" page banner — a deep-teal, full-width notice board with a faint
-     * shanasheel lattice: the page title (its closing word picked out in soft gold) and
-     * a short description under it. Shared by the services, requests and news pages.
-     *
-     * Full-bleed: it breaks out of the page's `px-gutter pt-5` container with matching
-     * negative margins, so it touches both screen edges and sits flush under the app
-     * header; its own `px-gutter` keeps the text on the same start edge as the cards
-     * below. Straight top edge, soft radius on the bottom corners only.
+     * Page opening. A light sky that ends in a soft horizon, with a gold thread drawn
+     * along its crest. Words only — calm, no ornament.
      */
     interface Props {
-        /** Leading part of the title, e.g. «الخدمات». */
         title: string;
-        /** Highlighted closing word(s) of the title, e.g. «الإلكترونية». */
+        /** Second part of the title, in gold. */
         accent?: string;
-        /** One or two lines describing the page. */
         description?: string;
     }
-    const { title, accent, description }: Props = $props();
+    const { title, accent = "", description = "" }: Props = $props();
+
+    const uid = $props.id();
+
+    const HORIZON = "M0 30 Q50 -10 100 30";
 </script>
 
-<section
-    class="relative -mx-gutter -mt-5 overflow-hidden rounded-b-card bg-primary px-gutter pt-4 pb-5 text-on-primary shadow-e2"
-    in:rise
->
-    <LatticePattern
-        tile={22}
-        class="pointer-events-none absolute inset-0 w-full h-full text-on-primary opacity-[0.08]"
-    />
-    <div class="relative">
-        <h2 class="text-title-2">
+<section class="sky relative -mx-gutter -mt-5 overflow-hidden px-gutter pt-6 pb-12" in:rise>
+    <!-- Words -->
+    <div class="relative z-10">
+        <h2 class="text-title-1 text-on-surface" in:rise|global={{ delay: stagger(1) }}>
             {title}
-            {#if accent}<span class="text-secondary-container">{accent}</span>{/if}
+            {#if accent}<span class="text-secondary">{accent}</span>{/if}
         </h2>
         {#if description}
-            <p class="mt-1.5 text-body opacity-90">{description}</p>
+            <p class="mt-1.5 text-body text-on-surface-variant" in:rise|global={{ delay: stagger(3) }}>{description}</p>
         {/if}
     </div>
+
+    <!-- Horizon -->
+    <svg
+        class="pointer-events-none absolute inset-x-0 -bottom-px h-[30px] w-full"
+        viewBox="0 0 100 30"
+        preserveAspectRatio="none"
+        fill="none"
+        aria-hidden="true"
+    >
+        <defs>
+            <linearGradient id="{uid}-g" x1="0" x2="100" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="var(--color-secondary)" stop-opacity="0.1" />
+                <stop offset="0.55" stop-color="var(--color-secondary)" />
+                <stop offset="1" stop-color="var(--color-secondary)" stop-opacity="0.1" />
+            </linearGradient>
+        </defs>
+        <path d="{HORIZON} Z" fill="var(--color-surface)" />
+        <g class="crest">
+            <path d={HORIZON} stroke="url(#{uid}-g)" stroke-width="1.75" vector-effect="non-scaling-stroke" />
+        </g>
+    </svg>
 </section>
+
+<style>
+    .sky {
+        background:
+            radial-gradient(
+                80% 110% at 0% 100%,
+                color-mix(in srgb, var(--color-primary-container) 95%, transparent),
+                transparent 75%
+            ),
+            linear-gradient(
+                to bottom,
+                var(--color-surface),
+                color-mix(in srgb, var(--color-primary-container) 55%, var(--color-surface))
+            );
+    }
+    .crest {
+        animation: wipe 1300ms var(--ease-standard) 250ms both;
+    }
+    @keyframes wipe {
+        from {
+            clip-path: inset(-6px 0 -6px 100%);
+        }
+        to {
+            clip-path: inset(-6px 0 -6px 0);
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .crest {
+            animation: none;
+        }
+    }
+</style>
