@@ -4,10 +4,9 @@
     import Skeleton from "@/components/loading/skeleton.svelte";
     import Button from "@/components/ui/button.svelte";
     import CountUp from "@/components/ui/count-up.svelte";
-    import IconFrame from "@/components/ui/icon-frame.svelte";
+    import JourneyHeader from "@/components/requests/journey-header.svelte";
     import Sheet from "@/components/ui/sheet.svelte";
     import { STATUS_DEFINITIONS, STATUS_TOKEN_BG, STATUS_TOKEN_TEXT } from "@/config/status.config";
-    import { formatArabicDate } from "@/utils/format.util";
     import { pop, rise, stagger } from "@/utils/motion";
     import { go, goReplace } from "@/utils/navigation";
     import { haptic } from "@/utils/superqi.util";
@@ -28,20 +27,6 @@
     const def = $derived(request ? STATUS_DEFINITIONS[request.status] : null);
     const latestMessage = $derived(request?.messages[request.messages.length - 1]);
     const isOpen = $derived(!!request && request.status !== "completed" && request.status !== "rejected");
-
-    // Reference copy feedback.
-    let copied = $state(false);
-    async function copyReference() {
-        if (!request) return;
-        try {
-            await navigator.clipboard?.writeText(request.reference);
-            haptic("light");
-            copied = true;
-            setTimeout(() => (copied = false), 1600);
-        } catch {
-            // Clipboard unavailable — silently ignore.
-        }
-    }
 
     // Demo payment (no real money moves).
     let payOpen = $state(false);
@@ -70,7 +55,7 @@
 
 {#if query.isLoading}
     <div class="px-gutter pt-5 flex flex-col gap-4">
-        <Skeleton class="h-[176px] rounded-card" />
+        <Skeleton class="h-[264px] rounded-card" />
         <Skeleton class="h-[52px] rounded-card" />
         <Skeleton class="h-[72px] rounded-card" />
         <Skeleton class="h-[260px] rounded-card" />
@@ -85,78 +70,7 @@
     />
 {:else}
     <div class="px-gutter pt-5 pb-8 flex flex-col gap-4">
-        <!-- Summary: service, date, reference and the stage stepper -->
-        <header class="rounded-card border border-outline-variant bg-surface-container p-4 shadow-e1" in:rise>
-            <div class="flex items-start gap-3">
-                <IconFrame icon={request.serviceIcon} size="md" transitionName="request-icon-{request.id}" />
-                <div class="min-w-0 flex-1">
-                    <p class="text-caption text-on-surface-muted">{formatArabicDate(request.submittedAt)}</p>
-                    <h1 class="mt-0.5 text-headline text-on-surface">{request.serviceTitle}</h1>
-                    <button
-                        type="button"
-                        onclick={copyReference}
-                        aria-label="نسخ الرقم المرجعي {request.reference}"
-                        class="pressable mt-1 inline-flex items-center gap-1.5 rounded-chip text-label tracking-wide text-on-surface-variant"
-                    >
-                        <span dir="ltr">{request.reference}</span>
-                        {#if copied}
-                            <span class="inline-flex text-success" in:pop
-                                ><AppIcon name="check" size={14} weight="bold" /></span
-                            >
-                        {:else}
-                            <AppIcon name="files" size={14} class="text-on-surface-muted" />
-                        {/if}
-                    </button>
-                </div>
-            </div>
-
-            <!-- Stepper -->
-            <ol class="mt-5 flex items-start" aria-label="مراحل المعاملة">
-                {#each request.stages as stage, s (stage.key)}
-                    <li
-                        class="relative flex flex-1 flex-col items-center text-center"
-                        aria-current={stage.state === "current" ? "step" : undefined}
-                    >
-                        {#if s > 0}
-                            <span
-                                class="absolute top-3.5 end-1/2 w-full h-0.5 -translate-y-1/2 {stage.state ===
-                                'upcoming'
-                                    ? 'bg-outline-variant'
-                                    : 'bg-primary'}"
-                                aria-hidden="true"
-                            ></span>
-                        {/if}
-                        {#if stage.state === "done"}
-                            <span
-                                class="relative z-[1] grid w-7 h-7 place-items-center rounded-full bg-primary text-on-primary"
-                            >
-                                <AppIcon name="check" size={14} weight="bold" />
-                            </span>
-                        {:else if stage.state === "current"}
-                            <span class="relative z-[1] grid w-7 h-7 place-items-center">
-                                <span class="halo absolute inset-0 rounded-full bg-secondary"></span>
-                                <span
-                                    class="relative grid w-7 h-7 place-items-center rounded-full bg-secondary text-label text-on-primary ring-4 ring-secondary-container"
-                                    >{s + 1}</span
-                                >
-                            </span>
-                        {:else}
-                            <span
-                                class="relative z-[1] grid w-7 h-7 place-items-center rounded-full border-2 border-outline-variant bg-surface-container text-label text-on-surface-muted"
-                                >{s + 1}</span
-                            >
-                        {/if}
-                        <span
-                            class="mt-2 px-0.5 text-caption line-clamp-2 {stage.state === 'current'
-                                ? 'font-bold text-secondary'
-                                : stage.state === 'done'
-                                  ? 'text-on-surface'
-                                  : 'text-on-surface-muted'}">{stage.title}</span
-                        >
-                    </li>
-                {/each}
-            </ol>
-        </header>
+        <JourneyHeader {request} />
 
         <!-- Where the request stands now -->
         {#if paidNow}
@@ -395,24 +309,3 @@
         <Button variant="ghost" block class="mt-4" onclick={() => (helpOpen = false)}>إغلاق</Button>
     </Sheet>
 {/if}
-
-<style>
-    .halo {
-        animation: halo 1.8s var(--ease-standard) infinite;
-    }
-    @keyframes halo {
-        0% {
-            transform: scale(1);
-            opacity: 0.4;
-        }
-        100% {
-            transform: scale(1.9);
-            opacity: 0;
-        }
-    }
-    @media (prefers-reduced-motion: reduce) {
-        .halo {
-            animation: none;
-        }
-    }
-</style>
