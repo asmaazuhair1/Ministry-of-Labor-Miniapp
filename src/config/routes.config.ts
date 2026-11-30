@@ -7,6 +7,10 @@ import RequestsPage from "@/pages/requests/index.svelte";
 import RequestDetailsPage from "@/pages/requests/details.svelte";
 import AccountPage from "@/pages/account/index.svelte";
 import EditProfilePage from "@/pages/account/edit.svelte";
+import HelpPage from "@/pages/account/help.svelte";
+import PrivacyPage from "@/pages/account/privacy.svelte";
+import TermsPage from "@/pages/account/terms.svelte";
+import AboutPage from "@/pages/account/about.svelte";
 import NotificationsPage from "@/pages/notifications/index.svelte";
 import NewsListPage from "@/pages/news/index.svelte";
 import NewsDetailsPage from "@/pages/home/news.svelte";
@@ -130,6 +134,54 @@ export const routes: RouteConfig[] = [
             showLogo: false,
             showBell: false,
             pageTitle: "تعديل البيانات الشخصية",
+        },
+    },
+    {
+        path: "/account/help",
+        component: HelpPage,
+        layout: {
+            showLayout: true,
+            showBottomNav: false,
+            showBackButton: true,
+            showLogo: false,
+            showBell: false,
+            pageTitle: "مركز المساعدة",
+        },
+    },
+    {
+        path: "/account/privacy",
+        component: PrivacyPage,
+        layout: {
+            showLayout: true,
+            showBottomNav: false,
+            showBackButton: true,
+            showLogo: false,
+            showBell: false,
+            pageTitle: "سياسة الخصوصية",
+        },
+    },
+    {
+        path: "/account/terms",
+        component: TermsPage,
+        layout: {
+            showLayout: true,
+            showBottomNav: false,
+            showBackButton: true,
+            showLogo: false,
+            showBell: false,
+            pageTitle: "الشروط والأحكام",
+        },
+    },
+    {
+        path: "/account/about",
+        component: AboutPage,
+        layout: {
+            showLayout: true,
+            showBottomNav: false,
+            showBackButton: true,
+            showLogo: false,
+            showBell: false,
+            pageTitle: "حول التطبيق",
         },
     },
     {

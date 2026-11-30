@@ -2,9 +2,9 @@
     import AppIcon from "@/components/app-icon.svelte";
     import Skeleton from "@/components/loading/skeleton.svelte";
     import { createQuery } from "@/hooks/create-query.svelte";
-    import { showAlert } from "@/store/alert-state";
     import { appLanguage, setLanguage, type AppLanguage } from "@/store/language-state";
     import { pop, rise, stagger } from "@/utils/motion";
+    import { go } from "@/utils/navigation";
     import { haptic } from "@/utils/superqi.util";
     import { getProfile } from "./service";
     import type { UserProfile } from "@/types/profile";
@@ -21,25 +21,12 @@
         { id: "ku", label: "کوردی" },
     ];
 
-    const ROWS: { label: string; hint: string; icon: string; message?: string }[] = [
-        { label: "مركز المساعدة", hint: "إجابات سريعة", icon: "question" },
-        { label: "سياسة الخصوصية", hint: "حماية بياناتك", icon: "lock" },
-        { label: "الشروط والأحكام", hint: "شروط الاستخدام", icon: "file-text" },
-        {
-            label: "حول التطبيق",
-            hint: "الإصدار 1.0.0",
-            icon: "info",
-            message: "تطبيق وزارة العمل والشؤون الاجتماعية، الإصدار 1.0.0 (نسخة تجريبية).",
-        },
+    const ROWS: { label: string; hint: string; icon: string; path: string }[] = [
+        { label: "مركز المساعدة", hint: "إجابات سريعة", icon: "question", path: "/account/help" },
+        { label: "سياسة الخصوصية", hint: "حماية بياناتك", icon: "lock", path: "/account/privacy" },
+        { label: "الشروط والأحكام", hint: "شروط الاستخدام", icon: "file-text", path: "/account/terms" },
+        { label: "حول التطبيق", hint: "الإصدار 1.0.0", icon: "info", path: "/account/about" },
     ];
-
-    function open(row: (typeof ROWS)[number]) {
-        showAlert({
-            variant: "info",
-            title: row.label,
-            message: row.message ?? "هذه الميزة غير متاحة في النسخة التجريبية.",
-        });
-    }
 
     function choose(id: AppLanguage) {
         if (id === $appLanguage) return;
@@ -167,7 +154,7 @@
                 {#each ROWS as row, i (row.label)}
                     <button
                         type="button"
-                        onclick={() => open(row)}
+                        onclick={() => go(row.path)}
                         in:rise|global={{ delay: stagger(i + 2) }}
                         class="group flex min-h-16 w-full items-center gap-3 px-3.5 py-2.5 text-start transition-colors duration-[var(--duration-fast)] active:bg-primary-container/30"
                     >
