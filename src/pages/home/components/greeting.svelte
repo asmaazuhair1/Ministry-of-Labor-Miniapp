@@ -1,34 +1,47 @@
 <script lang="ts">
-    import { fly, fade } from "svelte/transition";
+    import { Tween } from "svelte/motion";
+    import { fade } from "svelte/transition";
     import AppIcon from "@/components/app-icon.svelte";
-    import LatticePattern from "@/assets/patterns/lattice-pattern.svelte";
     import { unreadCount } from "@/store/notifications-state";
-    import { duration, easing, pop, reducedMotion, stagger } from "@/utils/motion";
+    import { duration, easing, pop, reducedMotion, rise, stagger } from "@/utils/motion";
     import { go } from "@/utils/navigation";
 
     /*
-     * "Seal Card" greeting — a light card with a faint shanasheel watermark. The
-     * ministry logo sits in an official double-ring seal, the greeting words rise
-     * one by one, the name is revealed from behind a mask, and the bell rings once
-     * when something is unread.
-     * Every motion runs once and settles; reduced motion shows the final state.
+     * "Horizon" greeting — no box: the sky of this moment, ending in a soft curved
+     * horizon. A sun (or a moon at night) travels the curve from the right to where
+     * the day really is, leaving a thin lit trail. The emblem keeps the splash's two
+     * embracing threads. Everything plays once and settles.
      */
     interface Props {
         name: string;
     }
     const { name }: Props = $props();
 
-    const hour = new Date().getHours();
-    const salutation = (hour >= 4 && hour < 12 ? "صباح الخير،" : "مساء الخير،").split(" ");
+    const now = new Date();
+    const hours = now.getHours() + now.getMinutes() / 60;
+    const salutation = hours >= 4 && hours < 12 ? "صباح الخير" : "مساء الخير";
+    const isDay = hours >= 6 && hours < 18;
+    const today = new Intl.DateTimeFormat("ar-IQ", { weekday: "long", day: "numeric", month: "long" }).format(now);
 
-    // The seal pops in gently.
-    function rise(node: Element) {
-        if (reducedMotion()) return fade(node, { duration: 120 });
-        return fly(node, { y: 10, opacity: 0, duration: duration("slow"), easing: easing("decelerate"), delay: 80 });
-    }
+    // Where the sun/moon is along its path (0 = rising, right → 1 = setting, left),
+    // kept off the very edges so it is always fully visible.
+    const raw = isDay ? (hours - 6) / 12 : ((hours + 6) % 24) / 12;
+    const at = 0.06 + raw * 0.88;
+
+    const p = new Tween(reducedMotion() ? at : 0.02, { duration: 1500, easing: easing("decelerate") });
+    $effect(() => {
+        p.set(at, { delay: reducedMotion() ? 0 : 250, duration: reducedMotion() ? 0 : 1500 });
+    });
+
+    /* Horizon: a quadratic hill in a 100×40 box (x is linear along it). */
+    const EDGE = 34;
+    const CREST = -14;
+    const yAt = (t: number) => EDGE * ((1 - t) ** 2 + t ** 2) + 2 * t * (1 - t) * CREST;
+    const HILL = `M0 ${EDGE} Q50 ${CREST} 100 ${EDGE}`;
+
     // Mask reveal: content slides up from behind its own clip box.
     function reveal(node: Element, { delay = 0 } = {}) {
-        if (reducedMotion()) return fade(node, { duration: 120, delay });
+        if (reducedMotion()) return fade(node, { duration: 120 });
         return {
             delay,
             duration: duration("slow"),
@@ -38,89 +51,151 @@
     }
 </script>
 
-<header class="relative overflow-hidden rounded-card border border-outline-variant bg-surface-container p-4 shadow-e1">
-    <!-- Faint shanasheel watermark on the far edge -->
-    <span class="pointer-events-none absolute inset-y-0 end-0 w-28 text-primary opacity-[0.07]" aria-hidden="true">
-        <LatticePattern tile={22} class="absolute inset-0 w-full h-full" />
-    </span>
-
-    <div class="relative flex items-center gap-4">
-        <!-- Official seal: logo inside a double ring -->
-        <span
-            class="relative grid shrink-0 place-items-center w-16 h-16 rounded-full bg-primary-container"
-            aria-hidden="true"
-            in:rise
-        >
-            <span class="absolute inset-1 rounded-full border border-dashed border-primary/30"></span>
-            <span class="grid place-items-center w-12 h-12 rounded-full bg-surface-container shadow-e1">
-                <img src="/logo.png" alt="" class="w-10 h-10 object-contain" />
-            </span>
+<header class="sky relative -mx-gutter -mt-5 overflow-hidden px-gutter pt-5 {isDay ? 'is-day' : 'is-night'}">
+    <div class="relative z-10 flex items-center gap-3.5">
+        <!-- Emblem in its embrace -->
+        <span class="relative grid h-[60px] w-[60px] shrink-0 place-items-center" aria-hidden="true">
+            <svg class="absolute inset-0 h-full w-full" viewBox="0 0 60 60" fill="none" stroke-linecap="round">
+                <path
+                    class="arm"
+                    pathLength="1"
+                    d="M58 4 C48 1 40 3 30 3 A27 27 0 0 0 30 57"
+                    stroke="var(--color-primary)"
+                    stroke-width="1.5"
+                />
+                <path
+                    class="arm"
+                    pathLength="1"
+                    d="M2 4 C12 1 20 3 30 3 A27 27 0 0 1 30 57"
+                    stroke="var(--color-secondary)"
+                    stroke-width="1.5"
+                />
+            </svg>
+            <img src="/logo.png" alt="" draggable="false" class="h-11 w-11 object-contain" />
         </span>
 
         <div class="min-w-0 flex-1">
-            <p class="flex flex-wrap gap-x-1 text-body text-on-surface-variant" aria-label={salutation.join(" ")}>
-                {#each salutation as word, i (i)}
-                    <span
-                        class="inline-block"
-                        in:fly|global={{
-                            y: 8,
-                            opacity: 0,
-                            duration: duration("base"),
-                            easing: easing("decelerate"),
-                            delay: reducedMotion() ? 0 : stagger(i, 160),
-                        }}
-                        aria-hidden="true">{word}</span
-                    >
-                {/each}
-            </p>
-            <h1 class="overflow-hidden text-title-2 text-on-surface">
-                <span class="block truncate" in:reveal={{ delay: reducedMotion() ? 0 : 280 }}>{name}</span>
+            <p class="text-body text-on-surface-variant" in:rise|global={{ delay: stagger(1), y: 8 }}>{salutation}</p>
+            <h1 class="overflow-hidden text-title-1 text-on-surface">
+                <span class="block truncate" in:reveal={{ delay: reducedMotion() ? 0 : 220 }}>{name}</span>
             </h1>
+            <p class="text-caption text-on-surface-variant" in:rise|global={{ delay: stagger(6), y: 8 }}>{today}</p>
         </div>
 
         <button
             type="button"
             onclick={() => go("/notifications")}
             aria-label={$unreadCount ? `الإشعارات، ${$unreadCount} غير مقروءة` : "الإشعارات"}
-            class="pressable relative grid shrink-0 place-items-center w-12 h-12 rounded-frame bg-surface-container-high text-on-surface active:bg-primary-container"
+            class="pressable relative grid h-12 w-12 shrink-0 place-items-center rounded-frame bg-surface-container text-on-surface shadow-e1 active:bg-primary-container"
         >
             <span class={$unreadCount ? "bell-ring" : ""}><AppIcon name="bell" size={22} /></span>
             {#if $unreadCount}
                 <span
-                    class="absolute -top-1.5 -end-1.5 grid place-items-center min-w-5 h-5 rounded-full bg-danger px-1 text-caption font-bold leading-none text-on-primary ring-2 ring-surface-container tabular-nums"
+                    class="absolute -top-1.5 -end-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-secondary px-1 text-caption font-bold leading-none text-on-secondary tabular-nums ring-2 ring-surface"
                     in:pop|global={{ delay: reducedMotion() ? 0 : 520 }}
                     aria-hidden="true">{$unreadCount}</span
                 >
             {/if}
         </button>
     </div>
+
+    <!-- Horizon -->
+    <div class="relative -mx-gutter mt-4 h-10" aria-hidden="true">
+        <span class="halo absolute" style="left:{(1 - p.current) * 100}%; top:{yAt(p.current)}px"></span>
+        <svg class="absolute inset-0 h-full w-full" viewBox="0 0 100 40" preserveAspectRatio="none" fill="none">
+            <path d="{HILL} V40 H0 Z" fill="var(--color-surface)" />
+            <path
+                d={HILL}
+                stroke="var(--color-on-surface)"
+                stroke-opacity="0.12"
+                stroke-width="1"
+                vector-effect="non-scaling-stroke"
+            />
+        </svg>
+        <!-- Lit trail: what has passed of the day / night -->
+        <svg
+            class="absolute inset-0 h-full w-full"
+            viewBox="0 0 100 40"
+            preserveAspectRatio="none"
+            fill="none"
+            style="clip-path: inset(-4px 0 0 {(1 - p.current) * 100}%)"
+        >
+            <path d={HILL} class="trail" stroke-width="1.75" vector-effect="non-scaling-stroke" />
+        </svg>
+        <span class="body absolute" style="left:{(1 - p.current) * 100}%; top:{yAt(p.current)}px"></span>
+    </div>
 </header>
 
 <style>
+    .sky {
+        --light: var(--color-secondary);
+        --tint: color-mix(in srgb, var(--color-secondary-container) 85%, var(--color-surface));
+        background: linear-gradient(to bottom, var(--color-surface), var(--tint));
+    }
+    .is-night {
+        --light: var(--color-primary);
+        --tint: color-mix(in srgb, var(--color-primary-container) 90%, var(--color-surface));
+    }
+    .arm {
+        stroke-dasharray: 1 1.02;
+        animation: embrace 1100ms cubic-bezier(0.45, 0.05, 0.15, 1) 120ms both;
+    }
+    .trail {
+        stroke: var(--light);
+    }
+    .halo {
+        width: 120px;
+        height: 120px;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        background: radial-gradient(circle, color-mix(in srgb, var(--light) 28%, transparent), transparent 68%);
+        animation: glow 6s ease-in-out 2s infinite;
+    }
+    .body {
+        width: 14px;
+        height: 14px;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        background: var(--light);
+        box-shadow: 0 0 0 4px var(--color-surface);
+    }
+    /* Night: a crescent, cut by the surface colour. */
+    .is-night .body {
+        background: radial-gradient(circle at 25% 35%, var(--color-surface) 46%, var(--light) 50%);
+    }
     .bell-ring {
         display: inline-block;
         transform-origin: 50% 2px;
-        animation: ring var(--duration-hero) var(--ease-standard) 640ms 1 both;
+        animation: ring var(--duration-hero) var(--ease-standard) 900ms 1 both;
+    }
+    @keyframes embrace {
+        from {
+            stroke-dashoffset: 1.01;
+        }
+    }
+    @keyframes glow {
+        50% {
+            opacity: 0.55;
+        }
     }
     @keyframes ring {
         0%,
         100% {
             transform: rotate(0);
         }
-        20% {
-            transform: rotate(-14deg);
+        25% {
+            transform: rotate(-10deg);
         }
-        40% {
-            transform: rotate(11deg);
+        50% {
+            transform: rotate(7deg);
         }
-        60% {
-            transform: rotate(-7deg);
-        }
-        80% {
-            transform: rotate(3deg);
+        75% {
+            transform: rotate(-3deg);
         }
     }
     @media (prefers-reduced-motion: reduce) {
+        .arm,
+        .halo,
         .bell-ring {
             animation: none;
         }
