@@ -1,174 +1,191 @@
 <script lang="ts">
     import AppIcon from "@/components/app-icon.svelte";
-    import CountUp from "@/components/ui/count-up.svelte";
     import { appConfig } from "@/config/app.config";
     import { createQuery } from "@/hooks/create-query.svelte";
-    import { getCategories, getServices } from "@/pages/services/service";
-    import { arabicCountNoun } from "@/utils/format.util";
-    import { rise, stagger } from "@/utils/motion";
+    import { getServices } from "@/pages/services/service";
+    import { pop, reducedMotion, rise, stagger } from "@/utils/motion";
     import { go } from "@/utils/navigation";
-    import type { ServiceCategory, ServiceSummary } from "@/types/services";
+    import type { ServiceSummary } from "@/types/services";
 
     /*
-     * About. The splash's embrace, standing still: teal and gold threads wrap the
-     * emblem, and the page continues quietly under a horizon.
+     * About as an orbit: the ministry's emblem at the centre and its services circling
+     * it very slowly. Each is a doorway into that service. The orbit rests while it is
+     * touched or focused, and stands still under reduced motion.
      */
     const servicesQuery = createQuery<ServiceSummary[]>({ key: "about-services", fetcher: getServices });
-    const categoriesQuery = createQuery<ServiceCategory[]>({ key: "about-categories", fetcher: getCategories });
-    const services = $derived(servicesQuery.data?.length ?? 0);
-    const categories = $derived(categoriesQuery.data?.length ?? 0);
+    const moons = $derived((servicesQuery.data ?? []).filter((s) => s.logo));
 
     const LINKS = [
-        { label: "مركز المساعدة", path: "/account/help" },
-        { label: "سياسة الخصوصية", path: "/account/privacy" },
-        { label: "الشروط والأحكام", path: "/account/terms" },
+        { label: "المساعدة", icon: "chat", path: "/account/help" },
+        { label: "الخصوصية", icon: "lock", path: "/account/privacy" },
+        { label: "الشروط", icon: "scroll", path: "/account/terms" },
     ];
-
-    /* Threads in a 480×260 canvas, emblem at (240, 122). */
-    function thread(side: 1 | -1, i: number) {
-        const r = 66 + i * 7 + (side === 1 ? 0 : 3.5);
-        const edge = 240 + side * 250;
-        const topY = 122 - r - 4 - i * 12;
-        const endY = 122 + 70 + i * 7;
-        return (
-            `M${edge} ${topY} C${240 + side * 150} ${topY} ${240 + side * 110} ${122 - r} 240 ${122 - r} ` +
-            `A${r} ${r} 0 0 ${side === 1 ? 0 : 1} 240 ${122 + r} ` +
-            `C${240 + side * 110} ${122 + r} ${240 + side * 150} ${endY} ${edge} ${endY}`
-        );
-    }
-    const THREADS = [0, 1, 2, 3].flatMap((i) => [
-        { d: thread(1, i), gold: false, i },
-        { d: thread(-1, i), gold: true, i },
-    ]);
 </script>
 
-<div class="pb-10">
-    <header class="sky relative h-[260px] overflow-hidden">
-        <svg
-            class="absolute top-0 left-1/2 h-[260px] w-[480px] -translate-x-1/2"
-            viewBox="0 0 480 260"
-            fill="none"
-            aria-hidden="true"
-        >
-            {#each THREADS as t (t.d)}
-                <path
-                    class="thread"
-                    d={t.d}
-                    pathLength="1"
-                    stroke={t.gold ? "var(--color-secondary)" : "var(--color-primary)"}
-                    stroke-width={t.i === 0 ? 1.75 : 1.25}
-                    stroke-linecap="round"
-                    style="--o:{[0.85, 0.5, 0.32, 0.18][t.i]}; --i:{t.i}"
-                />
-            {/each}
-        </svg>
-        <img
-            src="/logo.png"
-            alt="شعار وزارة العمل والشؤون الاجتماعية"
-            draggable="false"
-            class="emblem absolute top-[76px] left-1/2 h-[92px] w-[92px] object-contain"
-        />
-    </header>
+<div class="overflow-hidden pb-10">
+    <section class="space relative grid place-items-center">
+        <span class="outer" aria-hidden="true"></span>
+        <span class="path" aria-hidden="true"></span>
 
-    <div class="px-gutter">
-        <div class="text-center">
-            <h1 class="text-title-1 text-on-surface" in:rise={{ delay: stagger(2) }}>
-                {appConfig.metadata.ministryName}
-            </h1>
-            <p class="mt-1 text-body text-on-surface-variant" in:rise={{ delay: stagger(3) }}>
-                {appConfig.metadata.country}
-            </p>
-            <p
-                class="mx-auto mt-4 max-w-[320px] text-[14px] leading-[24px] text-on-surface-variant"
-                in:rise={{ delay: stagger(4) }}
-            >
-                تطبيق يجمع خدمات الوزارة في مكان واحد: تقدّم طلبك، وتتابع مراحله، وتطّلع على الأخبار والقوانين.
-            </p>
+        <div class="orbit">
+            {#each moons as service, i (service.id)}
+                <span class="spoke" style="--a:{(360 / moons.length) * i}deg">
+                    <button
+                        type="button"
+                        onclick={() => go(`/services/${service.id}`)}
+                        aria-label={service.title}
+                        class="moon"
+                        in:pop|global={{ delay: reducedMotion() ? 0 : 300 + i * 90 }}
+                    >
+                        <img
+                            src={service.logo}
+                            alt=""
+                            draggable="false"
+                            class="h-full w-full rounded-full object-cover"
+                        />
+                    </button>
+                </span>
+            {/each}
         </div>
 
-        <dl class="mt-7 grid grid-cols-2 text-center" in:rise={{ delay: stagger(5) }}>
-            <div class="flex flex-col-reverse">
-                <dt class="text-caption text-on-surface-variant">
-                    {arabicCountNoun(services, ["خدمة", "خدمتان", "خدمات", "خدمة"])}
-                </dt>
-                <dd class="text-display text-primary"><CountUp value={services} /></dd>
-            </div>
-            <div class="flex flex-col-reverse border-s border-outline-variant">
-                <dt class="text-caption text-on-surface-variant">
-                    {arabicCountNoun(categories, ["تصنيف", "تصنيفان", "تصنيفات", "تصنيفاً"])}
-                </dt>
-                <dd class="text-display text-secondary"><CountUp value={categories} /></dd>
-            </div>
-        </dl>
+        <div class="core grid place-items-center rounded-full bg-surface-container" in:pop={{ delay: 80 }}>
+            <img
+                src="/logo.png"
+                alt="شعار وزارة العمل والشؤون الاجتماعية"
+                draggable="false"
+                class="h-[84%] w-[84%] object-contain"
+            />
+        </div>
+    </section>
 
-        <nav class="mt-8" aria-label="روابط" in:rise={{ delay: stagger(6) }}>
-            <ul class="divide-y divide-outline-variant border-y border-outline-variant">
-                {#each LINKS as link (link.path)}
-                    <li>
-                        <button
-                            type="button"
-                            onclick={() => go(link.path)}
-                            class="group flex min-h-14 w-full items-center gap-3 text-start"
+    <div class="px-gutter text-center">
+        <h1 class="text-title-1 text-on-surface" in:rise={{ delay: stagger(3) }}>{appConfig.metadata.ministryName}</h1>
+        <p
+            class="mx-auto mt-3 max-w-[310px] text-[14px] leading-[24px] text-on-surface-variant"
+            in:rise={{ delay: stagger(5) }}
+        >
+            خدمات الوزارة في مكان واحد: تقدّم طلبك، وتتابع مراحله، وتطّلع على الأخبار والقوانين.
+        </p>
+
+        <ul class="mx-auto mt-8 grid max-w-[320px] grid-cols-3" in:rise={{ delay: stagger(7) }}>
+            {#each LINKS as link (link.path)}
+                <li>
+                    <button
+                        type="button"
+                        onclick={() => go(link.path)}
+                        class="pressable group flex w-full flex-col items-center gap-2 py-1"
+                    >
+                        <span
+                            class="grid h-14 w-14 place-items-center rounded-full bg-primary-container/60 text-primary transition-colors group-active:bg-primary-container"
                         >
-                            <span class="h-1.5 w-1.5 rotate-45 bg-secondary" aria-hidden="true"></span>
-                            <span class="flex-1 text-headline text-on-surface">{link.label}</span>
-                            <span
-                                class="text-primary transition-transform duration-[var(--duration-fast)] group-active:-translate-x-1"
-                            >
-                                <AppIcon name="arrow-left" size={18} />
-                            </span>
-                        </button>
-                    </li>
-                {/each}
-            </ul>
-        </nav>
+                            <AppIcon name={link.icon} size={24} weight="duotone" />
+                        </span>
+                        <span class="text-label text-on-surface">{link.label}</span>
+                    </button>
+                </li>
+            {/each}
+        </ul>
 
-        <p class="mt-6 text-center text-caption text-on-surface-variant" in:rise={{ delay: stagger(7) }}>
-            الإصدار <bdi dir="ltr">1.0.0</bdi> · نسخة تجريبية
+        <p class="mt-9 text-caption text-on-surface-variant">
+            {appConfig.metadata.country} · الإصدار <bdi dir="ltr">1.0.0</bdi> · نسخة تجريبية
         </p>
     </div>
 </div>
 
 <style>
-    .sky {
-        background:
-            radial-gradient(
-                220px 180px at 50% 122px,
-                color-mix(in srgb, var(--color-primary-container) 80%, transparent),
-                transparent
-            ),
-            var(--color-surface);
+    .space {
+        --r: min(37vw, 142px);
+        --moon: 58px;
+        height: calc(var(--r) * 2 + 118px);
+        background: radial-gradient(
+            closest-side,
+            color-mix(in srgb, var(--color-primary-container) 85%, transparent),
+            transparent
+        );
     }
-    .thread {
-        opacity: var(--o);
-        stroke-dasharray: 1 1.02;
-        animation:
-            weave 1400ms cubic-bezier(0.45, 0.05, 0.15, 1) calc(var(--i) * 80ms) both,
-            breathe 8s ease-in-out calc(2s + var(--i) * 500ms) infinite;
+    .core {
+        position: relative;
+        width: calc(var(--r) * 0.92);
+        height: calc(var(--r) * 0.92);
+        box-shadow: 0 10px 40px color-mix(in srgb, var(--color-primary) 18%, transparent);
     }
-    .emblem {
-        transform: translateX(-50%);
-        animation: arrive 800ms var(--ease-decelerate) 450ms both;
+    .path,
+    .outer {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
     }
-    @keyframes weave {
-        from {
-            stroke-dashoffset: 1.01;
+    .path {
+        width: calc(var(--r) * 2);
+        height: calc(var(--r) * 2);
+        border: 1px solid color-mix(in srgb, var(--color-primary) 22%, transparent);
+    }
+    .outer {
+        width: calc(var(--r) * 1.3);
+        height: calc(var(--r) * 1.3);
+        border: 1px dashed color-mix(in srgb, var(--color-secondary) 60%, transparent);
+        animation: spin-back 90s linear infinite;
+    }
+    .orbit {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 0;
+        height: 0;
+        animation: spin 120s linear infinite;
+    }
+    .spoke {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 0;
+        height: 0;
+        transform: rotate(var(--a)) translateY(calc(var(--r) * -1)) rotate(calc(var(--a) * -1));
+    }
+    .moon {
+        position: absolute;
+        left: calc(var(--moon) / -2);
+        top: calc(var(--moon) / -2);
+        width: var(--moon);
+        height: var(--moon);
+        border-radius: 50%;
+        background: var(--color-surface-container);
+        box-shadow:
+            0 0 0 4px var(--color-surface),
+            0 4px 14px rgb(17 27 25 / 0.1);
+        animation: upright 120s linear infinite;
+        transition: scale var(--duration-base) var(--ease-spring);
+    }
+    .moon:active {
+        scale: 1.12;
+    }
+    .space:active .orbit,
+    .space:active .moon,
+    .space:focus-within .orbit,
+    .space:focus-within .moon {
+        animation-play-state: paused;
+    }
+    @keyframes spin {
+        to {
+            transform: rotate(360deg);
         }
     }
-    @keyframes breathe {
-        50% {
-            opacity: calc(var(--o) * 0.55);
+    @keyframes upright {
+        to {
+            rotate: -360deg;
         }
     }
-    @keyframes arrive {
-        from {
-            opacity: 0;
-            scale: 0.92;
+    @keyframes spin-back {
+        to {
+            transform: translate(-50%, -50%) rotate(-360deg);
         }
     }
     @media (prefers-reduced-motion: reduce) {
-        .thread,
-        .emblem {
+        .orbit,
+        .moon,
+        .outer {
             animation: none;
         }
     }

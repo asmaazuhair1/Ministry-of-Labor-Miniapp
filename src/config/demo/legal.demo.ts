@@ -3,12 +3,14 @@
  * wording: replace it with the ministry's approved text before launch.
  */
 export interface LegalChapter {
+    icon: string;
     title: string;
     paragraphs: string[];
 }
 
 export const PRIVACY_CHAPTERS: LegalChapter[] = [
     {
+        icon: "identification-card",
         title: "ما البيانات التي نطلبها؟",
         paragraphs: [
             "البيانات التي تدخلها بنفسك عند تقديم طلب: الاسم ورقم الهاتف وبيانات الهوية والعنوان والمستندات المرفقة.",
@@ -16,14 +18,17 @@ export const PRIVACY_CHAPTERS: LegalChapter[] = [
         ],
     },
     {
+        icon: "target",
         title: "لماذا نستخدمها؟",
         paragraphs: ["لدراسة طلبك ومتابعة مراحله وإشعارك بما يستجد عليه."],
     },
     {
+        icon: "translate",
         title: "ماذا يُحفظ على جهازك؟",
         paragraphs: ["لغة التطبيق التي اخترتها، حتى لا نسألك عنها في كل مرة."],
     },
     {
+        icon: "map-pin",
         title: "الخرائط والموقع",
         paragraphs: [
             "تُحمَّل الخريطة من مزوّد خرائط خارجي، وإذا بحثت عن موقع يُرسَل نص البحث إليه.",
@@ -31,6 +36,7 @@ export const PRIVACY_CHAPTERS: LegalChapter[] = [
         ],
     },
     {
+        icon: "shield-check",
         title: "حقوقك",
         paragraphs: ["يمكنك مراجعة ما قدّمته من صفحة تفاصيل الطلب، وطلب تحديثه ما دام الطلب قيد المعالجة."],
     },
@@ -38,12 +44,14 @@ export const PRIVACY_CHAPTERS: LegalChapter[] = [
 
 export const TERMS_CHAPTERS: LegalChapter[] = [
     {
+        icon: "handshake",
         title: "قبول الشروط",
         paragraphs: [
             "باستخدامك التطبيق فإنك توافق على هذه الشروط. إن لم توافق عليها، يرجى عدم تقديم الطلبات من خلاله.",
         ],
     },
     {
+        icon: "seal-check",
         title: "صحة المعلومات",
         paragraphs: [
             "أنت مسؤول عن صحة البيانات والمستندات التي تقدمها.",
@@ -51,14 +59,17 @@ export const TERMS_CHAPTERS: LegalChapter[] = [
         ],
     },
     {
+        icon: "wallet",
         title: "الرسوم والمدد",
         paragraphs: ["تظهر الرسوم قبل إرسال الطلب. المدد المذكورة تقديرية وقد تختلف بحسب كل معاملة."],
     },
     {
+        icon: "shield-star",
         title: "الاستخدام السليم",
         paragraphs: ["يُستخدم التطبيق لأغراض الخدمة فقط، ولا يجوز تقديم طلبات باسم الغير دون تخويل."],
     },
     {
+        icon: "pencil",
         title: "تعديل الشروط",
         paragraphs: ["قد تُحدَّث هذه الشروط، وتُنشر النسخة الأحدث في هذه الصفحة."],
     },
