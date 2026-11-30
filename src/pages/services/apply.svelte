@@ -3,13 +3,12 @@
     import AppIcon from "@/components/app-icon.svelte";
     import EmptyState from "@/components/empty-state.svelte";
     import Skeleton from "@/components/loading/skeleton.svelte";
-    import SafeArea from "@/components/safe-area.svelte";
     import Button from "@/components/ui/button.svelte";
-    import CountUp from "@/components/ui/count-up.svelte";
-    import IconFrame from "@/components/ui/icon-frame.svelte";
     import Sheet from "@/components/ui/sheet.svelte";
     import SuccessMark from "@/components/ui/success-mark.svelte";
     import { fieldClass } from "./components/field-styles";
+    import SubmitDock from "./components/submit-dock.svelte";
+    import ServiceHero from "./components/service-hero.svelte";
     import FileUpload from "./components/file-upload.svelte";
     import SearchableSelect from "./components/searchable-select.svelte";
     import ChoiceOption from "./components/choice-option.svelte";
@@ -84,6 +83,14 @@
             (PRIOR_PLEDGE_OPTIONS.find((o) => o.value === priorPledge)?.fee ?? 0) +
             (EDUCATION_OPTIONS.find((o) => o.value === education)?.fee ?? 0) +
             (hasWorkers ? (WORKERS_OPTION.fee ?? 0) : 0),
+    );
+
+    // Required answers: text fields, files, plus location, two choices and the pledge.
+    const REQUIRED_COUNT = TEXT_FIELDS.length + FILE_FIELDS.length + 4;
+    const filledCount = $derived(
+        TEXT_FIELDS.filter((n) => values[n].trim()).length +
+            FILE_FIELDS.filter((n) => files[n]).length +
+            [location, priorPledge, education, legalPledge].filter(Boolean).length,
     );
 
     function setValue(name: string, value: string) {
@@ -179,11 +186,7 @@
 
 {#if query.isLoading}
     <div class="px-gutter pt-5 flex flex-col gap-4">
-        <div class="flex flex-col items-center gap-4 py-4">
-            <Skeleton shape="arch" class="w-24 h-[120px]" />
-            <Skeleton class="h-7 w-3/4" />
-            <Skeleton class="h-4 w-full" />
-        </div>
+        <Skeleton class="h-[208px] rounded-frame" />
         <Skeleton class="h-[420px] rounded-frame" />
     </div>
 {:else if !service}
@@ -215,37 +218,7 @@
     </div>
 {:else}
     <div class="px-gutter pt-4 pb-40">
-        <!-- Service summary card -->
-        <header
-            class="mb-4 overflow-hidden rounded-frame bg-surface-container shadow-e1 border-t-4 border-primary"
-            in:rise
-        >
-            <div class="flex items-start gap-4 p-4">
-                <IconFrame
-                    icon={service.icon}
-                    logo={service.logo}
-                    size="md"
-                    transitionName="service-icon-{service.id}"
-                />
-                <div class="min-w-0 flex-1">
-                    <h1 class="text-title-2 text-on-surface">{service.title}</h1>
-                    <p class="mt-1.5 text-body text-on-surface-variant">{service.description}</p>
-                </div>
-            </div>
-            <div class="flex items-center gap-3 border-t border-outline-variant bg-surface-container-high/60 px-4 py-3">
-                {#if categoryTitle}
-                    <span class="flex min-w-0 flex-1 items-center gap-1.5 text-label text-on-surface">
-                        <AppIcon name="tag" size={18} weight="fill" class="shrink-0 text-primary" />
-                        <span class="truncate">{categoryTitle}</span>
-                    </span>
-                    <span class="h-6 w-px shrink-0 bg-outline" aria-hidden="true"></span>
-                {/if}
-                <span class="flex shrink-0 items-center gap-1.5 text-label text-on-surface">
-                    <AppIcon name="money" size={20} weight="fill" class="text-primary" />
-                    <span class="tabular-nums">{money(BASE_FEE)}</span>
-                </span>
-            </div>
-        </header>
+        <ServiceHero {service} {categoryTitle} fee={BASE_FEE} />
 
         <form
             novalidate
@@ -456,21 +429,8 @@
                 </div>
             </section>
 
-            <!-- Sticky action bar (thumb zone): live total + the one primary action -->
-            <SafeArea bottom class="fixed bottom-0 inset-x-0 z-30 flex justify-center pointer-events-none">
-                <div
-                    class="pointer-events-auto w-full max-w-[480px] flex items-center gap-4 rounded-t-frame bg-surface-container px-gutter pt-4 pb-4 shadow-e4"
-                >
-                    <div class="min-w-0">
-                        <p class="text-caption text-on-surface-muted">المبلغ</p>
-                        <p class="text-title-2 text-on-surface whitespace-nowrap">
-                            <CountUp value={total} />
-                            <span class="text-label">د.ع</span>
-                        </p>
-                    </div>
-                    <Button type="submit" size="lg" class="rounded-frame flex-1" {shake}>إرسال الطلب</Button>
-                </div>
-            </SafeArea>
+            <!-- Floating submit dock (thumb zone): live total, form progress, one action -->
+            <SubmitDock {total} done={filledCount} required={REQUIRED_COUNT} {shake} />
         </form>
     </div>
 

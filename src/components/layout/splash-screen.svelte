@@ -1,27 +1,25 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import LatticePattern from "@/assets/patterns/lattice-pattern.svelte";
     import { appConfig } from "@/config/app.config";
     import { reducedMotion } from "@/utils/motion";
 
     /*
-     * "Arch Unveil" splash. A choreographed opening (~2s) built from short
-     * steps, each ≤600ms, transform/opacity/stroke only:
-     *   lattice fades in → arch outline draws → arch fills with light →
-     *   logo pops in → name rises word by word → loader line fills → the arch
-     *   zooms forward as the splash fades, like stepping through the door.
-     * Tap anywhere to skip. Reduced motion: static frame, short hold, fade.
+     * "Embrace" splash. On the app's own light surface, two bundles of threads —
+     * teal from the right, gold from the left — sweep in, interlace and wrap the
+     * emblem like two arms, then run out along the horizon the ministry's name
+     * rests on. The name is revealed in reading direction. On exit the threads are
+     * pulled through their own path and the page dissolves into the app, so there is
+     * no colour cut. Tap to skip. Reduced motion: static frame, short hold, fade.
      */
     interface Props {
         onDone: () => void;
     }
     const { onDone }: Props = $props();
 
-    const HOLD_MS = 1900; // when the exit starts
-    const EXIT_MS = 420; // --duration-slow
-    const REDUCED_HOLD_MS = 700;
+    const HOLD_MS = 2200; // when the exit starts
+    const EXIT_MS = 560;
+    const REDUCED_HOLD_MS = 800;
 
-    const words = appConfig.metadata.ministryName.split(" ");
     let leaving = $state(false);
     let done = false;
 
@@ -36,156 +34,187 @@
         const timer = setTimeout(finish, reducedMotion() ? REDUCED_HOLD_MS : HOLD_MS);
         return () => clearTimeout(timer);
     });
+
+    /* Threads, in a 480×640 canvas centred on the emblem. */
+    const CX = 240;
+    const CY = 320;
+    const COUNT = 6;
+    function thread(side: 1 | -1, i: number) {
+        const r = 90 + i * 8 + (side === 1 ? 0 : 4);
+        const edge = CX + side * 300;
+        const near = CX + side * 150;
+        const far = CX + side * 180;
+        const topY = CY - r - 20 - i * 34;
+        const endY = CY + 92 + i * 9;
+        const sweep = side === 1 ? 0 : 1;
+        return (
+            `M${edge} ${topY} C${far} ${topY} ${near} ${CY - r} ${CX} ${CY - r} ` +
+            `A${r} ${r} 0 0 ${sweep} ${CX} ${CY + r} ` +
+            `C${near} ${CY + r} ${far} ${endY} ${edge} ${endY}`
+        );
+    }
+    const THREADS = Array.from({ length: COUNT }, (_, i) => [
+        { d: thread(1, i), gold: false, i },
+        { d: thread(-1, i), gold: true, i },
+    ]).flat();
 </script>
 
 <div
-    class="splash fixed inset-0 z-[60] flex justify-center bg-primary {leaving ? 'is-leaving' : ''}"
+    class="splash fixed inset-0 z-[60] flex justify-center bg-surface {leaving ? 'is-leaving' : ''}"
     role="presentation"
     onclick={finish}
 >
-    <div class="relative flex w-full max-w-[480px] flex-col items-center justify-center overflow-hidden px-gutter">
-        <!-- 1 · Lattice texture -->
-        <span class="lattice absolute inset-0" aria-hidden="true">
-            <LatticePattern tile={40} class="absolute inset-0 w-full h-full text-on-primary/10" />
-        </span>
+    <div class="relative w-full max-w-[480px] overflow-hidden">
+        <span class="glow" aria-hidden="true"></span>
 
-        <!-- Arch stage -->
-        <div class="stage relative w-[168px] h-[210px]">
-            <!-- 3 · Light filling the arch from the bottom -->
-            <span class="arch-fill absolute inset-[10px] shape-arch bg-surface-container"></span>
-
-            <!-- 2 · Arch outline drawing itself -->
-            <svg viewBox="0 0 168 210" class="absolute inset-0 w-full h-full overflow-visible" aria-hidden="true">
+        <!-- Threads -->
+        <svg
+            class="canvas pointer-events-none absolute left-1/2 h-[640px] w-[480px]"
+            viewBox="0 0 480 640"
+            fill="none"
+            aria-hidden="true"
+        >
+            {#each THREADS as t (t.d)}
                 <path
-                    d="M4 206 V84 A80 80 0 0 1 164 84 V206 Z"
+                    class="thread"
+                    d={t.d}
                     pathLength="1"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linejoin="round"
-                    class="arch-line text-on-primary/70"
+                    stroke={t.gold ? "var(--color-secondary)" : "var(--color-primary)"}
+                    stroke-width={t.i === 0 ? 2 : 1.25}
+                    stroke-linecap="round"
+                    style="--o:{[0.9, 0.6, 0.44, 0.32, 0.22, 0.14][t.i]}; --i:{t.i}"
                 />
-            </svg>
+            {/each}
+        </svg>
 
-            <!-- 4 · Ministry emblem -->
-            <span class="absolute inset-0 grid place-items-center pt-6">
-                <img
-                    src="/logo.png"
-                    alt="شعار وزارة العمل والشؤون الاجتماعية"
-                    class="logo w-[104px] h-[104px] object-contain"
-                />
-            </span>
+        <!-- Emblem -->
+        <div class="emblem absolute left-1/2 grid h-[148px] w-[148px] place-items-center">
+            <img
+                src="/logo.png"
+                alt="شعار وزارة العمل والشؤون الاجتماعية"
+                draggable="false"
+                class="h-[124px] w-[124px] object-contain"
+            />
         </div>
 
-        <!-- 5 · Name, word by word -->
-        <h1 class="mt-8 flex flex-wrap justify-center gap-x-1.5 text-center text-title-2 text-on-primary">
-            {#each words as word, i (i)}
-                <span class="word inline-block" style="--i: {i}">{word}</span>
-            {/each}
-        </h1>
-        <p class="subtitle mt-2 text-caption text-on-primary/75">{appConfig.metadata.country}</p>
-
-        <!-- 6 · Loader line -->
-        <span class="absolute inset-x-0 bottom-0 flex justify-center pb-[max(28px,env(safe-area-inset-bottom))]">
-            <span class="block w-28 h-0.5 overflow-hidden rounded-pill bg-on-primary/20">
-                <span class="loader block h-full bg-on-primary origin-right"></span>
-            </span>
-        </span>
+        <!-- Name -->
+        <div class="words absolute inset-x-0 px-gutter text-center">
+            <h1 class="name text-title-2 text-on-surface">{appConfig.metadata.ministryName}</h1>
+            <p class="country mt-2 text-caption text-on-surface-variant">{appConfig.metadata.country}</p>
+        </div>
     </div>
 </div>
 
 <style>
-    /* Choreography (delays are positions on the timeline; durations are tokens). */
-    .lattice {
-        animation: fade-in var(--duration-hero) var(--ease-standard) both;
+    .splash {
+        --y: 42%;
+        transition: opacity 300ms var(--ease-standard) 260ms;
     }
-    .arch-line {
-        stroke-dasharray: 1;
-        stroke-dashoffset: 1;
-        animation: draw var(--duration-hero) var(--ease-decelerate) 100ms forwards;
+    .glow {
+        position: absolute;
+        left: 50%;
+        top: var(--y);
+        width: 520px;
+        height: 520px;
+        transform: translate(-50%, -50%);
+        background: radial-gradient(
+            circle,
+            color-mix(in srgb, var(--color-primary-container) 60%, transparent),
+            transparent 68%
+        );
+        animation: fade 1400ms var(--ease-standard) both;
     }
-    .arch-fill {
-        transform-origin: bottom;
-        animation: rise-fill var(--duration-slow) var(--ease-decelerate) 560ms both;
+    .canvas {
+        top: var(--y);
+        transform: translate(-50%, -50%);
     }
-    .logo {
-        animation: pop-in var(--duration-slow) var(--ease-spring) 820ms both;
+    .thread {
+        opacity: var(--o);
+        stroke-dasharray: 1 1.02;
+        stroke-dashoffset: 0;
+        animation: weave 1300ms cubic-bezier(0.45, 0.05, 0.15, 1) calc(var(--i) * 70ms) both;
+        transition:
+            stroke-dashoffset 520ms var(--ease-accelerate),
+            opacity 520ms var(--ease-standard);
     }
-    .word {
-        animation: word-rise var(--duration-base) var(--ease-decelerate) both;
-        animation-delay: calc(1000ms + var(--i) * 60ms);
+    .emblem {
+        top: var(--y);
+        transform: translate(-50%, -50%);
+        animation: arrive 800ms var(--ease-decelerate) 520ms both;
+        transition:
+            opacity 360ms var(--ease-standard),
+            scale 520ms var(--ease-standard);
     }
-    .subtitle {
-        animation: fade-in var(--duration-base) var(--ease-standard) 1300ms both;
+    .words {
+        top: calc(var(--y) + 176px);
+        transition: opacity 260ms var(--ease-standard);
     }
-    .loader {
-        animation: grow 1800ms linear both;
+    .name {
+        animation: read 800ms var(--ease-standard) 1000ms both;
+    }
+    .country {
+        animation: fade 500ms var(--ease-standard) 1450ms both;
     }
 
-    /* Exit: arch zooms forward, everything fades. */
-    .splash {
-        transition: opacity var(--duration-slow) var(--ease-accelerate);
-    }
-    .splash.is-leaving {
+    /* Exit: threads are pulled through, emblem and words let go, page dissolves. */
+    .is-leaving {
         opacity: 0;
         pointer-events: none;
     }
-    .stage {
-        transition: transform var(--duration-slow) var(--ease-accelerate);
+    .is-leaving .thread {
+        animation: none;
+        stroke-dashoffset: -1.01;
+        opacity: 0;
     }
-    .splash.is-leaving .stage {
-        transform: scale(1.35);
+    .is-leaving .emblem {
+        opacity: 0;
+        scale: 1.06;
+    }
+    .is-leaving .words {
+        opacity: 0;
     }
 
-    @keyframes fade-in {
+    @keyframes weave {
         from {
-            opacity: 0;
+            stroke-dashoffset: 1.01;
         }
     }
-    @keyframes draw {
+    @keyframes arrive {
+        from {
+            opacity: 0;
+            scale: 0.9;
+        }
+    }
+    @keyframes read {
+        from {
+            clip-path: inset(-20% 0 -30% 100%);
+        }
         to {
-            stroke-dashoffset: 0;
+            clip-path: inset(-20% 0 -30% 0);
         }
     }
-    @keyframes rise-fill {
+    @keyframes fade {
         from {
-            transform: scaleY(0);
-            opacity: 0.6;
-        }
-    }
-    @keyframes pop-in {
-        from {
-            transform: scale(0.6);
             opacity: 0;
-        }
-    }
-    @keyframes word-rise {
-        from {
-            transform: translateY(12px);
-            opacity: 0;
-        }
-    }
-    @keyframes grow {
-        from {
-            transform: scaleX(0);
         }
     }
 
+    @media (max-height: 560px) {
+        .splash {
+            --y: 38%;
+        }
+    }
     @media (prefers-reduced-motion: reduce) {
-        .lattice,
-        .arch-fill,
-        .logo,
-        .word,
-        .subtitle,
-        .loader {
+        .glow,
+        .thread,
+        .emblem,
+        .name,
+        .country {
             animation: none;
+            transition: none;
         }
-        .arch-line {
-            animation: none;
-            stroke-dashoffset: 0;
-        }
-        .splash.is-leaving .stage {
-            transform: none;
+        .splash {
+            transition: opacity 120ms linear;
         }
     }
 </style>
