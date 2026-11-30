@@ -4,6 +4,7 @@
     import Skeleton from "@/components/loading/skeleton.svelte";
     import Button from "@/components/ui/button.svelte";
     import CountUp from "@/components/ui/count-up.svelte";
+    import ReceiptCard from "@/components/requests/receipt-card.svelte";
     import SubmittedSheet from "@/components/requests/submitted-sheet.svelte";
     import JourneyHeader from "@/components/requests/journey-header.svelte";
     import Sheet from "@/components/ui/sheet.svelte";
@@ -112,31 +113,7 @@
 
         <!-- Receipt -->
         {#if hasReceipt}
-            <button
-                type="button"
-                onclick={() => (receiptOpen = true)}
-                class="pressable flex items-center gap-3 rounded-card border border-outline-variant bg-surface-container p-4 text-start shadow-e1"
-                in:rise={{ delay: stagger(2) }}
-            >
-                <span
-                    class="relative grid w-12 h-12 shrink-0 place-items-center rounded-frame border border-secondary/30 bg-secondary-container text-secondary"
-                >
-                    <AppIcon name="file-text" size={22} />
-                    <span
-                        class="absolute -bottom-1.5 -start-1.5 rounded-chip bg-secondary px-1 text-[9px] font-bold leading-4 text-on-primary"
-                        >PDF</span
-                    >
-                </span>
-                <span class="min-w-0 flex-1">
-                    <span class="block text-headline text-on-surface">تحميل الوصل</span>
-                    <span class="block text-caption text-on-surface-muted">وصل الدفع بصيغة PDF</span>
-                </span>
-                <span
-                    class="grid w-11 h-11 shrink-0 place-items-center rounded-full bg-secondary text-on-primary shadow-e2"
-                >
-                    <AppIcon name="download" size={20} weight="bold" />
-                </span>
-            </button>
+            <ReceiptCard onOpen={() => (receiptOpen = true)} />
         {/if}
 
         <!-- Submitted data -->

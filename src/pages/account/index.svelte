@@ -131,7 +131,7 @@
         <!-- Settings -->
         <section class="px-3.5 pt-5" in:rise={{ delay: stagger(1) }} aria-label="الإعدادات">
             <div
-                class="divide-y divide-outline-variant overflow-hidden rounded-[20px] border border-outline-variant bg-surface-container shadow-e2"
+                class="divide-y divide-outline-variant overflow-hidden rounded-[20px] border border-outline-variant bg-surface-container"
             >
                 <div class="flex min-h-16 items-center gap-3 px-3.5 py-2.5">
                     {@render tile("globe")}
