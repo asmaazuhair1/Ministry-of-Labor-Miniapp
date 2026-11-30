@@ -186,7 +186,7 @@
 
 {#if query.isLoading}
     <div class="px-gutter pt-5 flex flex-col gap-4">
-        <Skeleton class="h-[208px] rounded-frame" />
+        <Skeleton class="h-[172px] rounded-frame" />
         <Skeleton class="h-[420px] rounded-frame" />
     </div>
 {:else if !service}

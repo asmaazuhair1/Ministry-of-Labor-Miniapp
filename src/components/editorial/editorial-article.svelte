@@ -2,15 +2,15 @@
     import type { Snippet } from "svelte";
     import IconFrame from "@/components/ui/icon-frame.svelte";
     import LatticePattern from "@/assets/patterns/lattice-pattern.svelte";
-    import { formatArabicDay, formatArabicMonth } from "@/utils/format.util";
+    import { formatArabicDay, formatArabicMonth, formatArabicYear } from "@/utils/format.util";
     import { pop, reducedMotion, rise, stagger } from "@/utils/motion";
 
     /*
-     * Editorial "magazine page" shared by news and announcement details:
-     * full-bleed photo with gentle parallax, a content sheet that lifts over it,
-     * and a gold arch date-stamp on the photo's top corner (the moment).
-     * Scroll-linked effects are transform-only and rAF-throttled; parallax is off
-     * under reduced motion.
+     * Article page shared by news and announcement details: full-bleed photo with
+     * gentle parallax and a smoked-glass date on its top corner, a rounded sheet
+     * lifting over it, the headline, then the text along a thin gold rule with a
+     * drop cap. Scroll-linked effects are transform-only and rAF-throttled; parallax
+     * is off under reduced motion.
      */
     interface Props {
         id: string;
@@ -22,14 +22,25 @@
         body?: string;
         image?: string;
         icon: string;
-        /** Optional kicker shown above the title (e.g. category). */
-        kicker?: string;
         children?: Snippet;
     }
 
-    const { id, kind, title, date, lead, body, image, icon, kicker, children }: Props = $props();
+    const { id, kind, title, date, lead, body, image, icon, children }: Props = $props();
 
-    const paragraphs = $derived((body ?? "").split(/\n+/).filter(Boolean));
+    // The summary opens the text; the body follows.
+    const paragraphs = $derived([lead ?? "", ...(body ?? "").split(/\n+/)].map((s) => s.trim()).filter(Boolean));
+
+    /*
+     * Drop cap. A letter that never joins the next one (ا د ذ ر ز و…) stands alone;
+     * any other first letter would break its word, so the whole word is set large.
+     */
+    const opening = $derived.by(() => {
+        const text = paragraphs[0] ?? "";
+        if (!text) return null;
+        if ("اأإآٱدذرزوؤء".includes(text[0])) return { cap: text[0], glued: true, rest: text.slice(1) };
+        const word = text.split(/\s/)[0];
+        return { cap: word, glued: false, rest: text.slice(word.length) };
+    });
 
     // Scroll: parallax offset + reading progress.
     let parallax = $state(0);
@@ -75,43 +86,42 @@
             </span>
         {/if}
 
-        <!-- Gold arch date stamp, on the photo's top corner -->
+        <span class="shade absolute inset-x-0 top-0 h-28" aria-hidden="true"></span>
+
+        <!-- Date -->
         <span
-            class="absolute top-5 start-gutter grid w-14 h-[72px] place-content-center shape-arch bg-secondary text-center text-on-secondary ring-4 ring-surface shadow-e2"
+            class="date absolute top-4 start-gutter flex items-center gap-3 px-3.5 py-2.5 text-white"
             style="view-transition-name: {kind}-date-{id}"
             in:pop={{ delay: reducedMotion() ? 0 : 220 }}
         >
-            <span class="absolute inset-1 shape-arch border border-on-secondary/30" aria-hidden="true"></span>
-            <span class="relative mt-1.5 text-title-2 tabular-nums leading-none">{formatArabicDay(date)}</span>
-            <span class="relative mt-0.5 px-0.5 text-caption leading-4 text-on-secondary/90"
-                >{formatArabicMonth(date)}</span
-            >
+            <span class="text-[26px] font-bold leading-none tabular-nums">{formatArabicDay(date)}</span>
+            <span class="h-7 w-[1.5px] rounded-full bg-secondary" aria-hidden="true"></span>
+            <span class="grid text-center">
+                <span class="text-label leading-4">{formatArabicMonth(date)}</span>
+                <span class="text-caption leading-4 text-white/80 tabular-nums">{formatArabicYear(date)}</span>
+            </span>
         </span>
     </div>
 
     <!-- Sheet lifting over the photo -->
-    <div class="relative -mt-10 rounded-t-hero bg-surface px-gutter pt-7 pb-10">
-        {#if kicker}
-            <p class="text-label text-primary" in:rise>{kicker}</p>
-        {/if}
-        <h1 class="mt-1 text-title-1 text-on-surface" style="view-transition-name: {kind}-title-{id}">{title}</h1>
+    <div class="relative -mt-8 rounded-t-[26px] bg-surface px-gutter pt-6 pb-10">
+        <h1 class="text-title-1 leading-[1.4] text-on-surface" style="view-transition-name: {kind}-title-{id}">
+            {title}
+        </h1>
+        <span class="divide mt-2 block h-1.5" aria-hidden="true"></span>
 
-        {#if lead}
-            <p
-                class="mt-6 ps-4 border-s-4 border-primary text-headline font-normal text-on-surface"
-                in:rise={{ delay: stagger(2) }}
-            >
-                {lead}
-            </p>
-        {/if}
+        {#if opening}
+            <div class="relative mt-3 ps-[18px]" in:rise={{ delay: stagger(2) }}>
+                <span class="rule" aria-hidden="true"></span>
 
-        {#if paragraphs.length}
-            <div
-                class="mt-5 flex flex-col gap-4 text-body leading-7 text-on-surface-variant"
-                in:rise={{ delay: stagger(3) }}
-            >
-                {#each paragraphs as paragraph, i (i)}
-                    <p>{paragraph}</p>
+                <p class="text-[15px] leading-[28px] text-on-surface-variant">
+                    <span class="sr-only">{paragraphs[0]}</span>
+                    <span aria-hidden="true"
+                        ><span class="cap {opening.glued ? 'letter' : 'word'}">{opening.cap}</span>{opening.rest}</span
+                    >
+                </p>
+                {#each paragraphs.slice(1) as paragraph, i (i)}
+                    <p class="mt-4 clear-both text-[14px] leading-[23px] text-on-surface-variant">{paragraph}</p>
                 {/each}
             </div>
         {/if}
@@ -123,3 +133,52 @@
         {/if}
     </div>
 </article>
+
+<style>
+    .shade {
+        background: linear-gradient(to bottom, rgb(17 27 25 / 0.5), transparent);
+    }
+    .date {
+        border: 1px solid rgb(255 255 255 / 0.16);
+        border-radius: 20px 14px 14px 20px;
+        background: rgb(17 27 25 / 0.58);
+        backdrop-filter: blur(10px);
+    }
+    /* A soft shadow instead of a drawn line under the headline. */
+    .divide {
+        background: radial-gradient(50% 100% at 50% 0%, rgb(17 27 25 / 0.07), transparent);
+    }
+    .rule {
+        position: absolute;
+        inset-block: 4px;
+        right: 0;
+        width: 2px;
+        border-radius: 1px;
+        background: color-mix(in srgb, var(--color-secondary) 45%, var(--color-surface));
+        transform-origin: top;
+        animation: grow 900ms var(--ease-decelerate) 250ms both;
+    }
+    .cap {
+        color: var(--color-secondary);
+        font-weight: 700;
+    }
+    .cap.letter {
+        float: right;
+        margin-left: 10px;
+        font-size: 44px;
+        line-height: 52px;
+    }
+    .cap.word {
+        font-size: 24px;
+    }
+    @keyframes grow {
+        from {
+            transform: scaleY(0);
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .rule {
+            animation: none;
+        }
+    }
+</style>

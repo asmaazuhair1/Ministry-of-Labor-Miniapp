@@ -64,6 +64,11 @@ export function formatArabicMonth(value: string | Date): string {
     return new Intl.DateTimeFormat(LOCALE, { month: "long" }).format(toDate(value));
 }
 
+/** Year only, e.g. ٢٠٢٦ */
+export function formatArabicYear(value: string | Date): string {
+    return new Intl.DateTimeFormat(LOCALE, { year: "numeric" }).format(toDate(value));
+}
+
 /** Estimated reading time in whole minutes (≥1) at ~180 Arabic words per minute. */
 export function readingMinutes(text: string): number {
     const words = text.trim().split(/\s+/).filter(Boolean).length;

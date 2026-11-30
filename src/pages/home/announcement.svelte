@@ -3,12 +3,10 @@
     import Skeleton from "@/components/loading/skeleton.svelte";
     import EditorialArticle from "@/components/editorial/editorial-article.svelte";
     import { createQuery } from "@/hooks/create-query.svelte";
-    import { getCategories } from "@/pages/services/service";
     import { formatArabicDate } from "@/utils/format.util";
     import { go, goReplace } from "@/utils/navigation";
     import { getAnnouncementById, getAnnouncements } from "./service";
     import type { Announcement } from "@/types/content";
-    import type { ServiceCategory } from "@/types/services";
 
     interface Props {
         params?: { announcementId?: string };
@@ -20,11 +18,9 @@
         fetcher: () => getAnnouncementById(params?.announcementId ?? ""),
     });
     const allQuery = createQuery<Announcement[]>({ key: "announcements-related", fetcher: getAnnouncements });
-    const categoriesQuery = createQuery<ServiceCategory[]>({ key: "categories", fetcher: getCategories });
 
     const item = $derived(query.data ?? null);
     const others = $derived((allQuery.data ?? []).filter((a) => a.id !== item?.id).slice(0, 3));
-    const kicker = $derived((categoriesQuery.data ?? []).find((c) => c.id === item?.category)?.title);
 </script>
 
 {#if query.isLoading}
@@ -55,7 +51,6 @@
         body={item.body}
         image={item.image}
         icon="megaphone"
-        {kicker}
     >
         {#if others.length}
             <section>

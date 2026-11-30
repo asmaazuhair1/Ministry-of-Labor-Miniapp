@@ -51,7 +51,6 @@
         body={news.body}
         image={news.image}
         icon={news.icon}
-        kicker="أخبار الوزارة"
     >
         {#if more.length}
             <section>
