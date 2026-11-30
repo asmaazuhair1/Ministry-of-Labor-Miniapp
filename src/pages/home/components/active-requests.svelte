@@ -9,7 +9,7 @@
 
     /*
      * "Journey" cards for the citizen's open requests — a swipeable row. Each card:
-     * the service's arch icon, title and a status chip, then the request's road —
+     * the service's emblem, title and a status chip, then the request's road —
      * one stop per stage, joined by a line that fills in the status colour up to the
      * current stop, which pulses softly — and the current stage with "stage x of y"
      * and a percentage. A faint shanasheel lattice rests on the card's far corner.
@@ -54,7 +54,12 @@
 
                 <!-- Service + status -->
                 <span class="relative flex items-center gap-3" aria-hidden="true">
-                    <IconFrame icon={request.serviceIcon} size="sm" transitionName="request-icon-{request.id}" />
+                    <IconFrame
+                        icon={request.serviceIcon}
+                        logo={request.serviceLogo}
+                        size="md"
+                        transitionName="request-icon-{request.id}"
+                    />
                     <span class="min-w-0 flex-1">
                         <span class="block text-headline text-on-surface line-clamp-1">{request.serviceTitle}</span>
                     </span>

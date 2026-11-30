@@ -39,6 +39,8 @@ export interface RequestSummary {
     serviceId: string;
     serviceTitle: string;
     serviceIcon: string;
+    /** Optional emblem image (public path); falls back to `serviceIcon` when absent. */
+    serviceLogo?: string;
     categoryId: string;
     status: RequestStatus;
     submittedAt: string;
