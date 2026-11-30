@@ -4,6 +4,7 @@
     import Skeleton from "@/components/loading/skeleton.svelte";
     import Button from "@/components/ui/button.svelte";
     import CountUp from "@/components/ui/count-up.svelte";
+    import SubmittedSheet from "@/components/requests/submitted-sheet.svelte";
     import JourneyHeader from "@/components/requests/journey-header.svelte";
     import Sheet from "@/components/ui/sheet.svelte";
     import { STATUS_DEFINITIONS, STATUS_TOKEN_BG, STATUS_TOKEN_TEXT } from "@/config/status.config";
@@ -48,9 +49,6 @@
     let previewDoc = $state<RequestDocument | null>(null);
     let receiptOpen = $state(false);
     let helpOpen = $state(false);
-
-    // Long values take the full row so they never squeeze into half a tile.
-    const isWide = (value: string) => value.length > 18;
 </script>
 
 {#if query.isLoading}
@@ -145,52 +143,11 @@
         {#if request.formData.length || request.documents.length}
             <section in:rise={{ delay: stagger(3) }}>
                 <h2 class="mb-3 mt-2 text-headline text-on-surface">البيانات المقدمة</h2>
-                <div class="rounded-card border border-outline-variant bg-surface-container shadow-e1">
-                    {#if request.formData.length}
-                        <h3 class="px-4 py-3.5 text-label text-on-surface">المعلومات الشخصية</h3>
-                        <dl class="grid grid-cols-2 gap-2.5 px-4 pb-4">
-                            {#each request.formData as row (row.label)}
-                                <div
-                                    class="rounded-field border border-outline-variant bg-surface px-3 py-2.5 {isWide(
-                                        row.value,
-                                    )
-                                        ? 'col-span-2'
-                                        : ''}"
-                                >
-                                    <dt class="text-caption text-on-surface-muted line-clamp-1">{row.label}</dt>
-                                    <dd class="mt-1 text-label text-on-surface">{row.value}</dd>
-                                </div>
-                            {/each}
-                        </dl>
-                    {/if}
-
-                    {#if request.documents.length}
-                        <h3
-                            class="px-4 py-3.5 text-label text-on-surface {request.formData.length
-                                ? 'border-t border-outline-variant'
-                                : ''}"
-                        >
-                            المرفقات
-                        </h3>
-                        <ul class="flex flex-col gap-2.5 px-4 pb-4">
-                            {#each request.documents as doc (doc.fileName)}
-                                <li
-                                    class="flex items-center gap-3 rounded-field border border-outline-variant bg-surface ps-3 pe-2 py-2"
-                                >
-                                    <AppIcon name="file-text" size={18} class="shrink-0 text-primary" />
-                                    <span class="min-w-0 flex-1 truncate text-label text-on-surface">{doc.name}</span>
-                                    <button
-                                        type="button"
-                                        onclick={() => (previewDoc = doc)}
-                                        aria-label="عرض {doc.name}"
-                                        class="pressable h-9 shrink-0 rounded-pill border border-secondary/40 bg-secondary-container px-4 text-label text-secondary"
-                                        >عرض</button
-                                    >
-                                </li>
-                            {/each}
-                        </ul>
-                    {/if}
-                </div>
+                <SubmittedSheet
+                    formData={request.formData}
+                    documents={request.documents}
+                    onPreview={(doc) => (previewDoc = doc)}
+                />
             </section>
         {/if}
 
