@@ -31,9 +31,10 @@
     let picked = $state<number | null>(null);
     const shown = $derived(picked ?? currentIndex);
     const stage = $derived(request.stages[shown]);
+    /** Said beside the stage; the current one needs no words, its gold sun says it. */
     const stateText = $derived(
         stage.state === "current"
-            ? "جارية الآن"
+            ? ""
             : stage.state === "upcoming"
               ? "لم تبدأ بعد"
               : stage.date
@@ -175,17 +176,17 @@
                     <p class="text-caption text-on-surface-variant tabular-nums">المرحلة {shown + 1} من {total}</p>
                     <p class="mt-0.5 text-headline text-on-surface">{stage.title}</p>
                 </div>
-                <p
-                    class="shrink-0 text-label {stage.state === 'current'
-                        ? 'text-secondary'
-                        : stage.state === 'done'
-                          ? shown === total - 1 && rejected
-                              ? 'text-danger'
-                              : 'text-primary'
-                          : 'text-on-surface-muted'}"
-                >
-                    {stateText}
-                </p>
+                {#if stateText}
+                    <p
+                        class="shrink-0 text-label {stage.state === 'done'
+                            ? shown === total - 1 && rejected
+                                ? 'text-danger'
+                                : 'text-primary'
+                            : 'text-on-surface-muted'}"
+                    >
+                        {stateText}
+                    </p>
+                {/if}
             </div>
         {/key}
     </div>
