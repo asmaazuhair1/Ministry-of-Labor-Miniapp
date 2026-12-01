@@ -54,9 +54,9 @@
     type="button"
     use:watch
     onclick={() => onClick(service.id)}
-    class="card pressable group relative flex h-[112px] w-full items-center overflow-hidden rounded-card bg-surface-container pe-5 text-start shadow-e1 active:shadow-none {seen
+    class="card pressable group relative flex h-[112px] w-full items-center overflow-hidden rounded-card bg-surface-container text-start shadow-e1 active:shadow-none {seen
         ? 'is-seen'
-        : ''} {closed ? 'is-closed' : ''} {out ? 'bends-out' : ''}"
+        : ''} {closed ? 'is-closed' : ''}"
 >
     <!-- The bend -->
     <svg class="water" viewBox="0 0 160 112" preserveAspectRatio="none" fill="none" aria-hidden="true">
@@ -83,21 +83,14 @@
     </span>
 
     <span class="words relative min-w-0 flex-1">
-        <span class="text-headline line-clamp-4 {closed ? 'text-on-surface-variant' : 'text-on-surface'}"
-            >{service.title}</span
+        <span
+            class="text-[14px] leading-[21px] font-bold line-clamp-4 {closed
+                ? 'text-on-surface-variant'
+                : 'text-on-surface'}">{service.title}</span
         >
         {#if closed}
             <span class="mt-1 block text-caption font-bold text-on-surface-variant">{badge}</span>
         {/if}
-    </span>
-
-    <span
-        class="relative ms-2 shrink-0 transition-transform duration-[var(--duration-base)] group-active:-translate-x-1.5 {closed
-            ? 'text-on-surface-muted'
-            : 'text-primary'}"
-        aria-hidden="true"
-    >
-        <AppIcon name="arrow-left" size={18} />
     </span>
 </button>
 
@@ -105,10 +98,8 @@
     .card {
         --w: 160px;
         --emblem: 72px;
-        padding-inline-start: calc(var(--w) * 0.8);
-    }
-    .card.bends-out {
-        padding-inline-start: calc(var(--w) * 0.94);
+        /* One margin for every title, clear of the widest bend (0.84 × the water). */
+        padding-inline: calc(var(--w) * 0.96) 20px;
     }
     .water {
         position: absolute;
@@ -188,7 +179,7 @@
         .card {
             --w: 116px;
             --emblem: 56px;
-            padding-inline-end: 12px;
+            padding-inline-end: 14px;
         }
     }
     @media (prefers-reduced-motion: reduce) {
