@@ -92,7 +92,12 @@
 
 <header class="overflow-hidden rounded-card bg-surface-container shadow-e1" in:rise>
     <div class="flex items-center gap-3.5 px-5 pt-5">
-        <IconFrame icon={request.serviceIcon} size="md" transitionName="request-icon-{request.id}" />
+        <IconFrame
+            icon={request.serviceIcon}
+            logo={request.serviceLogo}
+            size="md"
+            transitionName="request-icon-{request.id}"
+        />
         <div class="min-w-0 flex-1">
             <h1 class="text-title-2 text-on-surface">{request.serviceTitle}</h1>
             <p class="mt-0.5 text-caption text-on-surface-variant">قُدّم في {formatArabicDate(request.submittedAt)}</p>

@@ -51,7 +51,7 @@
         <Skeleton shape="pill" class="mt-5 h-[52px] w-full" />
         <div class="mt-5 flex flex-col gap-3">
             {#each Array(3) as _, i (i)}
-                <Skeleton class="h-[148px] rounded-card" />
+                <Skeleton class="h-[120px] rounded-card" />
             {/each}
         </div>
     {:else if requests.length === 0}
