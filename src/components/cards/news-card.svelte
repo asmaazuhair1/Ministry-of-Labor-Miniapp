@@ -1,5 +1,4 @@
 <script lang="ts">
-    import AppIcon from "@/components/app-icon.svelte";
     import IconFrame from "@/components/ui/icon-frame.svelte";
     import LatticePattern from "@/assets/patterns/lattice-pattern.svelte";
     import { formatArabicDate, formatArabicDay, formatArabicMonth } from "@/utils/format.util";
@@ -99,11 +98,6 @@
         <span class="min-w-0 flex-1 text-headline text-on-surface" style="view-transition-name: news-title-{item.id}"
             >{item.title}</span
         >
-        <span
-            class="shrink-0 text-primary transition-transform duration-[var(--duration-base)] group-active:-translate-x-1"
-        >
-            <AppIcon name="arrow-left" size={18} />
-        </span>
     </span>
 </button>
 
