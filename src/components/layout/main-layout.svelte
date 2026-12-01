@@ -23,7 +23,7 @@
     // First launch: after the splash, ask for the app language (once per device).
     let showLanguage = $state(needsLanguageChoice());
     // While the splash is up, the picker waits for it to finish before its entrance plays.
-    const languageDelay = typeof sessionStorage !== "undefined" && !sessionStorage.getItem(SPLASH_KEY) ? 2500 : 0;
+    const languageDelay = typeof sessionStorage !== "undefined" && !sessionStorage.getItem(SPLASH_KEY) ? 2800 : 0;
 
     const layout = $derived(getLayoutForRoute($location));
 

@@ -4,21 +4,20 @@
     import { reducedMotion } from "@/utils/motion";
 
     /*
-     * "Embrace" splash. On the app's own light surface, two bundles of threads —
-     * teal from the right, gold from the left — sweep in, interlace and wrap the
-     * emblem like two arms, then run out along the horizon the ministry's name
-     * rests on. The name is revealed in reading direction. On exit the threads are
-     * pulled through their own path and the page dissolves into the app, so there is
-     * no colour cut. Tap to skip. Reduced motion: static frame, short hold, fade.
+     * "Gathering" splash. On plain white, many small dots — people — turn slowly into
+     * place around the ministry's emblem in the spiral a sunflower grows by; gold arms
+     * run through the teal. One soft ripple passes outward, the name opens from a thin
+     * gold line, and on exit the circle opens wide and lets the app through.
+     * Tap to skip. Reduced motion: the finished scene, a short hold, a fade.
      */
     interface Props {
         onDone: () => void;
     }
     const { onDone }: Props = $props();
 
-    const HOLD_MS = 2200; // when the exit starts
+    const HOLD_MS = 2500; // when the exit starts
     const EXIT_MS = 560;
-    const REDUCED_HOLD_MS = 800;
+    const REDUCED_HOLD_MS = 900;
 
     let leaving = $state(false);
     let done = false;
@@ -27,7 +26,7 @@
         if (done) return;
         done = true;
         leaving = true;
-        setTimeout(onDone, reducedMotion() ? 120 : EXIT_MS);
+        setTimeout(onDone, reducedMotion() ? 140 : EXIT_MS);
     }
 
     onMount(() => {
@@ -35,162 +34,177 @@
         return () => clearTimeout(timer);
     });
 
-    /* Threads, in a 480×640 canvas centred on the emblem. */
-    const CX = 240;
-    const CY = 320;
-    const COUNT = 6;
-    function thread(side: 1 | -1, i: number) {
-        const r = 90 + i * 8 + (side === 1 ? 0 : 4);
-        const edge = CX + side * 300;
-        const near = CX + side * 150;
-        const far = CX + side * 180;
-        const topY = CY - r - 20 - i * 34;
-        const endY = CY + 92 + i * 9;
-        const sweep = side === 1 ? 0 : 1;
-        return (
-            `M${edge} ${topY} C${far} ${topY} ${near} ${CY - r} ${CX} ${CY - r} ` +
-            `A${r} ${r} 0 0 ${sweep} ${CX} ${CY + r} ` +
-            `C${near} ${CY + r} ${far} ${endY} ${edge} ${endY}`
-        );
-    }
-    const THREADS = Array.from({ length: COUNT }, (_, i) => [
-        { d: thread(1, i), gold: false, i },
-        { d: thread(-1, i), gold: true, i },
-    ]).flat();
+    /* Sunflower spiral in a 360×360 box; the first seeds are left out for the emblem. */
+    const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+    const STEP = 10.2;
+    const FIRST = 66;
+    const COUNT = 210;
+    const DOTS = Array.from({ length: COUNT }, (_, k) => {
+        const n = FIRST + k;
+        const r = STEP * Math.sqrt(n);
+        const a = n * GOLDEN;
+        const far = k / (COUNT - 1); // 0 beside the emblem → 1 at the rim
+        return {
+            x: +(180 + r * Math.cos(a)).toFixed(2),
+            y: +(180 + r * Math.sin(a)).toFixed(2),
+            size: +(3.3 - far * 2.1).toFixed(2),
+            opacity: +(1 - far * 0.82).toFixed(2),
+            gold: n % 7 === 0, // three of the 21 spiral arms, about 120° apart
+            far: +far.toFixed(3),
+        };
+    });
 </script>
 
 <div
-    class="splash fixed inset-0 z-[60] flex justify-center bg-surface {leaving ? 'is-leaving' : ''}"
+    class="splash fixed inset-0 z-[60] flex justify-center bg-white {leaving ? 'is-leaving' : ''}"
     role="presentation"
     onclick={finish}
 >
     <div class="relative w-full max-w-[480px] overflow-hidden">
-        <span class="glow" aria-hidden="true"></span>
-
-        <!-- Threads -->
-        <svg
-            class="canvas pointer-events-none absolute left-1/2 h-[640px] w-[480px]"
-            viewBox="0 0 480 640"
-            fill="none"
-            aria-hidden="true"
-        >
-            {#each THREADS as t (t.d)}
-                <path
-                    class="thread"
-                    d={t.d}
-                    pathLength="1"
-                    stroke={t.gold ? "var(--color-secondary)" : "var(--color-primary)"}
-                    stroke-width={t.i === 0 ? 2 : 1.25}
-                    stroke-linecap="round"
-                    style="--o:{[0.9, 0.6, 0.44, 0.32, 0.22, 0.14][t.i]}; --i:{t.i}"
-                />
-            {/each}
-        </svg>
-
-        <!-- Emblem -->
-        <div class="emblem absolute left-1/2 grid h-[148px] w-[148px] place-items-center">
+        <div class="stage">
+            <svg class="crowd" viewBox="0 0 360 360" aria-hidden="true">
+                {#each DOTS as dot (dot.x + "," + dot.y)}
+                    <g class="ripple" style="--f:{dot.far}">
+                        <circle
+                            class="dot"
+                            cx={dot.x}
+                            cy={dot.y}
+                            r={dot.size}
+                            fill={dot.gold ? "var(--color-secondary)" : "var(--color-primary)"}
+                            style="--o:{dot.opacity}; --f:{dot.far}"
+                        />
+                    </g>
+                {/each}
+            </svg>
             <img
                 src="/logo.png"
                 alt="شعار وزارة العمل والشؤون الاجتماعية"
                 draggable="false"
-                class="h-[124px] w-[124px] object-contain"
+                class="emblem object-contain"
             />
         </div>
 
-        <!-- Name -->
-        <div class="words absolute inset-x-0 px-gutter text-center">
-            <h1 class="name text-title-2 text-on-surface">{appConfig.metadata.ministryName}</h1>
-            <p class="country mt-2 text-caption text-on-surface-variant">{appConfig.metadata.country}</p>
+        <div class="words px-gutter text-center">
+            <span class="line" aria-hidden="true"></span>
+            <h1 class="name-mask text-title-1 text-on-surface">
+                <span class="name">{appConfig.metadata.ministryName}</span>
+            </h1>
+            <p class="country mt-1.5 text-body text-on-surface-variant">{appConfig.metadata.country}</p>
         </div>
     </div>
 </div>
 
 <style>
     .splash {
-        --y: 42%;
+        --stage: min(94vw, 372px, 52vh);
         transition: opacity 300ms var(--ease-standard) 260ms;
     }
-    .glow {
+    .stage {
         position: absolute;
         left: 50%;
-        top: var(--y);
-        width: 520px;
-        height: 520px;
-        transform: translate(-50%, -50%);
-        background: radial-gradient(
-            circle,
-            color-mix(in srgb, var(--color-primary-container) 60%, transparent),
-            transparent 68%
-        );
-        animation: fade 1400ms var(--ease-standard) both;
-    }
-    .canvas {
-        top: var(--y);
+        top: 41%;
+        width: var(--stage);
+        height: var(--stage);
         transform: translate(-50%, -50%);
     }
-    .thread {
+    .crowd {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        animation: gather 2000ms cubic-bezier(0.16, 0.75, 0.2, 1) both;
+    }
+    .dot {
         opacity: var(--o);
-        stroke-dasharray: 1 1.02;
-        stroke-dashoffset: 0;
-        animation: weave 1300ms cubic-bezier(0.45, 0.05, 0.15, 1) calc(var(--i) * 70ms) both;
-        transition:
-            stroke-dashoffset 520ms var(--ease-accelerate),
-            opacity 520ms var(--ease-standard);
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: seed 700ms var(--ease-decelerate) calc(120ms + var(--f) * 900ms) both;
+    }
+    /* One soft breath that travels from the emblem to the rim. */
+    .ripple {
+        animation: ripple 700ms ease-in-out calc(1350ms + var(--f) * 700ms) 1;
     }
     .emblem {
-        top: var(--y);
-        transform: translate(-50%, -50%);
-        animation: arrive 800ms var(--ease-decelerate) 520ms both;
-        transition:
-            opacity 360ms var(--ease-standard),
-            scale 520ms var(--ease-standard);
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 35%;
+        height: 35%;
+        translate: -50% -50%;
+        animation: arrive 900ms var(--ease-decelerate) 100ms both;
     }
     .words {
-        top: calc(var(--y) + 176px);
+        position: absolute;
+        inset-inline: 0;
+        top: calc(41% + var(--stage) / 2 + 26px);
         transition: opacity 260ms var(--ease-standard);
     }
+    .line {
+        display: block;
+        width: 56px;
+        height: 2px;
+        margin: 0 auto 14px;
+        border-radius: 1px;
+        background: var(--color-secondary);
+        animation: open 800ms var(--ease-decelerate) 1050ms both;
+    }
+    .name-mask {
+        overflow: hidden;
+        padding-bottom: 4px;
+    }
     .name {
-        animation: read 800ms var(--ease-standard) 1000ms both;
+        display: block;
+        animation: rise 800ms var(--ease-decelerate) 1250ms both;
     }
     .country {
-        animation: fade 500ms var(--ease-standard) 1450ms both;
+        animation: fade 600ms var(--ease-standard) 1700ms both;
     }
 
-    /* Exit: threads are pulled through, emblem and words let go, page dissolves. */
     .is-leaving {
         opacity: 0;
         pointer-events: none;
     }
-    .is-leaving .thread {
-        animation: none;
-        stroke-dashoffset: -1.01;
-        opacity: 0;
+    .is-leaving .crowd {
+        animation: part 560ms var(--ease-accelerate) both;
     }
     .is-leaving .emblem {
-        opacity: 0;
-        scale: 1.06;
+        animation: away 420ms var(--ease-standard) both;
     }
     .is-leaving .words {
         opacity: 0;
     }
 
-    @keyframes weave {
+    @keyframes gather {
         from {
-            stroke-dashoffset: 1.01;
+            transform: rotate(-70deg) scale(1.3);
+        }
+    }
+    @keyframes seed {
+        from {
+            opacity: 0;
+            transform: scale(0);
+        }
+    }
+    @keyframes ripple {
+        50% {
+            opacity: 0.35;
         }
     }
     @keyframes arrive {
         from {
             opacity: 0;
-            scale: 0.9;
+            scale: 0.86;
         }
     }
-    @keyframes read {
+    @keyframes open {
         from {
-            clip-path: inset(-20% 0 -30% 100%);
+            transform: scaleX(0);
         }
-        to {
-            clip-path: inset(-20% 0 -30% 0);
+    }
+    @keyframes rise {
+        from {
+            transform: translateY(110%);
         }
     }
     @keyframes fade {
@@ -198,23 +212,33 @@
             opacity: 0;
         }
     }
-
-    @media (max-height: 560px) {
-        .splash {
-            --y: 38%;
+    @keyframes part {
+        to {
+            transform: rotate(18deg) scale(1.7);
+            opacity: 0;
         }
     }
+    @keyframes away {
+        to {
+            opacity: 0;
+            scale: 0.94;
+        }
+    }
+
     @media (prefers-reduced-motion: reduce) {
-        .glow,
-        .thread,
+        .crowd,
+        .dot,
+        .ripple,
         .emblem,
+        .line,
         .name,
-        .country {
+        .country,
+        .is-leaving .crowd,
+        .is-leaving .emblem {
             animation: none;
-            transition: none;
         }
         .splash {
-            transition: opacity 120ms linear;
+            transition: opacity 140ms linear;
         }
     }
 </style>
