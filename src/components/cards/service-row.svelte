@@ -23,12 +23,12 @@
     /* Half a wave per card, in a 160×112 box whose right edge is the card's. */
     const out = $derived(index % 2 === 0);
     const bend = (x: number, reach: number) => `M${x} 0 C${x - reach} 34 ${x - reach} 78 ${x} 112`;
-    const shore = $derived(bend(48, out ? 28 : -28));
+    const shore = $derived(bend(58, out ? 12 : -12));
     const currents = $derived([
-        bend(64, out ? 25 : -25),
-        bend(82, out ? 22 : -22),
-        bend(104, out ? 18 : -18),
-        bend(130, out ? 14 : -14),
+        bend(72, out ? 11 : -11),
+        bend(88, out ? 10 : -10),
+        bend(108, out ? 9 : -9),
+        bend(132, out ? 8 : -8),
     ]);
 
     let seen = $state(false);
@@ -97,9 +97,9 @@
 <style>
     .card {
         --w: 160px;
-        --emblem: 72px;
-        /* One margin for every title, clear of the widest bend (0.84 × the water). */
-        padding-inline: calc(var(--w) * 0.96) 20px;
+        --emblem: 70px;
+        /* One margin for every title, close to the shore and clear of its widest bend (0.69 × the water). */
+        padding-inline: calc(var(--w) * 0.69 + 14px) 18px;
     }
     .water {
         position: absolute;
@@ -136,7 +136,7 @@
     .float {
         position: absolute;
         top: 50%;
-        right: calc(var(--w) * 0.31);
+        right: calc(var(--w) * 0.295);
         display: grid;
         place-items: center;
         width: var(--emblem);
@@ -153,7 +153,7 @@
     }
     /* The emblem leans into its bend. */
     .float.is-out {
-        right: calc(var(--w) * 0.4);
+        right: calc(var(--w) * 0.335);
     }
     .is-seen .float {
         opacity: 1;
@@ -178,7 +178,7 @@
     @media (max-width: 340px) {
         .card {
             --w: 116px;
-            --emblem: 56px;
+            --emblem: 52px;
             padding-inline-end: 14px;
         }
     }
