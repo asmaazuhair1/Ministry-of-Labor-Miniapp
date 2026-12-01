@@ -73,10 +73,10 @@
 
 <!--
     Spacing: side margin = 6px so the dock spans almost edge to edge; bottom margin is
-    12px OR the device safe area, whichever is larger — never both stacked.
+    a fixed 12px, independent of the device safe area.
 -->
 <div class="fixed bottom-0 inset-x-0 z-30 flex justify-center pointer-events-none [view-transition-name:bottom-nav]">
-    <div class="w-full max-w-[480px] px-1.5" style="padding-bottom: max(12px, env(safe-area-inset-bottom))">
+    <div class="w-full max-w-[480px] px-1.5 pb-3">
         <nav class="pointer-events-auto relative h-[70px]" aria-label="التنقل الرئيسي" bind:clientWidth={width}>
             {#if width}
                 <svg

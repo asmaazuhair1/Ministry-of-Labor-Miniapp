@@ -49,13 +49,7 @@
         <AppHeader {layout} />
     {/if}
 
-    <main
-        bind:this={main}
-        class="flex-1"
-        style:padding-bottom={layout.showBottomNav
-            ? "calc(7rem + max(12px, env(safe-area-inset-bottom)) - 12px)"
-            : "2rem"}
-    >
+    <main bind:this={main} class="flex-1" style:padding-bottom={layout.showBottomNav ? "7rem" : "2rem"}>
         {#if useFallback}
             {#key $location}
                 <div in:pageIn>
