@@ -25,6 +25,17 @@
     const newsQuery = createQuery<NewsItem[]>({ key: "home-news", fetcher: getNews });
     const lawsQuery = createQuery<LawDocument[]>({ key: "home-laws", fetcher: getLaws });
 
+    const services = $derived(servicesQuery.data ?? []);
+    /** Closing card of the row: everything, on the services page. */
+    const ALL: ServiceCategory = {
+        id: "all",
+        title: "كل الخدمات",
+        description: "",
+        icon: "squares-four",
+        accent: "secondary",
+    };
+    const categoryCards = $derived([...(categoriesQuery.data ?? []), ALL]);
+
     const requestsQuery = createQuery<RequestSummary[]>({ key: "home-requests", fetcher: getRequests });
     /** Open requests (not completed or rejected), newest first. */
     const activeRequests = $derived(
@@ -64,21 +75,22 @@
     <section in:rise={{ delay: stagger(1) }}>
         <SectionHeader title="التصنيفات" />
         {#if categoriesQuery.isLoading}
-            <div class="grid grid-cols-2 gap-3">
-                <Skeleton class="h-[224px] rounded-card" />
-                <Skeleton class="h-[224px] rounded-card" />
+            <div class="grid grid-cols-3 gap-2">
+                {#each Array(3) as _, i (i)}
+                    <Skeleton class="h-[194px] rounded-card" />
+                {/each}
             </div>
         {:else}
-            <div class="grid grid-cols-2 gap-3">
-                {#each categoriesQuery.data ?? [] as category, i (category.id)}
+            <div class="grid grid-cols-3 gap-2">
+                {#each categoryCards as category, i (category.id)}
+                    {@const inCard =
+                        category.id === ALL.id ? services : services.filter((s) => s.categoryId === category.id)}
                     <CategoryCard
                         {category}
                         index={i}
-                        total={(servicesQuery.data ?? []).filter((s) => s.categoryId === category.id).length}
-                        available={(servicesQuery.data ?? []).filter(
-                            (s) => s.categoryId === category.id && s.availability === "available",
-                        ).length}
-                        onClick={(id) => go(`/services/category/${id}`)}
+                        total={inCard.length}
+                        available={inCard.filter((s) => s.availability === "available").length}
+                        onClick={(id) => go(id === ALL.id ? "/services" : `/services/category/${id}`)}
                     />
                 {/each}
             </div>
