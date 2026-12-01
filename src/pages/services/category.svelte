@@ -113,7 +113,7 @@
                             in:rise={{ delay: stagger(i + 2) }}
                             out:fadeIn={{ duration: duration("fast") }}
                         >
-                            <ServiceRow {service} onClick={(id) => go(`/services/${id}`)} />
+                            <ServiceRow {service} index={i} onClick={(id) => go(`/services/${id}`)} />
                         </li>
                     {/each}
                 </ul>

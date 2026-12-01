@@ -91,18 +91,14 @@
         {#if servicesQuery.isLoading}
             <div class="flex flex-col gap-3">
                 {#each Array(3) as _, i (i)}
-                    <Skeleton class="h-[124px] rounded-card" />
+                    <Skeleton class="h-[112px] rounded-card" />
                 {/each}
             </div>
         {:else}
             <ul class="flex flex-col gap-3">
                 {#each servicesQuery.data ?? [] as service, i (service.id)}
                     <li in:rise|global={{ delay: stagger(i) }}>
-                        <ServiceRow
-                            {service}
-                            categoryTitle={(categoriesQuery.data ?? []).find((c) => c.id === service.categoryId)?.title}
-                            onClick={(id) => go(`/services/${id}`)}
-                        />
+                        <ServiceRow {service} index={i} onClick={(id) => go(`/services/${id}`)} />
                     </li>
                 {/each}
             </ul>

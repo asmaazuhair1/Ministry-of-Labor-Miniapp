@@ -38,7 +38,6 @@
         const q = search.trim();
         return q ? inCategory.filter((s) => s.title.includes(q) || s.description.includes(q)) : inCategory;
     });
-    const categoryTitle = (id: string) => categories.find((c) => c.id === id)?.title;
     const flipOptions = () => ({ duration: reducedMotion() ? 0 : duration("base"), easing: easing("standard") });
 </script>
 
@@ -93,11 +92,7 @@
                         in:rise={{ delay: stagger(i) }}
                         out:fadeIn={{ duration: duration("fast") }}
                     >
-                        <ServiceRow
-                            {service}
-                            categoryTitle={activeCategory === "all" ? categoryTitle(service.categoryId) : undefined}
-                            onClick={(id) => go(`/services/${id}`)}
-                        />
+                        <ServiceRow {service} index={i} onClick={(id) => go(`/services/${id}`)} />
                     </li>
                 {/each}
             </ul>

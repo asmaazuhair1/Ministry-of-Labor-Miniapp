@@ -3,25 +3,33 @@
     import type { ServiceSummary } from "@/types/services";
 
     /*
-     * Service card. The emblem stands in a small doorway that rises from the card's
-     * floor, with its arch echoing outward in hairlines — the same doorway that opens
-     * the service's own page. It rises as the card scrolls into view and its light
-     * widens under the finger. A closed service keeps its door shut: no echoes, no
-     * colour, and it says so.
+     * Service card. Each card holds one bend of a river: calm water on the right with
+     * the service's emblem floating in it, and a gold shoreline. Bends alternate and
+     * meet edge to edge, so a list of cards reads as one river winding down the page.
+     * The shoreline draws downward as the card arrives and the current drifts slowly.
+     * A closed service is a dry bend: no gold, no current, no colour.
      */
     interface Props {
         service: ServiceSummary;
-        categoryTitle?: string;
+        /** Position in the list, so neighbouring bends join. */
+        index?: number;
         onClick: (id: string) => void;
     }
-    const { service, categoryTitle, onClick }: Props = $props();
+    const { service, index = 0, onClick }: Props = $props();
 
     const closed = $derived(service.availability !== "available");
     const badge = $derived(service.availability === "soon" ? "قريباً" : "منتهية");
 
-    /** Arches around the doorway, in a 124×120 box standing on its floor. */
-    const ECHOES = [42, 50, 59];
-    const arch = (w: number) => `M${62 - w} 120 V${64} a${w} ${w} 0 0 1 ${w * 2} 0 V120`;
+    /* Half a wave per card, in a 160×112 box whose right edge is the card's. */
+    const out = $derived(index % 2 === 0);
+    const bend = (x: number, reach: number) => `M${x} 0 C${x - reach} 34 ${x - reach} 78 ${x} 112`;
+    const shore = $derived(bend(48, out ? 28 : -28));
+    const currents = $derived([
+        bend(64, out ? 25 : -25),
+        bend(82, out ? 22 : -22),
+        bend(104, out ? 18 : -18),
+        bend(130, out ? 14 : -14),
+    ]);
 
     let seen = $state(false);
     function watch(node: Element) {
@@ -35,7 +43,7 @@
                 seen = true;
                 io.disconnect();
             },
-            { threshold: 0.35 },
+            { threshold: 0.3 },
         );
         io.observe(node);
         return { destroy: () => io.disconnect() };
@@ -46,61 +54,45 @@
     type="button"
     use:watch
     onclick={() => onClick(service.id)}
-    class="card pressable group relative flex min-h-[124px] w-full items-center overflow-hidden rounded-card py-4 ps-[128px] pe-4 max-[340px]:ps-[98px] max-[340px]:pe-3 text-start shadow-e1 active:shadow-none {seen
+    class="card pressable group relative flex h-[112px] w-full items-center overflow-hidden rounded-card bg-surface-container pe-5 text-start shadow-e1 active:shadow-none {seen
         ? 'is-seen'
-        : ''} {closed ? 'is-closed' : ''}"
+        : ''} {closed ? 'is-closed' : ''} {out ? 'bends-out' : ''}"
 >
-    <!-- Doorway -->
-    <span class="scene" aria-hidden="true">
+    <!-- The bend -->
+    <svg class="water" viewBox="0 0 160 112" preserveAspectRatio="none" fill="none" aria-hidden="true">
+        <path d="{shore} H160 V0 Z" class="fill" />
         {#if !closed}
-            <svg class="echoes" width="124" height="120" viewBox="0 0 124 120" fill="none">
-                {#each ECHOES as w, i (w)}
-                    <path
-                        d={arch(w)}
-                        pathLength="1"
-                        class="echo"
-                        stroke={i === 0 ? "var(--color-secondary)" : "var(--color-primary)"}
-                        style="--o:{[0.8, 0.38, 0.2][i]}; --i:{i}"
-                    />
-                {/each}
-            </svg>
+            {#each currents as d, i (i)}
+                <path {d} class="current" style="--i:{i}" vector-effect="non-scaling-stroke" />
+            {/each}
+            <g class="shore">
+                <path d={shore} class="thread" vector-effect="non-scaling-stroke" />
+            </g>
         {/if}
-        <span class="door" style="view-transition-name: service-icon-{service.id}">
-            <span class="emblem">
-                {#if service.logo}
-                    <img
-                        src={service.logo}
-                        alt=""
-                        draggable="false"
-                        class="h-[58px] w-[58px] rounded-full object-cover"
-                    />
-                {:else}
-                    <AppIcon name={service.icon} size={32} weight="duotone" class="text-primary" />
-                {/if}
-            </span>
-        </span>
+    </svg>
+    <span
+        class="float {out ? 'is-out' : ''}"
+        aria-hidden="true"
+        style="view-transition-name: service-icon-{service.id}"
+    >
+        {#if service.logo}
+            <img src={service.logo} alt="" draggable="false" class="h-full w-full rounded-full object-cover" />
+        {:else}
+            <AppIcon name={service.icon} size={32} weight="duotone" class="text-primary" />
+        {/if}
     </span>
 
-    <span class="relative min-w-0 flex-1">
-        <span class="text-headline line-clamp-3 {closed ? 'text-on-surface-variant' : 'text-on-surface'}"
+    <span class="words relative min-w-0 flex-1">
+        <span class="text-headline line-clamp-4 {closed ? 'text-on-surface-variant' : 'text-on-surface'}"
             >{service.title}</span
         >
-        <span class="mt-1 text-caption text-on-surface-variant line-clamp-2">{service.description}</span>
-        <span class="mt-2 flex items-center gap-2 text-caption">
-            {#if closed}
-                <span class="font-bold text-on-surface-variant">{badge}</span>
-                {#if categoryTitle}<span class="h-3 w-px bg-outline" aria-hidden="true"></span>{/if}
-            {:else if categoryTitle}
-                <span class="h-1.5 w-1.5 shrink-0 rotate-45 bg-secondary" aria-hidden="true"></span>
-            {/if}
-            {#if categoryTitle}
-                <span class="min-w-0 {closed ? 'text-on-surface-variant' : 'text-primary'}">{categoryTitle}</span>
-            {/if}
-        </span>
+        {#if closed}
+            <span class="mt-1 block text-caption font-bold text-on-surface-variant">{badge}</span>
+        {/if}
     </span>
 
     <span
-        class="relative ms-2 shrink-0 transition-transform duration-[var(--duration-base)] group-active:-translate-x-1 {closed
+        class="relative ms-2 shrink-0 transition-transform duration-[var(--duration-base)] group-active:-translate-x-1.5 {closed
             ? 'text-on-surface-muted'
             : 'text-primary'}"
         aria-hidden="true"
@@ -111,86 +103,101 @@
 
 <style>
     .card {
-        background: linear-gradient(
-            to left,
-            color-mix(in srgb, var(--color-primary-container) 85%, var(--color-surface-container)),
-            var(--color-surface-container) 58%
-        );
+        --w: 160px;
+        --emblem: 72px;
+        padding-inline-start: calc(var(--w) * 0.8);
     }
-    .card.is-closed {
-        background: linear-gradient(to left, var(--color-surface-container-high), var(--color-surface-container) 58%);
+    .card.bends-out {
+        padding-inline-start: calc(var(--w) * 0.94);
     }
-    .scene {
+    .water {
         position: absolute;
         right: 0;
-        bottom: 0;
-        width: 124px;
-        height: 120px;
-        transform-origin: bottom right;
+        top: 0;
+        width: var(--w);
+        height: 100%;
     }
-    @media (max-width: 340px) {
-        .scene {
-            transform: scale(0.78);
-        }
+    .fill {
+        fill: color-mix(in srgb, var(--color-primary-container) 72%, var(--color-surface-container));
     }
-    /* Echoes dissolve before they reach the words. */
-    .echoes {
-        position: absolute;
-        inset: 0;
-        mask-image: linear-gradient(to left, black 72%, transparent);
-        transform-origin: bottom center;
-        transition: transform var(--duration-slow) var(--ease-decelerate);
+    .is-closed .fill {
+        fill: var(--color-surface-container-high);
     }
-    .echo {
+    .current {
+        stroke: var(--color-primary);
         stroke-width: 1.25;
-        opacity: var(--o);
-        stroke-dasharray: 1 1.02;
-        stroke-dashoffset: 1.01;
-        transition: stroke-dashoffset 1100ms var(--ease-standard) calc(150ms + var(--i) * 130ms);
+        stroke-linecap: round;
+        stroke-dasharray: 26 34;
+        opacity: 0.2;
+        animation: drift calc(9s + var(--i) * 2s) linear infinite;
     }
-    .is-seen .echo {
-        stroke-dashoffset: 0;
+    .shore {
+        clip-path: inset(0 -8px 100% -8px);
+        transition: clip-path 1100ms var(--ease-standard) 100ms;
     }
-    .card:active .echoes {
-        transform: scale(1.06);
+    .is-seen .shore {
+        clip-path: inset(0 -8px 0 -8px);
     }
-    .door {
+    .thread {
+        stroke: var(--color-secondary);
+        stroke-width: 1.75;
+    }
+    .float {
         position: absolute;
-        left: 50%;
-        bottom: 0;
+        top: 50%;
+        right: calc(var(--w) * 0.31);
         display: grid;
         place-items: center;
-        width: 70px;
-        height: 92px;
-        margin-left: -35px;
-        border-radius: 35px 35px 0 0;
+        width: var(--emblem);
+        height: var(--emblem);
+        margin: calc(var(--emblem) / -2) calc(var(--emblem) / -2) 0 0;
+        border-radius: 50%;
         background: var(--color-surface-container);
-        transform: translateY(34px);
-        transition: transform 900ms var(--ease-decelerate);
+        box-shadow: 0 6px 18px color-mix(in srgb, var(--color-primary) 16%, transparent);
+        opacity: 0;
+        transform: translateY(14px);
+        transition:
+            opacity 600ms var(--ease-standard) 180ms,
+            transform 900ms var(--ease-decelerate) 180ms;
     }
-    .is-seen .door {
+    /* The emblem leans into its bend. */
+    .float.is-out {
+        right: calc(var(--w) * 0.4);
+    }
+    .is-seen .float {
+        opacity: 1;
         transform: none;
     }
-    .emblem {
-        display: grid;
-        place-items: center;
-        opacity: 0;
-        transition: opacity 700ms var(--ease-standard) 250ms;
+    .card:active .float {
+        transform: scale(1.06);
+        transition: transform var(--duration-base) var(--ease-decelerate);
     }
-    .is-seen .emblem {
-        opacity: 1;
+    .is-closed .float {
+        box-shadow: none;
     }
-    .is-closed .emblem {
+    .is-closed .float > :global(*) {
         filter: grayscale(1);
-    }
-    .is-closed.is-seen .emblem {
         opacity: 0.45;
     }
+    @keyframes drift {
+        to {
+            stroke-dashoffset: -120;
+        }
+    }
+    @media (max-width: 340px) {
+        .card {
+            --w: 116px;
+            --emblem: 56px;
+            padding-inline-end: 12px;
+        }
+    }
     @media (prefers-reduced-motion: reduce) {
-        .echo,
-        .echoes,
-        .door,
-        .emblem {
+        .current {
+            animation: none;
+        }
+        .shore,
+        .float,
+        .card:active .float {
             transition: none;
         }
     }
