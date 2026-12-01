@@ -1,17 +1,17 @@
 <script lang="ts">
     import AppIcon from "@/components/app-icon.svelte";
     import { rise } from "@/utils/motion";
+    import { lineClass } from "./field-styles";
 
     interface Props {
         id: string;
         value: string;
         options: string[];
         placeholder?: string;
-        invalid?: boolean;
         onChange: (value: string) => void;
     }
 
-    const { id, value, options, placeholder = "ابحث او اختر...", invalid = false, onChange }: Props = $props();
+    const { id, value, options, placeholder = "ابحث او اختر...", onChange }: Props = $props();
 
     let open = $state(false);
     let query = $state("");
@@ -35,28 +35,22 @@
 </script>
 
 <div class="relative">
-    <div
-        class="flex items-center h-14 rounded-frame border px-4 transition-colors duration-[var(--duration-fast)] {invalid
-            ? 'bg-danger-container/30 border-danger'
-            : open
-              ? 'bg-surface-container border-primary'
-              : 'bg-surface-container-high border-transparent'}"
-    >
+    <div class="flex items-center">
         <input
             {id}
             type="text"
             autocomplete="off"
             value={open ? query : value}
-            placeholder={value || placeholder}
+            placeholder={open && value ? value : placeholder}
             onfocus={openList}
             onblur={handleBlur}
             oninput={(e) => (query = e.currentTarget.value)}
-            class="flex-1 min-w-0 bg-transparent text-body text-on-surface placeholder:text-on-surface-muted outline-none"
+            class={lineClass("min-w-0 flex-1")}
         />
         <AppIcon
             name="caret-down"
             size={18}
-            class="shrink-0 text-on-surface-muted transition-transform duration-[var(--duration-fast)] {open
+            class="mt-3 shrink-0 text-on-surface-muted transition-transform duration-[var(--duration-base)] {open
                 ? 'rotate-180'
                 : ''}"
         />
@@ -82,7 +76,7 @@
                     </button>
                 </li>
             {:else}
-                <li class="px-4 py-3 text-sm text-on-surface-muted">لا توجد نتائج</li>
+                <li class="px-4 py-3 text-body text-on-surface-muted">لا توجد نتائج</li>
             {/each}
         </ul>
     {/if}

@@ -187,16 +187,14 @@
 
 <div>
     <div class="relative">
-        <div
-            class="flex items-center gap-2.5 h-14 rounded-frame border border-transparent bg-surface-container-high px-4 focus-within:bg-surface-container focus-within:border-primary transition-colors duration-[var(--duration-fast)]"
-        >
+        <div class="search relative flex h-12 items-center gap-2.5 border-b-[1.5px] border-outline-variant">
             <AppIcon name="magnifying-glass" size={18} class="shrink-0 text-on-surface-muted" />
             <input
                 type="search"
                 value={search}
                 placeholder="ابحث عن موقع..."
                 oninput={(e) => onSearchInput(e.currentTarget.value)}
-                class="flex-1 min-w-0 bg-transparent text-body text-on-surface placeholder:text-on-surface-muted outline-none"
+                class="flex-1 min-w-0 bg-transparent text-[16px] text-on-surface placeholder:text-on-surface-muted outline-none"
             />
             {#if searching}
                 <span class="w-4 h-4 shrink-0 rounded-full border-2 border-primary border-t-transparent animate-spin"
@@ -224,9 +222,9 @@
     </div>
 
     <div
-        class="relative mt-3 h-80 overflow-hidden rounded-frame border bg-surface-container-high select-none touch-none {invalid
+        class="relative mt-4 h-72 overflow-hidden rounded-frame border bg-surface-container-high select-none touch-none {invalid
             ? 'border-danger'
-            : 'border-outline'}"
+            : 'border-outline-variant'}"
         bind:clientWidth={width}
         bind:clientHeight={height}
         dir="ltr"
@@ -320,3 +318,25 @@
         {/if}
     </p>
 </div>
+
+<style>
+    .search::after {
+        content: "";
+        position: absolute;
+        inset-inline: 0;
+        bottom: -1.5px;
+        height: 2px;
+        background: var(--color-secondary);
+        transform: scaleX(0);
+        transform-origin: right;
+        transition: transform var(--duration-hero) var(--ease-decelerate);
+    }
+    .search:focus-within::after {
+        transform: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .search::after {
+            transition: none;
+        }
+    }
+</style>

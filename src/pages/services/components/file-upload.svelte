@@ -4,7 +4,7 @@
     import { MAX_UPLOAD_MB } from "@/config/demo/application-form.demo";
     import { duration, easing, pop, reducedMotion } from "@/utils/motion";
 
-    /** Upload field: pick → short progress fill → file chip. */
+    /** Upload field: a small page that fills up as the file is taken in. */
     interface Props {
         id: string;
         file: File | null;
@@ -45,6 +45,7 @@
     }
 
     const message = $derived(sizeError || error);
+    const extension = $derived((file?.name.split(".").pop() ?? "").toUpperCase().slice(0, 4));
 </script>
 
 <div>
@@ -57,60 +58,62 @@
         onchange={handleChange}
     />
 
-    {#if file}
-        <div class="flex items-center gap-3 rounded-frame bg-primary-container/50 p-3" in:pop>
-            <span class="grid place-items-center w-11 h-11 shrink-0 rounded-chip bg-surface-container text-primary">
-                <AppIcon name="file-text" size={22} weight="fill" />
+    <div class="flex items-center gap-3.5">
+        <!-- A page that fills as the file is taken in -->
+        <button
+            type="button"
+            class="page pressable"
+            class:has-file={!!file}
+            class:is-invalid={!!message && !file}
+            onclick={() => input.click()}
+            disabled={!!pending}
+            tabindex="-1"
+            aria-hidden="true"
+        >
+            <span class="ink" style="transform: scaleY({file ? 1 : pending ? progress.current : 0})"></span>
+            <span class="relative">
+                {#if file}
+                    <span class="text-[11px] font-bold text-on-primary" in:pop>{extension}</span>
+                {:else if pending}
+                    <span class="text-[11px] font-bold text-on-surface tabular-nums"
+                        >{Math.round(progress.current * 100)}%</span
+                    >
+                {:else}
+                    <AppIcon name="plus" size={18} weight="bold" class="text-primary" />
+                {/if}
             </span>
-            <span class="flex-1 min-w-0">
-                <span class="block text-label text-on-surface truncate" dir="ltr">{file.name}</span>
-                <span class="block text-caption text-on-surface-muted" dir="ltr"
-                    >{(file.size / 1024 / 1024).toFixed(2)} MB</span
+        </button>
+
+        {#if file}
+            <span class="min-w-0 flex-1" in:pop>
+                <span class="block truncate text-[14px] font-bold text-on-surface"
+                    ><bdi dir="ltr">{file.name}</bdi></span
+                >
+                <span class="block text-caption text-on-surface-variant"
+                    ><bdi dir="ltr">{(file.size / 1024 / 1024).toFixed(2)} MB</bdi></span
                 >
             </span>
             <button
                 type="button"
                 onclick={clear}
                 aria-label="حذف الملف"
-                class="pressable grid place-items-center w-11 h-11 shrink-0 rounded-full text-danger active:bg-danger-container"
+                class="pressable grid h-11 w-11 shrink-0 place-items-center rounded-full text-on-surface-variant active:bg-danger-container active:text-danger"
             >
                 <AppIcon name="trash" size={18} />
             </button>
-        </div>
-    {:else if pending}
-        <div class="rounded-frame bg-surface-container-high p-4" aria-live="polite">
-            <div class="flex items-center justify-between gap-3">
-                <span class="text-label text-on-surface truncate" dir="ltr">{pending.name}</span>
-                <span class="text-caption text-on-surface-muted tabular-nums"
-                    >{Math.round(progress.current * 100)}%</span
-                >
-            </div>
-            <span class="mt-3 block h-1.5 overflow-hidden rounded-pill bg-surface-container">
-                <span class="block h-full bg-primary origin-right" style="transform: scaleX({progress.current})"></span>
-            </span>
-        </div>
-    {:else}
-        <button
-            type="button"
-            onclick={() => input.click()}
-            class="pressable w-full flex items-center gap-4 rounded-frame border-2 border-dashed px-4 py-4 text-start {message
-                ? 'border-danger/50 bg-danger-container/20'
-                : 'border-outline bg-surface-container'}"
-        >
-            <span class="grid place-items-center w-12 h-12 shrink-0 rounded-full bg-primary-container text-primary">
-                <AppIcon name="cloud-arrow-up" size={24} />
-            </span>
-            <span class="flex-1 min-w-0">
-                <span class="block text-label text-on-surface">اضغط هنا لرفع الملفات</span>
+        {:else if pending}
+            <span class="min-w-0 flex-1 truncate text-[14px] text-on-surface-variant" aria-live="polite"
+                ><bdi dir="ltr">{pending.name}</bdi></span
+            >
+        {:else}
+            <button type="button" onclick={() => input.click()} class="min-h-14 min-w-0 flex-1 text-start">
+                <span class="block text-label text-primary">اختيار ملف</span>
                 <span class="mt-0.5 block text-caption text-on-surface-variant"
                     >نسخة ضوئية · الحد الأقصى {MAX_UPLOAD_MB} ميغابايت</span
                 >
-            </span>
-            <span class="shrink-0 rounded-frame bg-surface-container-high px-4 py-2.5 text-label text-primary"
-                >اختيار ملف</span
-            >
-        </button>
-    {/if}
+            </button>
+        {/if}
+    </div>
 
     {#if message}
         <p class="mt-2 flex items-center gap-1 text-caption font-bold text-danger">
@@ -119,3 +122,31 @@
         </p>
     {/if}
 </div>
+
+<style>
+    .page {
+        position: relative;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        width: 46px;
+        height: 58px;
+        overflow: hidden;
+        border-radius: 9px;
+        background: color-mix(in srgb, var(--color-primary-container) 55%, var(--color-surface-container));
+        clip-path: polygon(13px 0, 100% 0, 100% 100%, 0 100%, 0 13px);
+    }
+    .page.is-invalid {
+        background: var(--color-danger-container);
+    }
+    .ink {
+        position: absolute;
+        inset: 0;
+        background: color-mix(in srgb, var(--color-primary) 35%, var(--color-primary-container));
+        transform-origin: bottom;
+        transition: background-color var(--duration-slow) var(--ease-standard);
+    }
+    .has-file .ink {
+        background: var(--color-primary);
+    }
+</style>

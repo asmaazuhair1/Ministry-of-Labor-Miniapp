@@ -9,3 +9,13 @@ export function fieldClass(invalid: boolean, extra = ""): string {
         extra,
     ].join(" ");
 }
+
+/** Bare text control for a floating form field: the field itself draws the line. */
+export function lineClass(extra = ""): string {
+    return [
+        "block w-full h-[58px] bg-transparent pt-[16px] text-[16px] leading-[30px] font-bold text-on-surface outline-none",
+        "placeholder:font-normal placeholder:text-on-surface-muted placeholder:opacity-0 focus:placeholder:opacity-100",
+        "placeholder:transition-opacity placeholder:duration-[var(--duration-base)]",
+        extra,
+    ].join(" ");
+}

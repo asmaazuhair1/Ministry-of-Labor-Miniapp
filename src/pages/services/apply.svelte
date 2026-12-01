@@ -6,9 +6,10 @@
     import Button from "@/components/ui/button.svelte";
     import Sheet from "@/components/ui/sheet.svelte";
     import SuccessMark from "@/components/ui/success-mark.svelte";
-    import { fieldClass } from "./components/field-styles";
+    import { lineClass } from "./components/field-styles";
     import SubmitDock from "./components/submit-dock.svelte";
     import ServiceHero from "./components/service-hero.svelte";
+    import FormField from "./components/form-field.svelte";
     import FileUpload from "./components/file-upload.svelte";
     import SearchableSelect from "./components/searchable-select.svelte";
     import ChoiceOption from "./components/choice-option.svelte";
@@ -168,22 +169,6 @@
     const money = (n: number) => `${n.toLocaleString("en-US")} د.ع`;
 </script>
 
-{#snippet label(text: string, forId?: string)}
-    <label for={forId} class="block mb-2 text-label text-on-surface">
-        {text}
-        <span class="text-danger" aria-hidden="true">*</span>
-    </label>
-{/snippet}
-
-{#snippet fieldError(name: string)}
-    {#if errors[name]}
-        <p class="mt-2 flex items-center gap-1 text-caption font-bold text-danger" in:rise={{ y: -4 }}>
-            <AppIcon name="warning-circle" size={14} weight="fill" />
-            {errors[name]}
-        </p>
-    {/if}
-{/snippet}
-
 {#if query.isLoading}
     <div class="px-gutter pt-5 flex flex-col gap-4">
         <Skeleton class="h-[172px] rounded-frame" />
@@ -228,14 +213,13 @@
             }}
             class="flex flex-col gap-4"
         >
-            <!-- One form card, no sub-sections -->
+            <!-- One continuous form on one living thread, no sub-sections -->
             <section
-                class="rounded-frame bg-surface-container p-5 shadow-e1 flex flex-col gap-5"
+                class="rounded-frame bg-surface-container px-5 pt-5 pb-7 shadow-e1 flex flex-col gap-7"
                 in:rise={{ delay: stagger(1) }}
             >
-                <div data-invalid={!!errors.phone}>
-                    {@render label("رقم الهاتف", "phone")}
-                    <div class="flex gap-2">
+                <FormField label="رقم الهاتف" forId="phone" floating done={!!values.phone.trim()} error={errors.phone}>
+                    <div class="flex items-center gap-3">
                         <input
                             id="phone"
                             type="tel"
@@ -244,63 +228,76 @@
                             placeholder="ادخل رقم الهاتف"
                             value={values.phone}
                             oninput={(e) => setValue("phone", e.currentTarget.value)}
-                            class={fieldClass(!!errors.phone, "flex-1")}
+                            class={lineClass("min-w-0 flex-1 tabular-nums")}
                         />
-                        <span
-                            class="grid place-items-center h-14 px-4 shrink-0 rounded-frame bg-surface-container-high text-label text-on-surface"
-                            dir="ltr">+964</span
-                        >
+                        <span class="shrink-0 pt-[18px] text-[15px] font-bold text-primary" dir="ltr">+964</span>
                     </div>
-                    {@render fieldError("phone")}
-                </div>
+                </FormField>
 
-                <div data-invalid={!!errors.projectName}>
-                    {@render label("اسم المشروع", "projectName")}
+                <FormField
+                    label="اسم المشروع"
+                    forId="projectName"
+                    floating
+                    done={!!values.projectName.trim()}
+                    error={errors.projectName}
+                >
                     <input
                         id="projectName"
                         type="text"
+                        placeholder=" "
                         value={values.projectName}
                         oninput={(e) => setValue("projectName", e.currentTarget.value)}
-                        class={fieldClass(!!errors.projectName)}
+                        class={lineClass()}
                     />
-                    {@render fieldError("projectName")}
-                </div>
+                </FormField>
 
-                <div data-invalid={!!errors.specialty}>
-                    {@render label("الاختصاص", "specialty")}
+                <FormField
+                    label="الاختصاص"
+                    forId="specialty"
+                    floating
+                    done={!!values.specialty}
+                    error={errors.specialty}
+                >
                     <SearchableSelect
                         id="specialty"
                         value={values.specialty}
                         options={SPECIALTIES}
-                        invalid={!!errors.specialty}
                         onChange={(v) => setValue("specialty", v)}
                     />
-                    {@render fieldError("specialty")}
-                </div>
+                </FormField>
 
-                <div data-invalid={!!errors.ownerName}>
-                    {@render label("اسم صاحب المشروع الكامل", "ownerName")}
+                <FormField
+                    label="اسم صاحب المشروع الكامل"
+                    forId="ownerName"
+                    floating
+                    done={!!values.ownerName.trim()}
+                    error={errors.ownerName}
+                >
                     <input
                         id="ownerName"
                         type="text"
                         autocomplete="name"
+                        placeholder=" "
                         value={values.ownerName}
                         oninput={(e) => setValue("ownerName", e.currentTarget.value)}
-                        class={fieldClass(!!errors.ownerName)}
+                        class={lineClass()}
                     />
-                    {@render fieldError("ownerName")}
-                </div>
+                </FormField>
 
-                <div data-invalid={!!errors.birthDate}>
-                    {@render label("تاريخ الميلاد", "birthDate")}
-                    <div class="relative {fieldClass(!!errors.birthDate, 'flex items-center gap-3')}">
-                        <AppIcon name="calendar" size={18} class="shrink-0 text-on-surface-variant" />
-                        <span class="flex-1 {values.birthDate ? 'text-on-surface' : 'text-on-surface-muted'}">
+                <FormField
+                    label="تاريخ الميلاد"
+                    forId="birthDate"
+                    floating
+                    done={!!values.birthDate}
+                    error={errors.birthDate}
+                >
+                    <div class="relative flex h-[58px] items-center pt-[18px]">
+                        <span class="flex-1 text-[16px] font-bold text-on-surface">
                             {values.birthDate
                                 ? new Date(values.birthDate).toLocaleDateString("ar-IQ", { dateStyle: "long" })
-                                : "يرجى اختيار التاريخ"}
+                                : ""}
                         </span>
-                        <AppIcon name="caret-down" size={16} class="shrink-0 text-on-surface-muted" />
+                        <AppIcon name="calendar" size={18} class="shrink-0 -translate-y-1 text-on-surface-muted" />
                         <input
                             id="birthDate"
                             type="date"
@@ -308,13 +305,12 @@
                             value={values.birthDate}
                             onclick={(e) => e.currentTarget.showPicker?.()}
                             onchange={(e) => setValue("birthDate", e.currentTarget.value)}
-                            class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                            class="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                         />
                     </div>
-                    {@render fieldError("birthDate")}
-                </div>
-                <div data-invalid={!!errors.location}>
-                    {@render label("العنوان المفصل للمشروع")}
+                </FormField>
+
+                <FormField label="العنوان المفصل للمشروع" done={!!location} error={errors.location}>
                     <LocationPicker
                         value={location}
                         invalid={!!errors.location}
@@ -323,44 +319,49 @@
                             delete errors.location;
                         }}
                     />
-                    {@render fieldError("location")}
-                </div>
+                </FormField>
 
-                {#each [{ title: "عنوان المشروع", fields: PROJECT_ADDRESS }, { title: "عنوان صاحب المشروع", fields: OWNER_ADDRESS }] as group (group.title)}
-                    <fieldset class="contents">
-                        <legend class="sr-only">{group.title}</legend>
-                        {#each group.fields as field (field.name)}
-                            <div data-invalid={!!errors[field.name]}>
-                                {@render label(field.label, field.name)}
-                                <input
-                                    id={field.name}
-                                    type="text"
-                                    placeholder={field.placeholder}
-                                    value={values[field.name]}
-                                    oninput={(e) => setValue(field.name, e.currentTarget.value)}
-                                    class={fieldClass(!!errors[field.name])}
-                                />
-                                {@render fieldError(field.name)}
-                            </div>
-                        {/each}
-                    </fieldset>
+                {#each [...PROJECT_ADDRESS, ...OWNER_ADDRESS] as field (field.name)}
+                    <FormField
+                        label={field.label}
+                        forId={field.name}
+                        floating
+                        done={!!values[field.name].trim()}
+                        error={errors[field.name]}
+                    >
+                        <input
+                            id={field.name}
+                            type="text"
+                            placeholder={field.placeholder || " "}
+                            value={values[field.name]}
+                            oninput={(e) => setValue(field.name, e.currentTarget.value)}
+                            class={lineClass()}
+                        />
+                    </FormField>
                 {/each}
+
                 {#each ID_FILES as field (field.name)}
-                    <div data-invalid={!!errors[field.name]}>
-                        {@render label(field.label, field.name)}
+                    <FormField
+                        label={field.label}
+                        forId={field.name}
+                        done={!!files[field.name]}
+                        error={errors[field.name]}
+                        quietError
+                    >
                         <FileUpload
                             id={field.name}
                             file={files[field.name]}
                             error={errors[field.name]}
                             onChange={(f) => setFile(field.name, f)}
                         />
-                    </div>
+                    </FormField>
                 {/each}
-                <div data-invalid={!!errors.priorPledge}>
-                    {@render label("هل يوجد تعهد قانوني سابق ؟")}
-                    <div class="flex flex-col gap-2.5" role="radiogroup">
+
+                <FormField label="هل يوجد تعهد قانوني سابق ؟" done={!!priorPledge} error={errors.priorPledge}>
+                    <div class="flex flex-col gap-2" role="radiogroup" aria-label="هل يوجد تعهد قانوني سابق ؟">
                         {#each PRIOR_PLEDGE_OPTIONS as option (option.value)}
                             <ChoiceOption
+                                radio
                                 label={option.label}
                                 fee={option.fee}
                                 checked={priorPledge === option.value}
@@ -372,14 +373,13 @@
                             />
                         {/each}
                     </div>
-                    {@render fieldError("priorPledge")}
-                </div>
+                </FormField>
 
-                <div data-invalid={!!errors.education}>
-                    {@render label("التحصيل الدراسي لصاحب المشروع")}
-                    <div class="flex flex-col gap-2.5" role="radiogroup">
+                <FormField label="التحصيل الدراسي لصاحب المشروع" done={!!education} error={errors.education}>
+                    <div class="flex flex-col gap-2" role="radiogroup" aria-label="التحصيل الدراسي لصاحب المشروع">
                         {#each EDUCATION_OPTIONS as option (option.value)}
                             <ChoiceOption
+                                radio
                                 label={option.label}
                                 fee={option.fee}
                                 checked={education === option.value}
@@ -391,31 +391,33 @@
                             />
                         {/each}
                     </div>
-                    {@render fieldError("education")}
-                </div>
+                </FormField>
 
-                <div data-invalid={!!errors.educationProof}>
-                    {@render label("صورة عن الشهادة او تأييد التحصيل الدراسي", "educationProof")}
+                <FormField
+                    label="صورة عن الشهادة او تأييد التحصيل الدراسي"
+                    forId="educationProof"
+                    done={!!files.educationProof}
+                    error={errors.educationProof}
+                    quietError
+                >
                     <FileUpload
                         id="educationProof"
                         file={files.educationProof}
                         error={errors.educationProof}
                         onChange={(f) => setFile("educationProof", f)}
                     />
-                </div>
+                </FormField>
 
-                <div>
-                    {@render label("عدد العمال ان وجد")}
+                <FormField label="عدد العمال ان وجد" done={hasWorkers} required={false}>
                     <ChoiceOption
                         label={WORKERS_OPTION.label}
                         fee={WORKERS_OPTION.fee}
                         checked={hasWorkers}
                         onToggle={() => (hasWorkers = !hasWorkers)}
                     />
-                </div>
+                </FormField>
 
-                <div data-invalid={!!errors.legalPledge}>
-                    {@render label("التعهد القانوني")}
+                <FormField label="التعهد القانوني" done={legalPledge} error={errors.legalPledge} last>
                     <ChoiceOption
                         label={LEGAL_PLEDGE_TEXT}
                         checked={legalPledge}
@@ -425,8 +427,7 @@
                             delete errors.legalPledge;
                         }}
                     />
-                    {@render fieldError("legalPledge")}
-                </div>
+                </FormField>
             </section>
 
             <!-- Floating submit dock (thumb zone): live total, form progress, one action -->
