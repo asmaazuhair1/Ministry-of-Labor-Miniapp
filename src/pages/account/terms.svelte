@@ -4,7 +4,6 @@
     import { TERMS_CHAPTERS } from "@/config/demo/legal.demo";
     import { duration, easing, reducedMotion, rise, stagger } from "@/utils/motion";
     import { haptic } from "@/utils/superqi.util";
-    import DraftNote from "./components/draft-note.svelte";
 
     /*
      * Terms, one clause at a time: a giant numeral, the clause in large type, and a
@@ -55,7 +54,6 @@
         >
             <AppIcon name="arrow-right" size={16} weight="bold" /> بند بند
         </button>
-        <div class="mt-3"><DraftNote /></div>
         <ol class="mt-6 flex flex-col gap-7">
             {#each TERMS_CHAPTERS as c, i (c.title)}
                 <li in:rise={{ delay: stagger(i) }}>
@@ -72,10 +70,6 @@
     </div>
 {:else}
     <div class="stage relative -mb-8 flex flex-col overflow-hidden px-gutter pt-6">
-        <div class="relative z-10 flex items-start gap-3">
-            <div class="min-w-0 flex-1"><DraftNote /></div>
-        </div>
-
         <!-- The clause -->
         <section
             class="relative flex flex-1 touch-pan-y flex-col justify-center py-8 select-none"

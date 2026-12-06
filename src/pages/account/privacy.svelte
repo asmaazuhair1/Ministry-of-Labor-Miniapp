@@ -3,7 +3,6 @@
     import AppIcon from "@/components/app-icon.svelte";
     import { PRIVACY_CHAPTERS } from "@/config/demo/legal.demo";
     import { reducedMotion, rise, stagger } from "@/utils/motion";
-    import DraftNote from "./components/draft-note.svelte";
 
     /*
      * Privacy as a stack of sheets. Each chapter is a tinted sheet that stays at the
@@ -47,7 +46,6 @@
         <h1 class="text-display text-on-surface" in:rise>
             بياناتك،<br /><span class="text-primary">وكيف نتعامل معها</span>
         </h1>
-        <div class="mt-5" in:rise={{ delay: stagger(2) }}><DraftNote /></div>
     </header>
 
     <ol class="mt-6" bind:this={stack}>
