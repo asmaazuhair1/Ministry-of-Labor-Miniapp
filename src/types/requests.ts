@@ -1,3 +1,5 @@
+import type { SubmittedField } from "@/types/form-fields";
+
 export type RequestStatus = "audit" | "payment" | "data-review" | "completed" | "rejected" | "action-required";
 
 export type StageState = "done" | "current" | "upcoming";
@@ -19,6 +21,9 @@ export interface RequestMessage {
 export interface RequestDocument {
     name: string;
     fileName: string;
+    /** Where it opens, when available. */
+    url?: string;
+    isImage?: boolean;
 }
 
 export interface PaymentInfo {
@@ -49,6 +54,8 @@ export interface RequestSummary {
 
 export interface RequestDetail extends RequestSummary {
     formData: RequestFormValue[];
+    /** Typed answers of a schema-driven form; shown instead of formData when present. */
+    fields?: SubmittedField[];
     documents: RequestDocument[];
     payment: PaymentInfo | null;
     messages: RequestMessage[];

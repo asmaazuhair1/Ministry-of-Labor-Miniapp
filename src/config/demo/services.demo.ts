@@ -1,3 +1,4 @@
+import { ALL_FIELDS_FORM } from "./all-fields.demo";
 import type { FormField, SchemaSection, ServiceDetail, ServiceSummary, ServiceWorkflowStage } from "@/types/services";
 
 /*
@@ -295,6 +296,18 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
                 ],
             },
         ],
+    },
+    {
+        id: "demo-all-fields",
+        categoryId: "employment",
+        title: "نموذج تجريبي لكل الحقول",
+        description: "خدمة تجريبية تضم كل أنواع حقول النماذج، للاختبار فقط.",
+        icon: "list-checks",
+        availability: "available",
+        popularity: 10,
+        ...GENERIC_REQUEST,
+        fee: { amount: 5000, currency: "IQD", label: "رسم الخدمة (تجريبي)" },
+        fields: ALL_FIELDS_FORM,
     },
 ];
 

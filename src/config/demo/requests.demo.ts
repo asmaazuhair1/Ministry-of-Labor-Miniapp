@@ -1,3 +1,4 @@
+import { ALL_FIELDS_SUBMITTED } from "./all-fields.demo";
 import type { RequestDetail, RequestSummary } from "@/types/requests";
 
 /** DEMO transactions covering every status so the UI states are all exercised. */
@@ -184,6 +185,33 @@ export const REQUEST_DETAILS: RequestDetail[] = [
                 title: "مطلوب استكمال مستند",
                 body: "الصورة الشخصية غير واضحة. يرجى رفع صورة حديثة بخلفية بيضاء لإكمال التدقيق.",
                 date: "2026-11-01T09:10:00",
+            },
+        ],
+    },
+    {
+        id: "req-1007",
+        reference: "DEMO-2026-700112",
+        serviceId: "demo-all-fields",
+        serviceTitle: "نموذج تجريبي لكل الحقول",
+        serviceIcon: "list-checks",
+        categoryId: "employment",
+        status: "audit",
+        submittedAt: "2026-12-04T10:15:00",
+        stages: [
+            { key: "audit", title: "التدقيق", state: "current", date: "2026-12-04T10:15:00" },
+            { key: "data-review", title: "تدقيق البيانات والمستندات", state: "upcoming" },
+            { key: "result", title: "النتيجة النهائية", state: "upcoming" },
+        ],
+        formData: [],
+        fields: ALL_FIELDS_SUBMITTED,
+        documents: [],
+        payment: null,
+        messages: [
+            {
+                id: "m1",
+                title: "تم استلام الطلب",
+                body: "طلبك التجريبي قيد التدقيق. يعرض هذا الطلب كل أنواع الحقول كما قُدّمت.",
+                date: "2026-12-04T10:20:00",
             },
         ],
     },

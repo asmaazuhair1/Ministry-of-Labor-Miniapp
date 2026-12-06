@@ -10,10 +10,11 @@
     import SubmitDock from "./components/submit-dock.svelte";
     import ServiceHero from "./components/service-hero.svelte";
     import FormField from "./components/form-field.svelte";
+    import DynamicForm from "./components/dynamic-form.svelte";
     import FileUpload from "./components/file-upload.svelte";
     import SearchableSelect from "./components/searchable-select.svelte";
     import ChoiceOption from "./components/choice-option.svelte";
-    import LocationPicker, { type PickedLocation } from "./components/location-picker.svelte";
+    import LocationPicker, { type PickedLocation } from "@/components/map/map-picker.svelte";
     import { createQuery } from "@/hooks/create-query.svelte";
     import { rise, stagger } from "@/utils/motion";
     import { back, go, goReplace } from "@/utils/navigation";
@@ -200,6 +201,20 @@
                 >العودة إلى الخدمات</Button
             >
         </div>
+    </div>
+{:else if service.fields}
+    <!-- Schema-driven form: every field type -->
+    <div class="px-gutter pt-4 pb-40">
+        <ServiceHero {service} {categoryTitle} fee={service.fee?.amount ?? 0} />
+        <DynamicForm
+            serviceId={service.id}
+            fields={service.fields}
+            fee={service.fee?.amount ?? 0}
+            onSubmitted={(r) => {
+                result = r;
+                window.scrollTo({ top: 0 });
+            }}
+        />
     </div>
 {:else}
     <div class="px-gutter pt-4 pb-40">

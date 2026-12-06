@@ -1,5 +1,7 @@
 <script lang="ts">
     import AppIcon from "@/components/app-icon.svelte";
+    import SubmittedValue from "./submitted-value.svelte";
+    import type { SubmittedField } from "@/types/form-fields";
     import type { RequestDocument, RequestFormValue } from "@/types/requests";
 
     /*
@@ -10,10 +12,12 @@
      */
     interface Props {
         formData: RequestFormValue[];
+        /** Typed answers; when present they replace formData. */
+        fields?: SubmittedField[];
         documents: RequestDocument[];
         onPreview: (doc: RequestDocument) => void;
     }
-    const { formData, documents, onPreview }: Props = $props();
+    const { formData, fields, documents, onPreview }: Props = $props();
 
     const extension = (fileName: string) => (fileName.split(".").pop() ?? "").toUpperCase().slice(0, 4);
 
@@ -38,7 +42,19 @@
 
 <div class="lift relative" class:is-seen={seen} use:watch>
     <div class="sheet rounded-card bg-surface-container px-5 pt-5 pb-5">
-        {#if formData.length}
+        {#if fields?.length}
+            <h3 class="pe-10 text-label text-primary">معلومات الطلب</h3>
+            <dl class="relative mt-4 flex flex-col gap-[18px] ps-6">
+                <span class="thread" aria-hidden="true"></span>
+                {#each fields as field, i (field.name)}
+                    <div class="answer relative" style="--i:{Math.min(i, 12)}">
+                        <span class="knot" aria-hidden="true"></span>
+                        <dt class="text-caption text-on-surface-variant">{field.label}</dt>
+                        <dd class="mt-0.5"><SubmittedValue {field} {onPreview} /></dd>
+                    </div>
+                {/each}
+            </dl>
+        {:else if formData.length}
             <h3 class="pe-10 text-label text-primary">المعلومات الشخصية</h3>
             <dl class="relative mt-4 flex flex-col gap-[18px] ps-6">
                 <span class="thread" aria-hidden="true"></span>

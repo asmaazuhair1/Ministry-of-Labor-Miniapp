@@ -1,4 +1,5 @@
 import type { AccentKey } from "@/utils/accent.util";
+import type { FieldConfig } from "@/types/form-fields";
 
 export type ServiceAvailability = "available" | "soon" | "unavailable";
 
@@ -74,4 +75,6 @@ export interface ServiceDetail extends ServiceSummary {
     processingTime: string;
     workflow: ServiceWorkflowStage[];
     schema: SchemaSection[];
+    /** Schema-driven form (every field type). When set, the application page renders it. */
+    fields?: FieldConfig[];
 }

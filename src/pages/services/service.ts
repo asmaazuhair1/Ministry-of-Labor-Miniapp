@@ -40,6 +40,11 @@ function buildReference(serviceId: string): string {
     return `${prefix}-2026-${serial}`;
 }
 
+/** Sends a schema-driven form as multipart/form-data (demo: answered locally). */
+export function submitServiceForm(serviceId: string, _form: FormData) {
+    return demoRequest<ApplicationResult>({ reference: buildReference(serviceId), serviceId, requiresPayment: false });
+}
+
 export function submitApplication(
     serviceId: string,
     _payload: Record<string, string | number>,

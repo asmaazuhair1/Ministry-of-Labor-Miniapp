@@ -117,11 +117,12 @@
         {/if}
 
         <!-- Submitted data -->
-        {#if request.formData.length || request.documents.length}
+        {#if request.formData.length || request.fields?.length || request.documents.length}
             <section in:rise={{ delay: stagger(3) }}>
                 <h2 class="mb-3 mt-2 text-headline text-on-surface">البيانات المقدمة</h2>
                 <SubmittedSheet
                     formData={request.formData}
+                    fields={request.fields}
                     documents={request.documents}
                     onPreview={(doc) => (previewDoc = doc)}
                 />
@@ -221,14 +222,29 @@
 
     <Sheet open={!!previewDoc} title={previewDoc?.name ?? ""} onClose={() => (previewDoc = null)}>
         <div
-            class="grid h-40 place-items-center rounded-field border border-dashed border-outline-variant bg-surface-container-high text-on-surface-muted"
+            class="grid h-56 place-items-center overflow-hidden rounded-field border border-dashed border-outline-variant bg-surface-container-high text-on-surface-muted"
         >
-            <span class="flex flex-col items-center gap-2">
-                <AppIcon name="file-text" size={32} />
-                <span class="text-caption" dir="ltr">{previewDoc?.fileName}</span>
-            </span>
+            {#if previewDoc?.isImage && previewDoc.url}
+                <img src={previewDoc.url} alt={previewDoc.name} class="max-h-full rounded-field object-contain" />
+            {:else}
+                <span class="flex flex-col items-center gap-2">
+                    <AppIcon name="file-text" size={32} />
+                    <span class="text-caption" dir="ltr">{previewDoc?.fileName}</span>
+                </span>
+            {/if}
         </div>
-        <p class="mt-3 text-caption text-on-surface-muted">نسخة تجريبية — معاينة الملف غير متاحة في العرض.</p>
+        {#if previewDoc?.url}
+            <a
+                href={previewDoc.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-3 inline-flex min-h-11 items-center gap-1.5 text-label text-primary"
+            >
+                <AppIcon name="eye" size={16} /> فتح الملف
+            </a>
+        {:else}
+            <p class="mt-3 text-caption text-on-surface-muted">نسخة تجريبية — معاينة الملف غير متاحة في العرض.</p>
+        {/if}
         <Button variant="ghost" block class="mt-4" onclick={() => (previewDoc = null)}>إغلاق</Button>
     </Sheet>
 

@@ -1,7 +1,40 @@
+<script lang="ts" module>
+    import type { FieldValue } from "@/types/form-fields";
+
+    /** Shared by a schema-driven form: which errors to show, and when a field was left. */
+    export interface FieldFormContext {
+        errorFor: (path: string) => string | undefined;
+        touch: (path: string) => void;
+    }
+    export const FIELD_FORM = Symbol("field-form");
+    export type FieldChange = (value: FieldValue) => void;
+</script>
+
 <script lang="ts">
-    import type { Snippet } from "svelte";
+    import { getContext, type Snippet } from "svelte";
     import AppIcon from "@/components/app-icon.svelte";
+    import { formatArabicNumber } from "@/utils/format.util";
     import { rise } from "@/utils/motion";
+    import type { FieldConfig } from "@/types/form-fields";
+    import { isAnswered } from "../helpers/field-payload";
+    import { FLOATING_TYPES } from "../inputs/types";
+    import TextInput from "../inputs/text-input.svelte";
+    import TextareaInput from "../inputs/textarea-input.svelte";
+    import NumberInput from "../inputs/number-input.svelte";
+    import EmailInput from "../inputs/email-input.svelte";
+    import PhoneInput from "../inputs/phone-input.svelte";
+    import DateInput from "../inputs/date-input.svelte";
+    import SelectInput from "../inputs/select-input.svelte";
+    import MultiselectInput from "../inputs/multiselect-input.svelte";
+    import SearchableSelectInput from "../inputs/searchable-select-input.svelte";
+    import CascadeInput from "../inputs/cascade-input.svelte";
+    import ProductInput from "../inputs/product-input.svelte";
+    import CheckboxInput from "../inputs/checkbox-input.svelte";
+    import MapInput from "../inputs/map-input.svelte";
+    import DocumentInput from "../inputs/document-input.svelte";
+    import FileInput from "../inputs/file-input.svelte";
+    import PhotoInput from "../inputs/photo-input.svelte";
+    import RepeaterInput from "../inputs/repeater-input.svelte";
 
     /*
      * One stop on the form's living thread. Its knot is hollow while empty, gold while
@@ -10,10 +43,10 @@
      * is focused or filled, and a gold stroke draws beneath.
      */
     interface Props {
-        label: string;
+        label?: string;
         /** id of the control the label belongs to. */
         forId?: string;
-        done: boolean;
+        done?: boolean;
         /** Whether the control shows a value (lifts a floating label). */
         filled?: boolean;
         error?: string;
@@ -22,20 +55,38 @@
         floating?: boolean;
         required?: boolean;
         last?: boolean;
-        children: Snippet;
+        /** Inside a repeater group: no knot or thread. */
+        bare?: boolean;
+        /** Schema-driven: the field this stop renders, with its value. */
+        config?: FieldConfig;
+        /** Where its value and error live, e.g. "members.0.name". */
+        path?: string;
+        value?: FieldValue;
+        onChange?: FieldChange;
+        children?: Snippet;
     }
-    const {
-        label,
-        forId,
-        done,
-        filled = done,
-        error,
-        quietError = false,
-        floating = false,
-        required = true,
-        last = false,
-        children,
-    }: Props = $props();
+    const props: Props = $props();
+    const { last = false, bare = false, config, value, children } = $derived(props);
+
+    // A schema field works out its own label, state and error; hand-built ones are told.
+    const form = getContext<FieldFormContext | undefined>(FIELD_FORM);
+    const path = $derived(props.path ?? config?.name ?? "");
+    const label = $derived(config?.label ?? props.label ?? "");
+    const forId = $derived(config ? `f-${path.replaceAll(".", "-")}` : props.forId);
+    const done = $derived(config ? isAnswered(config, value) : (props.done ?? false));
+    const filled = $derived(props.filled ?? done);
+    const error = $derived(config ? form?.errorFor(path) : props.error);
+    const quietError = $derived(props.quietError ?? false);
+    const floating = $derived(config ? FLOATING_TYPES.includes(config.type) : (props.floating ?? false));
+    const required = $derived(config ? !!config.required : (props.required ?? true));
+    const hideLabel = $derived(config?.type === "checkbox");
+    const note = $derived(
+        config && (config.type === "multiselect" || config.type === "product") && config.maxSelections
+            ? `(حد أقصى ${formatArabicNumber(config.maxSelections)})`
+            : "",
+    );
+    const blur = () => form?.touch(path);
+    const change: FieldChange = (v) => props.onChange?.(v);
 </script>
 
 <div
@@ -45,20 +96,107 @@
     class:is-done={done && !error}
     class:is-error={!!error}
     class:is-last={last}
+    class:is-bare={bare}
     data-invalid={!!error}
 >
-    <span class="knot" aria-hidden="true">
-        <svg viewBox="0 0 16 16" fill="none">
-            <path class="tick" pathLength="1" d="M4.2 8.4 L6.9 11 L11.8 5.4" />
-        </svg>
-    </span>
+    {#if !bare}
+        <span class="knot" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none">
+                <path class="tick" pathLength="1" d="M4.2 8.4 L6.9 11 L11.8 5.4" />
+            </svg>
+        </span>
+    {/if}
 
-    <label for={forId} class="label">
+    <label for={forId} class="label" class:sr-only={hideLabel}>
         {label}{#if required}<span class="star" aria-hidden="true">*</span>{/if}
+        {#if note}<span class="note">{note}</span>{/if}
     </label>
 
     <div class="control relative">
-        {@render children()}
+        {#if children}
+            {@render children()}
+        {:else if config}
+            {@const id = forId ?? ""}
+            {@const invalid = !!error}
+            {#if config.type === "text"}
+                <TextInput field={config} value={value as string} {id} {invalid} onChange={change} onBlur={blur} />
+            {:else if config.type === "textarea"}
+                <TextareaInput field={config} value={value as string} {id} {invalid} onChange={change} onBlur={blur} />
+            {:else if config.type === "number"}
+                <NumberInput field={config} value={value as string} {id} {invalid} onChange={change} onBlur={blur} />
+            {:else if config.type === "email"}
+                <EmailInput field={config} value={value as string} {id} {invalid} onChange={change} onBlur={blur} />
+            {:else if config.type === "phone"}
+                <PhoneInput field={config} value={value as string} {id} {invalid} onChange={change} onBlur={blur} />
+            {:else if config.type === "date"}
+                <DateInput field={config} value={value as string} {id} {invalid} onChange={change} onBlur={blur} />
+            {:else if config.type === "select"}
+                <SelectInput field={config} value={value as string} {id} {invalid} onChange={change} onBlur={blur} />
+            {:else if config.type === "searchable-select"}
+                <SearchableSelectInput
+                    field={config}
+                    value={value as string}
+                    {id}
+                    {invalid}
+                    onChange={change}
+                    onBlur={blur}
+                />
+            {:else if config.type === "multiselect"}
+                <MultiselectInput
+                    field={config}
+                    value={value as string[]}
+                    {id}
+                    {invalid}
+                    onChange={change}
+                    onBlur={blur}
+                />
+            {:else if config.type === "product"}
+                <ProductInput field={config} value={value as string[]} {id} {invalid} onChange={change} onBlur={blur} />
+            {:else if config.type === "cascade"}
+                <CascadeInput field={config} value={value as string[]} {id} {invalid} onChange={change} onBlur={blur} />
+            {:else if config.type === "checkbox"}
+                <CheckboxInput field={config} value={value === true} {id} {invalid} onChange={change} onBlur={blur} />
+            {:else if config.type === "map"}
+                <MapInput
+                    field={config}
+                    value={(value as never) ?? null}
+                    {id}
+                    {invalid}
+                    onChange={change}
+                    onBlur={blur}
+                />
+            {:else if config.type === "document"}
+                <DocumentInput field={config} value={null} {id} {invalid} onChange={change} onBlur={blur} />
+            {:else if config.type === "file"}
+                <FileInput
+                    field={config}
+                    value={(value as File) ?? null}
+                    {id}
+                    {invalid}
+                    onChange={change}
+                    onBlur={blur}
+                />
+            {:else if config.type === "photo"}
+                <PhotoInput
+                    field={config}
+                    value={(value as File) ?? null}
+                    {id}
+                    {invalid}
+                    onChange={change}
+                    onBlur={blur}
+                />
+            {:else if config.type === "repeater"}
+                <RepeaterInput
+                    field={config}
+                    value={(value as never) ?? []}
+                    {id}
+                    {invalid}
+                    {path}
+                    onChange={change}
+                    onBlur={blur}
+                />
+            {/if}
+        {/if}
         {#if floating}<span class="stroke" aria-hidden="true"></span>{/if}
     </div>
 
@@ -78,6 +216,22 @@
     }
     .field.is-floating {
         --knot: 34px;
+    }
+    .field.is-bare {
+        padding-inline-start: 0;
+    }
+    .field.is-bare::before,
+    .field.is-bare::after {
+        display: none;
+    }
+    .is-bare.is-floating .label {
+        inset-inline-start: 0;
+    }
+    .note {
+        margin-inline-start: 6px;
+        font-size: 12px;
+        font-weight: 400;
+        color: var(--color-on-surface-variant);
     }
     /* Stretch of thread down to the next stop. */
     .field::before,

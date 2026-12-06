@@ -12,6 +12,7 @@
     import { DEFAULT_MAP_CENTER } from "@/config/demo/application-form.demo";
     import { duration, easing, fadeIn, reducedMotion } from "@/utils/motion";
     import { haptic } from "@/utils/superqi.util";
+    import { project, tilesFor, unproject } from "./geo";
 
     // Pin drops in from above with the spring curve.
     function pinDrop(node: Element) {
@@ -26,12 +27,12 @@
     }
 
     const { value, invalid = false, onChange }: Props = $props();
+    // Shared map wrapper: search, locate-me, drag to pan, tap to drop the pin.
 
     /*
      * Lightweight slippy map on OpenStreetMap tiles (no map library):
      * Web-Mercator maths, drag to pan, +/- to zoom, tap to drop the pin.
      */
-    const TILE = 256;
     const MIN_ZOOM = 5;
     const MAX_ZOOM = 18;
 
@@ -40,44 +41,10 @@
     let zoom = $state(11);
     let center = $state({ ...DEFAULT_MAP_CENTER });
 
-    function project(lat: number, lng: number, z: number) {
-        const scale = TILE * 2 ** z;
-        const sin = Math.sin((lat * Math.PI) / 180);
-        return {
-            x: ((lng + 180) / 360) * scale,
-            y: (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * scale,
-        };
-    }
-
-    function unproject(x: number, y: number, z: number) {
-        const scale = TILE * 2 ** z;
-        const lng = (x / scale) * 360 - 180;
-        const n = Math.PI - (2 * Math.PI * y) / scale;
-        const lat = (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
-        return { lat, lng };
-    }
-
     const centerPx = $derived(project(center.lat, center.lng, zoom));
     const origin = $derived({ x: centerPx.x - width / 2, y: centerPx.y - height / 2 });
 
-    const tiles = $derived.by(() => {
-        if (!width || !height) return [];
-        const count = 2 ** zoom;
-        const list: { key: string; url: string; left: number; top: number }[] = [];
-        for (let tx = Math.floor(origin.x / TILE); tx <= Math.floor((origin.x + width) / TILE); tx++) {
-            for (let ty = Math.floor(origin.y / TILE); ty <= Math.floor((origin.y + height) / TILE); ty++) {
-                if (ty < 0 || ty >= count) continue;
-                const wrappedX = ((tx % count) + count) % count;
-                list.push({
-                    key: `${zoom}-${tx}-${ty}`,
-                    url: `https://tile.openstreetmap.org/${zoom}/${wrappedX}/${ty}.png`,
-                    left: tx * TILE - origin.x,
-                    top: ty * TILE - origin.y,
-                });
-            }
-        }
-        return list;
-    });
+    const tiles = $derived(width && height ? tilesFor(origin, width, height, zoom) : []);
 
     const marker = $derived.by(() => {
         if (!value) return null;
