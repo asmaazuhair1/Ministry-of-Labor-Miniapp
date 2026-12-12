@@ -1,191 +1,120 @@
 <script lang="ts">
-    import { onDestroy, tick } from "svelte";
+    import { slide } from "svelte/transition";
     import AppIcon from "@/components/app-icon.svelte";
     import { DEMO_FAQS } from "@/config/demo/content.demo";
-    import { pop, reducedMotion, rise, stagger } from "@/utils/motion";
-    import { go } from "@/utils/navigation";
+    import { duration, easing, reducedMotion, rise, stagger } from "@/utils/motion";
     import { haptic } from "@/utils/superqi.util";
-    import type { FaqItem } from "@/types/content";
 
     /*
-     * Help as a conversation of ready answers. The citizen taps a question, it joins
-     * the talk, three dots breathe for a moment, and the answer arrives. What has not
-     * been asked yet stays below as the next things to say.
+     * "Ask us": the questions sit as soft speech pills on the reading side. Tapping one
+     * fills it in, turns its plus into a close mark, and the answer unfolds beneath it
+     * in a reply bubble from support. One answer is open at a time.
      */
-    let asked = $state<{ faq: FaqItem; ready: boolean }[]>([]);
-    let end = $state<HTMLElement | null>(null);
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    const FIRST = 5;
+    let showAll = $state(false);
+    let openId = $state<string | null>(null);
+    const shown = $derived(showAll ? DEMO_FAQS : DEMO_FAQS.slice(0, FIRST));
 
-    const remaining = $derived(DEMO_FAQS.filter((f) => !asked.some((a) => a.faq.id === f.id)));
-    const waiting = $derived(asked.some((a) => !a.ready));
-
-    async function reveal() {
-        await tick();
-        end?.scrollIntoView({ block: "end", behavior: reducedMotion() ? "auto" : "smooth" });
-    }
-
-    function ask(faq: FaqItem) {
-        if (waiting) return;
+    function toggle(id: string) {
         haptic("light");
-        asked.push({ faq, ready: false });
-        reveal();
-        timer = setTimeout(
-            () => {
-                asked[asked.length - 1].ready = true;
-                reveal();
-            },
-            reducedMotion() ? 0 : 850,
-        );
+        openId = openId === id ? null : id;
     }
 
-    function restart() {
-        clearTimeout(timer);
-        asked = [];
-        window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" });
-    }
-
-    onDestroy(() => clearTimeout(timer));
+    const unfold = () => ({
+        duration: reducedMotion() ? 0 : duration("slow"),
+        easing: easing("decelerate"),
+    });
 </script>
 
-{#snippet avatar()}
-    <span
-        class="grid h-9 w-9 shrink-0 place-items-center self-end rounded-full bg-surface-container shadow-e1"
-        aria-hidden="true"
-    >
-        <img src="/logo.png" alt="" class="h-7 w-7 object-contain" />
-    </span>
-{/snippet}
-
 <div class="px-gutter pt-8 pb-10">
-    <h1 class="sr-only">مركز المساعدة</h1>
+    <header class="flex items-center justify-between gap-3" in:rise>
+        <h1 class="text-title-1 text-on-surface">اسألنا</h1>
+        {#if !showAll && DEMO_FAQS.length > FIRST}
+            <button
+                type="button"
+                onclick={() => (showAll = true)}
+                class="pressable inline-flex min-h-11 items-center gap-2 text-label text-primary"
+            >
+                كل الأسئلة <AppIcon name="arrow-left" size={18} />
+            </button>
+        {/if}
+    </header>
 
-    <div class="flex flex-col gap-4" role="log" aria-live="polite">
-        <div class="flex gap-2.5 pe-10" in:rise>
-            {@render avatar()}
-            <div class="bubble them">
-                <p class="text-title-2 text-on-surface">أهلاً بك،</p>
-                <p class="mt-1 text-[14px] leading-[23px] text-on-surface-variant">
-                    بماذا نساعدك؟ اختر سؤالاً لتصلك إجابته مباشرة.
-                </p>
-            </div>
-        </div>
-
-        {#each asked as item (item.faq.id)}
-            <div class="flex justify-end ps-14" in:rise|global>
-                <p class="bubble me text-label leading-[21px]">{item.faq.question}</p>
-            </div>
-            <div class="flex gap-2.5 pe-10">
-                {@render avatar()}
-                {#if item.ready}
-                    <p class="bubble them text-[14px] leading-[24px] text-on-surface" in:pop|global>
-                        {item.faq.answer}
-                    </p>
-                {:else}
-                    <span class="bubble them flex h-11 items-center gap-1.5" in:pop|global>
-                        <span class="sr-only">جارٍ كتابة الإجابة</span>
-                        {#each [0, 1, 2] as i (i)}
-                            <span class="dot" style="--i:{i}" aria-hidden="true"></span>
-                        {/each}
+    <ul class="mt-5 flex flex-col gap-3" aria-label="أسئلة شائعة">
+        {#each shown as faq, i (faq.id)}
+            {@const open = openId === faq.id}
+            <li class="flex flex-col items-start" in:rise|global={{ delay: stagger(i + 1) }}>
+                <button
+                    type="button"
+                    onclick={() => toggle(faq.id)}
+                    aria-expanded={open}
+                    aria-controls="answer-{faq.id}"
+                    class="question pressable flex min-h-[52px] max-w-full items-center gap-4 px-5 py-3 text-start text-[15px] leading-[24px] {open
+                        ? 'is-open'
+                        : ''}"
+                >
+                    <span class="min-w-0">{faq.question}</span>
+                    <span class="mark shrink-0" aria-hidden="true">
+                        <AppIcon name="plus" size={20} />
                     </span>
-                {/if}
-            </div>
-        {/each}
-    </div>
+                </button>
 
-    <!-- What to say next -->
-    <div class="mt-7">
-        {#if remaining.length}
-            <ul class="flex flex-col items-end gap-2.5" aria-label="أسئلة شائعة">
-                {#each remaining as faq, i (faq.id)}
-                    <li class="max-w-[88%]" in:rise={{ delay: stagger(i + 2) }}>
-                        <button
-                            type="button"
-                            disabled={waiting}
-                            onclick={() => ask(faq)}
-                            class="suggestion pressable min-h-11 px-4 py-2.5 text-start text-label leading-[20px] text-primary"
+                {#if open}
+                    <div
+                        id="answer-{faq.id}"
+                        class="mt-2.5 flex w-full items-end gap-2.5 ps-6"
+                        transition:slide={unfold()}
+                    >
+                        <p class="answer min-w-0 flex-1 px-5 py-4 text-[14px] leading-[28px] text-on-surface-variant">
+                            {faq.answer}
+                        </p>
+                        <span
+                            class="avatar grid h-10 w-10 shrink-0 place-items-center rounded-full text-on-primary"
+                            aria-hidden="true"
                         >
-                            {faq.question}
-                        </button>
-                    </li>
-                {/each}
-            </ul>
-        {/if}
-
-        {#if asked.length && !waiting}
-            <div class="mt-7 flex flex-wrap items-center justify-center gap-x-6" in:rise>
-                <button
-                    type="button"
-                    onclick={restart}
-                    class="pressable inline-flex min-h-11 items-center gap-2 text-label text-on-surface-variant"
-                >
-                    <AppIcon name="reload" size={16} /> من البداية
-                </button>
-                <button
-                    type="button"
-                    onclick={() => go("/requests")}
-                    class="pressable inline-flex min-h-11 items-center gap-2 text-label text-primary"
-                >
-                    <AppIcon name="files" size={16} /> فتح طلباتي
-                </button>
-            </div>
-        {/if}
-
-        <p class="mt-6 text-center text-caption text-on-surface-variant">
-            إجابات جاهزة. قنوات التواصل مع الدعم ستُضاف لاحقاً.
-        </p>
-    </div>
-    <div bind:this={end} class="h-px scroll-mb-4"></div>
+                            <AppIcon name="headset" size={20} />
+                        </span>
+                    </div>
+                {/if}
+            </li>
+        {/each}
+    </ul>
 </div>
 
 <style>
-    .bubble {
-        padding: 12px 16px;
+    .question {
+        border-radius: 24px;
+        border-start-start-radius: 10px;
+        background: var(--color-primary-container);
+        color: var(--color-on-surface);
+        font-weight: 700;
+        transition:
+            background-color var(--duration-base) var(--ease-standard),
+            color var(--duration-base) var(--ease-standard);
     }
-    .them {
-        border-radius: 20px 20px 4px 20px;
-        background: var(--color-surface-container);
-        box-shadow: var(--shadow-e1);
-        transform-origin: bottom right;
-    }
-    .me {
-        border-radius: 20px 20px 20px 4px;
-        background: linear-gradient(150deg, var(--color-primary), color-mix(in srgb, var(--color-primary) 78%, black));
+    .question.is-open {
+        background: var(--color-primary);
         color: var(--color-on-primary);
     }
-    .suggestion {
-        border: 1.5px solid color-mix(in srgb, var(--color-primary) 30%, transparent);
-        border-radius: 20px 20px 20px 4px;
-        transition:
-            background-color var(--duration-fast) var(--ease-standard),
-            opacity var(--duration-base) var(--ease-standard);
+    .mark {
+        display: grid;
+        transition: transform var(--duration-base) var(--ease-standard);
     }
-    .suggestion:active {
-        background: var(--color-primary-container);
+    .is-open .mark {
+        transform: rotate(45deg);
     }
-    .suggestion:disabled {
-        opacity: 0.45;
+    .answer {
+        border: 1px solid var(--color-outline-variant);
+        border-radius: 24px;
+        background: var(--color-surface-container);
     }
-    .dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: var(--color-secondary);
-        animation: breathe 1.1s ease-in-out calc(var(--i) * 160ms) infinite;
-    }
-    @keyframes breathe {
-        0%,
-        100% {
-            opacity: 0.25;
-            transform: none;
-        }
-        40% {
-            opacity: 1;
-            transform: translateY(-3px);
-        }
+    .avatar {
+        background: color-mix(in srgb, var(--color-primary) 72%, black);
     }
     @media (prefers-reduced-motion: reduce) {
-        .dot {
-            animation: none;
+        .question,
+        .mark {
+            transition: none;
         }
     }
 </style>
