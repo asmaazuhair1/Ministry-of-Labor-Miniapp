@@ -46,23 +46,27 @@
 </script>
 
 {#if full}
-    <div class="px-gutter pt-8 pb-10">
+    <div class="stage-full relative -mb-8 overflow-hidden px-gutter pt-6 pb-12">
         <button
             type="button"
-            onclick={() => (full = false)}
-            class="pressable -mt-2 inline-flex min-h-11 items-center gap-2 text-label text-primary"
+            onclick={() => {
+                full = false;
+                window.scrollTo(0, 0);
+            }}
+            class="pressable relative z-10 inline-flex min-h-11 items-center gap-2 text-label text-primary"
         >
             <AppIcon name="arrow-right" size={16} weight="bold" /> بند بند
         </button>
-        <ol class="mt-6 flex flex-col gap-7">
+        <ol class="mt-2 flex flex-col">
             {#each TERMS_CHAPTERS as c, i (c.title)}
-                <li in:rise={{ delay: stagger(i) }}>
-                    <h2 class="text-title-2 text-on-surface">
-                        <span class="text-secondary tabular-nums">{i + 1}.</span>
-                        {c.title}
-                    </h2>
+                <li class="clause relative -mx-gutter px-gutter py-12" in:rise={{ delay: stagger(i) }}>
+                    <span class="numeral numeral-sm" aria-hidden="true">{i + 1}</span>
+                    <p class="sr-only">البند {i + 1} من {total}</p>
+                    <h2 class="relative text-[22px] leading-[32px] font-bold text-on-surface">{c.title}</h2>
                     {#each c.paragraphs as paragraph, k (k)}
-                        <p class="mt-2 text-[14px] leading-[24px] text-on-surface-variant">{paragraph}</p>
+                        <p class="relative mt-3 max-w-[36ch] text-[14px] leading-[26px] text-on-surface-variant">
+                            {paragraph}
+                        </p>
                     {/each}
                 </li>
             {/each}
@@ -116,7 +120,10 @@
                 </button>
                 <button
                     type="button"
-                    onclick={() => (full = true)}
+                    onclick={() => {
+                        full = true;
+                        window.scrollTo(0, 0);
+                    }}
                     class="pressable min-h-11 px-3 text-label text-on-surface-variant">النص كاملاً</button
                 >
                 <button
@@ -141,6 +148,24 @@
             color-mix(in srgb, var(--color-primary-container) 75%, transparent),
             transparent
         );
+    }
+    .clause {
+        background: radial-gradient(
+            70% 70% at 0% 50%,
+            color-mix(in srgb, var(--color-primary-container) 60%, transparent),
+            transparent
+        );
+    }
+    .clause + .clause::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        inset-inline: var(--spacing-gutter, 20px);
+        border-top: 1px solid var(--color-outline-variant);
+    }
+    .numeral.numeral-sm {
+        font-size: 220px;
+        left: -10px;
     }
     .numeral {
         position: absolute;
