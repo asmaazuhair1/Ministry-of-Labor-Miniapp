@@ -1,6 +1,7 @@
 <script lang="ts">
     import { fly } from "svelte/transition";
     import AppIcon from "@/components/app-icon.svelte";
+    import PageBanner from "@/components/ui/page-banner.svelte";
     import { TERMS_CHAPTERS } from "@/config/demo/legal.demo";
     import { duration, easing, reducedMotion, rise, stagger } from "@/utils/motion";
     import { haptic } from "@/utils/superqi.util";
@@ -46,34 +47,39 @@
 </script>
 
 {#if full}
-    <div class="stage-full relative -mb-8 overflow-hidden px-gutter pt-6 pb-12">
+    <div class="relative px-gutter pt-5 pb-32">
+        <PageBanner title="الشروط" accent="والأحكام" description="شروط الاستخدام" />
+
+        <ol class="thread relative mt-6 flex flex-col gap-4">
+            {#each TERMS_CHAPTERS as c, i (c.title)}
+                <li class="relative flex items-start gap-3" in:rise={{ delay: stagger(i) }}>
+                    <span class="knot" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                    <article class="card min-w-0 flex-1">
+                        <p class="sr-only">البند {i + 1} من {total}</p>
+                        <h2 class="text-[17px] leading-[26px] font-bold text-on-surface">{c.title}</h2>
+                        {#each c.paragraphs as paragraph, k (k)}
+                            <p class="mt-2 text-[14px] leading-[28px] text-on-surface-variant">{paragraph}</p>
+                        {/each}
+                    </article>
+                </li>
+            {/each}
+        </ol>
+
         <button
             type="button"
             onclick={() => {
                 full = false;
                 window.scrollTo(0, 0);
             }}
-            class="pressable relative z-10 inline-flex min-h-11 items-center gap-2 text-label text-primary"
+            class="steps pressable fixed inset-x-0 z-30 mx-auto flex h-13 w-max items-center gap-2.5 rounded-full px-6 text-label text-on-primary"
+            in:rise={{ delay: stagger(3) }}
         >
-            <AppIcon name="arrow-right" size={16} weight="bold" /> بند بند
+            <AppIcon name="list-checks" size={20} class="text-secondary" /> عرض بالخطوات
         </button>
-        <ol class="mt-2 flex flex-col">
-            {#each TERMS_CHAPTERS as c, i (c.title)}
-                <li class="clause relative -mx-gutter px-gutter py-12" in:rise={{ delay: stagger(i) }}>
-                    <span class="numeral numeral-sm" aria-hidden="true">{i + 1}</span>
-                    <p class="sr-only">البند {i + 1} من {total}</p>
-                    <h2 class="relative text-[22px] leading-[32px] font-bold text-on-surface">{c.title}</h2>
-                    {#each c.paragraphs as paragraph, k (k)}
-                        <p class="relative mt-3 max-w-[36ch] text-[14px] leading-[26px] text-on-surface-variant">
-                            {paragraph}
-                        </p>
-                    {/each}
-                </li>
-            {/each}
-        </ol>
     </div>
 {:else}
-    <div class="stage relative -mb-8 flex flex-col overflow-hidden px-gutter pt-6">
+    <div class="stage relative -mb-8 flex flex-col overflow-hidden px-gutter pt-5">
+        <PageBanner title="الشروط" accent="والأحكام" description="شروط الاستخدام" />
         <!-- The clause -->
         <section
             class="relative flex flex-1 touch-pan-y flex-col justify-center py-8 select-none"
@@ -149,23 +155,43 @@
             transparent
         );
     }
-    .clause {
-        background: radial-gradient(
-            70% 70% at 0% 50%,
-            color-mix(in srgb, var(--color-primary-container) 60%, transparent),
-            transparent
-        );
-    }
-    .clause + .clause::before {
+    /* ---- Full text: one gold thread joining a numbered knot per clause. */
+    .thread::before {
         content: "";
         position: absolute;
-        top: 0;
-        inset-inline: var(--spacing-gutter, 20px);
-        border-top: 1px solid var(--color-outline-variant);
+        inset-inline-start: 19px;
+        top: 24px;
+        bottom: 24px;
+        width: 1.5px;
+        background: color-mix(in srgb, var(--color-secondary) 55%, transparent);
     }
-    .numeral.numeral-sm {
-        font-size: 220px;
-        left: -10px;
+    .knot {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        margin-top: 20px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        border: 1px solid var(--color-outline-variant);
+        background: var(--color-surface-container);
+        color: var(--color-secondary);
+        font-size: 13px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+    .card {
+        border-radius: 24px;
+        border: 1px solid var(--color-outline-variant);
+        background: var(--color-surface-container);
+        padding: 18px 20px 20px;
+        box-shadow: 0 4px 16px rgb(17 27 25 / 0.04);
+    }
+    .steps {
+        bottom: max(24px, env(safe-area-inset-bottom));
+        background: color-mix(in srgb, var(--color-primary) 72%, black);
+        box-shadow: 0 10px 28px rgb(17 27 25 / 0.22);
     }
     .numeral {
         position: absolute;

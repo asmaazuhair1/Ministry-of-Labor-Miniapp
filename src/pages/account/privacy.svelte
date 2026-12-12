@@ -1,12 +1,13 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import AppIcon from "@/components/app-icon.svelte";
+    import PageBanner from "@/components/ui/page-banner.svelte";
     import { PRIVACY_CHAPTERS } from "@/config/demo/legal.demo";
     import { formatArabicNumber } from "@/utils/format.util";
     import { reducedMotion, rise, stagger } from "@/utils/motion";
 
     /*
-     * "Your data's thread". A seal draws itself beside the title, then one thread runs
+     * "Your data's thread". One thread runs
      * down the reading side with a stop per chapter. As the citizen reads, the thread
      * fills in primary up to the reading line, each stop it reaches lights up with a
      * brief gold ring, and the chapter under the reading line rises into a white card.
@@ -43,31 +44,11 @@
 
 <svelte:window onscroll={schedule} onresize={schedule} />
 
-<div class="px-gutter pt-8 pb-12">
-    <!-- Title + seal -->
-    <header class="flex items-center gap-4" in:rise>
-        <div class="min-w-0 flex-1">
-            <p class="text-label text-secondary">خصوصيتك</p>
-            <h1 class="mt-1 text-title-1 text-on-surface">
-                بياناتك،<br /><span class="text-primary">وكيف نتعامل معها</span>
-            </h1>
-            <p class="mt-2 text-caption text-on-surface-muted">
-                {formatArabicNumber(total)} بنود · قراءة في دقيقتين
-            </p>
-        </div>
-        <svg class="seal h-[84px] w-[84px] shrink-0" viewBox="0 0 84 84" fill="none" aria-hidden="true">
-            <circle cx="42" cy="42" r="38" class="ring" pathLength="1" />
-            <circle cx="42" cy="42" r="29" class="ring inner" pathLength="1" />
-            <path d="M42 24 L55 29 V40 C55 49 49.5 55 42 59 C34.5 55 29 49 29 40 V29 Z" class="shield" pathLength="1" />
-            <path d="M36.5 41.5 L40.5 45.5 L48 37.5" class="tick" pathLength="1" />
-            <g class="orbit">
-                <circle cx="42" cy="4" r="3.5" class="sun" />
-            </g>
-        </svg>
-    </header>
+<div class="px-gutter pt-5 pb-12">
+    <PageBanner title="سياسة" accent="الخصوصية" description="حماية بياناتك" />
 
     <!-- The thread -->
-    <ol class="relative mt-8" bind:this={list} style="--fill:{fill}">
+    <ol class="relative mt-6" bind:this={list} style="--fill:{fill}">
         <span class="rail" aria-hidden="true"></span>
         <span class="rail lit-rail" aria-hidden="true"></span>
 
@@ -100,65 +81,6 @@
 </div>
 
 <style>
-    /* ---- Seal: draws itself once, then a gold point keeps a slow orbit. */
-    .seal .ring {
-        stroke: var(--color-outline-variant);
-        stroke-width: 1.5;
-        stroke-dasharray: 1;
-        animation: draw 1200ms var(--ease-standard) both;
-    }
-    .seal .inner {
-        stroke: color-mix(in srgb, var(--color-primary) 30%, transparent);
-        stroke-dasharray: 0.02 0.03;
-        animation: none;
-    }
-    .seal .shield {
-        stroke: var(--color-primary);
-        stroke-width: 2.25;
-        stroke-linejoin: round;
-        fill: var(--color-primary-container);
-        stroke-dasharray: 1;
-        animation:
-            draw 1100ms var(--ease-standard) 200ms both,
-            tint 600ms var(--ease-standard) 900ms both;
-    }
-    .seal .tick {
-        stroke: var(--color-secondary);
-        stroke-width: 2.5;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-        stroke-dasharray: 1;
-        animation: draw 500ms var(--ease-decelerate) 1150ms both;
-    }
-    .seal .sun {
-        fill: var(--color-secondary);
-    }
-    .seal .orbit {
-        transform-origin: 42px 42px;
-        animation: orbit 14s linear infinite;
-    }
-    @keyframes draw {
-        from {
-            stroke-dashoffset: 1;
-        }
-        to {
-            stroke-dashoffset: 0;
-        }
-    }
-    @keyframes tint {
-        from {
-            fill-opacity: 0;
-        }
-        to {
-            fill-opacity: 1;
-        }
-    }
-    @keyframes orbit {
-        to {
-            transform: rotate(360deg);
-        }
-    }
-
     /* ---- Thread: a quiet rail, filled in primary up to the reading line. */
     .rail {
         position: absolute;
@@ -244,7 +166,6 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .seal *,
         .stop,
         .stop::after,
         .page,

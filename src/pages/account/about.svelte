@@ -1,5 +1,6 @@
 <script lang="ts">
     import AppIcon from "@/components/app-icon.svelte";
+    import PageBanner from "@/components/ui/page-banner.svelte";
     import { appConfig } from "@/config/app.config";
     import { createQuery } from "@/hooks/create-query.svelte";
     import { getServices } from "@/pages/services/service";
@@ -23,6 +24,9 @@
 </script>
 
 <div class="overflow-hidden pb-10">
+    <div class="px-gutter pt-5">
+        <PageBanner title="حول" accent="التطبيق" description="الإصدار 1.0.0" />
+    </div>
     <section class="space relative grid place-items-center">
         <span class="outer" aria-hidden="true"></span>
         <span class="path" aria-hidden="true"></span>

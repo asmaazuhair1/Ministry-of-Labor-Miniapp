@@ -1,6 +1,7 @@
 <script lang="ts">
     import { slide } from "svelte/transition";
     import AppIcon from "@/components/app-icon.svelte";
+    import PageBanner from "@/components/ui/page-banner.svelte";
     import { DEMO_FAQS } from "@/config/demo/content.demo";
     import { duration, easing, reducedMotion, rise, stagger } from "@/utils/motion";
     import { haptic } from "@/utils/superqi.util";
@@ -26,8 +27,10 @@
     });
 </script>
 
-<div class="px-gutter pt-8 pb-10">
-    <header class="flex items-center justify-between gap-3" in:rise>
+<div class="px-gutter pt-5 pb-10">
+    <PageBanner title="مركز" accent="المساعدة" description="إجابات سريعة" />
+
+    <header class="mt-5 flex items-center justify-between gap-3" in:rise>
         <h1 class="text-title-1 text-on-surface">اسألنا</h1>
         {#if !showAll && DEMO_FAQS.length > FIRST}
             <button
