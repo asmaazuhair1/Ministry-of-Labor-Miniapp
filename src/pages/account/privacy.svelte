@@ -46,7 +46,7 @@
             <li class="slot" style="--i:{i}">
                 <article
                     class="sheet relative overflow-hidden rounded-[16px] bg-surface-container px-6 pt-6 pb-7"
-                    style="transform: scale({1 - (depth[i] ?? 0) * 0.05})"
+                    style="transform: scale({1 - (depth[i] ?? 0) * 0.012})"
                 >
                     <span class="relative flex gap-1 text-label text-primary tabular-nums">
                         <span>{formatArabicNumber(i + 1)}</span><span aria-hidden="true">/</span><span
@@ -66,7 +66,7 @@
 <style>
     .slot {
         position: sticky;
-        top: calc(80px + var(--i) * 12px);
+        top: calc(80px + var(--i) * 9px);
         padding-bottom: 20px;
     }
     .sheet {
