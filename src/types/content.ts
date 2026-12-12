@@ -46,4 +46,6 @@ export interface LawDocument {
     icon: string;
     /** File URL once the backend provides one; null in demo mode. */
     fileUrl: string | null;
+    /** Human-readable file size, e.g. "2.4 MB". */
+    fileSize?: string;
 }

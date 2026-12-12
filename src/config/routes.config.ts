@@ -16,6 +16,7 @@ import NewsListPage from "@/pages/news/index.svelte";
 import NewsDetailsPage from "@/pages/home/news.svelte";
 import AnnouncementDetailsPage from "@/pages/home/announcement.svelte";
 import LawsPage from "@/pages/laws/index.svelte";
+import LawDetailsPage from "@/pages/laws/details.svelte";
 import PrimitivesShowcase from "@/pages/dev/primitives.svelte";
 import NotFoundPage from "@/pages/not-found/index.svelte";
 
@@ -242,6 +243,18 @@ export const routes: RouteConfig[] = [
             showLogo: false,
             showBell: false,
             pageTitle: "القوانين والتعليمات",
+        },
+    },
+    {
+        path: "/laws/:lawId",
+        component: LawDetailsPage,
+        layout: {
+            showLayout: true,
+            showBottomNav: false,
+            showBackButton: true,
+            showLogo: false,
+            showBell: false,
+            pageTitle: "الوثيقة",
         },
     },
     // Dev-only design-system showcase (stripped from production builds).

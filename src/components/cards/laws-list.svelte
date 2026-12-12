@@ -1,14 +1,17 @@
 <script lang="ts">
     import AppIcon from "@/components/app-icon.svelte";
-    import LatticePattern from "@/assets/patterns/lattice-pattern.svelte";
     import { downloadLaw } from "@/pages/laws/download";
+    import { formatArabicDate } from "@/utils/format.util";
     import { reducedMotion, rise, stagger } from "@/utils/motion";
+    import { go } from "@/utils/navigation";
+    import { haptic } from "@/utils/superqi.util";
     import type { LawDocument } from "@/types/content";
 
     /*
-     * Laws & instructions as official documents: an arch seal carries the law
-     * number and year (the thing people actually look for), the name reads on its
-     * own without repeating them, and the download is one clear round action.
+     * Each law is a small sheet of paper: a folded corner, a few printed lines and
+     * a gold tab carrying its number. Pressing the card lifts the sheet off its
+     * twin behind it; the download arrow drops once into its tray when tapped.
+     * The whole card opens the document; the download is its own action.
      */
     interface Props {
         laws: LawDocument[];
@@ -26,10 +29,13 @@
         };
     }
 
-    const shortDate = (iso: string) => {
-        const d = new Date(iso);
-        return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
-    };
+    let dropped = $state<string | null>(null);
+    function download(law: LawDocument) {
+        haptic("light");
+        dropped = null;
+        requestAnimationFrame(() => (dropped = law.id));
+        downloadLaw(law);
+    }
 </script>
 
 <ul class="flex flex-col gap-3">
@@ -37,66 +43,197 @@
         {@const info = parse(law)}
         {@const isLaw = law.kind === "law"}
         <li in:rise|global={{ delay: reducedMotion() ? 0 : stagger(i) }}>
-            <article class="relative flex items-center gap-4 rounded-card bg-surface-container p-3 pe-3 shadow-e1">
-                <!-- Seal -->
-                <span
-                    class="relative grid w-[68px] h-[84px] shrink-0 place-content-center overflow-hidden shape-arch text-center {isLaw
-                        ? 'bg-primary text-on-primary'
-                        : 'bg-secondary-container text-secondary'}"
-                    aria-hidden="true"
-                >
-                    <LatticePattern
-                        tile={16}
-                        class="absolute inset-0 w-full h-full {isLaw ? 'text-on-primary/10' : 'text-secondary/10'}"
-                    />
-                    <span
-                        class="absolute inset-1 shape-arch border {isLaw
-                            ? 'border-on-primary/25'
-                            : 'border-secondary/25'}"
-                    ></span>
-                    {#if info.number}
-                        <span class="relative mt-2 text-caption leading-none opacity-80">رقم</span>
-                        <span class="relative text-title-1 leading-tight tabular-nums">{info.number}</span>
-                        <span class="relative text-caption leading-none opacity-80 tabular-nums">{info.year}</span>
-                    {:else}
-                        <span class="relative mt-2"><AppIcon name={law.icon} size={28} weight="duotone" /></span>
-                    {/if}
+            <article class="law relative flex items-center gap-3 p-3.5 pe-3 min-[360px]:gap-4">
+                <!-- The sheet -->
+                <span class="paper relative h-[72px] w-[58px] shrink-0" aria-hidden="true">
+                    <span class="sheet back"></span>
+                    <span class="sheet front">
+                        <span class="fold"></span>
+                        <span class="ink" style="--w: 70%"></span>
+                        <span class="ink" style="--w: 52%"></span>
+                        <span class="ink" style="--w: 62%"></span>
+                    </span>
+                    <span class="tab {isLaw ? '' : 'is-instruction'}">
+                        {#if info.number}
+                            <span class="tabular-nums">{info.number}</span>
+                        {:else}
+                            <AppIcon name={law.icon} size={14} weight="bold" />
+                        {/if}
+                    </span>
                 </span>
 
                 <!-- Name + meta -->
-                <div class="min-w-0 flex-1 py-1">
-                    <h3 class="text-label text-on-surface line-clamp-2">{info.name}</h3>
+                <div class="min-w-0 flex-1">
+                    <h3 class="text-[15px] leading-[24px] font-bold text-on-surface line-clamp-2">
+                        <!-- Stretched link: the whole card opens the document. -->
+                        <button
+                            type="button"
+                            onclick={() => go(`/laws/${law.id}`)}
+                            class="text-start after:absolute after:inset-0 after:rounded-[20px] after:content-['']"
+                            >{info.name}</button
+                        >
+                    </h3>
                     {#if info.number}
                         <span class="sr-only">رقم {info.number} لسنة {info.year}</span>
                     {/if}
-                    <div class="mt-2 flex flex-wrap items-center gap-1.5">
-                        <span
-                            class="rounded-pill px-2 py-0.5 text-caption font-bold {isLaw
-                                ? 'bg-primary-container text-primary'
-                                : 'bg-secondary-container text-secondary'}"
-                        >
-                            {isLaw ? "قانون" : "تعليمات"}
-                        </span>
-                        <span
-                            class="rounded-pill bg-surface-container-high px-2 py-0.5 text-caption text-on-surface-variant"
-                            dir="ltr">PDF</span
-                        >
-                        <span class="text-caption text-on-surface-muted tabular-nums" dir="ltr"
-                            >{shortDate(law.date)}</span
-                        >
-                    </div>
+                    <p class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-on-surface-muted">
+                        <span class="kind {isLaw ? '' : 'is-instruction'}">{isLaw ? "قانون" : "تعليمات"}</span>
+                        <span>{info.year ? `لسنة ${info.year}` : formatArabicDate(law.date)}</span>
+                        {#if law.fileSize}
+                            <span class="h-1 w-1 shrink-0 rounded-full bg-outline" aria-hidden="true"></span>
+                            <bdi dir="ltr">{law.fileSize}</bdi>
+                        {/if}
+                    </p>
                 </div>
 
                 <!-- Download -->
                 <button
                     type="button"
-                    onclick={() => downloadLaw(law)}
+                    onclick={() => download(law)}
                     aria-label="تحميل {law.title}"
-                    class="pressable grid place-items-center w-12 h-12 shrink-0 rounded-full bg-primary-container text-primary active:bg-primary active:text-on-primary"
+                    class="get pressable relative z-10 grid h-11 w-11 shrink-0 place-items-center rounded-full"
                 >
-                    <AppIcon name="download" size={22} weight="bold" />
+                    <span class="arrow {dropped === law.id ? 'is-dropping' : ''}">
+                        <AppIcon name="download" size={20} weight="bold" />
+                    </span>
                 </button>
             </article>
         </li>
     {/each}
 </ul>
+
+<style>
+    .law {
+        border-radius: 20px;
+        border: 1px solid var(--color-outline-variant);
+        background: var(--color-surface-container);
+        transition:
+            transform var(--duration-fast) var(--ease-standard),
+            box-shadow var(--duration-base) var(--ease-standard);
+    }
+    .law:active {
+        transform: scale(0.985);
+    }
+
+    /* ---------- The sheet ---------- */
+    .sheet {
+        position: absolute;
+        inset: 0 4px 8px;
+        border-radius: 8px;
+        border: 1px solid var(--color-outline-variant);
+        background: var(--color-surface-container);
+        transition: transform var(--duration-base) var(--ease-decelerate);
+    }
+    .back {
+        background: var(--color-surface-container-high);
+        transform: translate(-4px, 3px) rotate(-6deg);
+        transform-origin: 30% 100%;
+    }
+    .front {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        padding: 18px 8px 0;
+        box-shadow: 0 4px 10px rgb(17 27 25 / 0.06);
+    }
+    /* Press: the top sheet lifts, the one behind fans a little further. */
+    .law:active .front {
+        transform: translateY(-3px);
+    }
+    .law:active .back {
+        transform: translate(-6px, 3px) rotate(-10deg);
+    }
+    .fold {
+        position: absolute;
+        top: -1px;
+        left: -1px;
+        width: 13px;
+        height: 13px;
+        background: linear-gradient(135deg, transparent 50%, var(--color-surface-container-high) 50%);
+        border-bottom-right-radius: 3px;
+    }
+    .ink {
+        height: 3px;
+        width: var(--w);
+        border-radius: 9px;
+        background: var(--color-outline-variant);
+    }
+    .tab {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        display: grid;
+        place-items: center;
+        min-width: 32px;
+        height: 24px;
+        padding: 0 7px;
+        border-radius: 99px;
+        background: var(--color-secondary);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 800;
+        box-shadow:
+            0 0 0 3px var(--color-surface-container),
+            0 4px 10px color-mix(in srgb, var(--color-secondary) 35%, transparent);
+    }
+    .tab.is-instruction {
+        background: var(--color-primary);
+        box-shadow:
+            0 0 0 3px var(--color-surface-container),
+            0 4px 10px color-mix(in srgb, var(--color-primary) 30%, transparent);
+    }
+
+    /* ---------- Meta ---------- */
+    .kind {
+        padding: 1px 8px;
+        border-radius: 99px;
+        font-weight: 700;
+        background: var(--color-secondary-container);
+        color: color-mix(in srgb, var(--color-secondary) 70%, black);
+    }
+    .kind.is-instruction {
+        background: var(--color-primary-container);
+        color: var(--color-primary);
+    }
+
+    /* ---------- Download ---------- */
+    .get {
+        border: 1px solid color-mix(in srgb, var(--color-primary) 25%, var(--color-outline-variant));
+        color: var(--color-primary);
+        background: var(--color-surface-container);
+        transition: background-color var(--duration-fast) var(--ease-standard);
+    }
+    .get:active {
+        background: var(--color-primary-container);
+    }
+    .arrow {
+        display: grid;
+    }
+    .arrow.is-dropping {
+        animation: drop 520ms var(--ease-standard);
+    }
+    @keyframes drop {
+        0% {
+            transform: none;
+        }
+        35% {
+            transform: translateY(5px) scaleY(0.88);
+        }
+        70% {
+            transform: translateY(-2px);
+        }
+        100% {
+            transform: none;
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .law,
+        .sheet {
+            transition: none;
+        }
+        .arrow.is-dropping {
+            animation: none;
+        }
+    }
+</style>

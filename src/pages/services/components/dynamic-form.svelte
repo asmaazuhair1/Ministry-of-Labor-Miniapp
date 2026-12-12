@@ -5,6 +5,7 @@
     import { rise, stagger } from "@/utils/motion";
     import FormField, { FIELD_FORM, type FieldFormContext } from "./form-field.svelte";
     import SubmitDock from "./submit-dock.svelte";
+    import FeesNotice from "./fees-notice.svelte";
     import { encodeFieldForm, initialFieldValues, isAnswered } from "../helpers/field-payload";
     import { validateFieldValues } from "../validators/field-rules";
     import { submitServiceForm, type ApplicationResult } from "../service";
@@ -90,6 +91,8 @@
             />
         {/each}
     </section>
+
+    <FeesNotice />
 
     <SubmitDock total={fee + extras} {done} required={answerable.length} {shake} />
 </form>

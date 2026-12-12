@@ -8,6 +8,7 @@
     import SuccessMark from "@/components/ui/success-mark.svelte";
     import { lineClass } from "./components/field-styles";
     import SubmitDock from "./components/submit-dock.svelte";
+    import FeesNotice from "./components/fees-notice.svelte";
     import ServiceHero from "./components/service-hero.svelte";
     import FormField from "./components/form-field.svelte";
     import DynamicForm from "./components/dynamic-form.svelte";
@@ -444,6 +445,8 @@
                     />
                 </FormField>
             </section>
+
+            <FeesNotice />
 
             <!-- Floating submit dock (thumb zone): live total, form progress, one action -->
             <SubmitDock {total} done={filledCount} required={REQUIRED_COUNT} {shake} />

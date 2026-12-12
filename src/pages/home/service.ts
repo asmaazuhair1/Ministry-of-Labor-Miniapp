@@ -16,5 +16,9 @@ export function getLaws() {
     return demoRequest<LawDocument[]>(DEMO_LAWS);
 }
 
+export function getLawById(lawId: string) {
+    return demoRequest<LawDocument | null>(DEMO_LAWS.find((l) => l.id === lawId) ?? null);
+}
+
 // News data lives in the News feature; re-exported here for the Home sections.
 export { getNews, getNewsById } from "@/pages/news/service";

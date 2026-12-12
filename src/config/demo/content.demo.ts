@@ -147,6 +147,7 @@ export const DEMO_LAWS: LawDocument[] = [
         date: "2026-06-08",
         icon: "scales",
         fileUrl: null,
+        fileSize: "2.4 MB",
     },
     {
         id: "law-social-protection",
@@ -155,6 +156,7 @@ export const DEMO_LAWS: LawDocument[] = [
         date: "2026-06-08",
         icon: "scales",
         fileUrl: null,
+        fileSize: "1.8 MB",
     },
     {
         id: "law-disability",
@@ -163,6 +165,7 @@ export const DEMO_LAWS: LawDocument[] = [
         date: "2026-06-08",
         icon: "scales",
         fileUrl: null,
+        fileSize: "3.1 MB",
     },
     {
         id: "law-workers-retirement",
@@ -171,6 +174,7 @@ export const DEMO_LAWS: LawDocument[] = [
         date: "2026-06-08",
         icon: "scales",
         fileUrl: null,
+        fileSize: "2.2 MB",
     },
     {
         id: "inst-project-registration",
@@ -179,6 +183,7 @@ export const DEMO_LAWS: LawDocument[] = [
         date: "2026-06-08",
         icon: "file-text",
         fileUrl: null,
+        fileSize: "860 KB",
     },
     {
         id: "inst-vocational-training",
@@ -187,5 +192,6 @@ export const DEMO_LAWS: LawDocument[] = [
         date: "2026-06-08",
         icon: "file-text",
         fileUrl: null,
+        fileSize: "640 KB",
     },
 ];
