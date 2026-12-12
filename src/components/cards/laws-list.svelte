@@ -8,9 +8,9 @@
     import type { LawDocument } from "@/types/content";
 
     /*
-     * Each law is a small sheet of paper: a folded corner, a few printed lines and
-     * a gold tab carrying its number. Pressing the card lifts the sheet off its
-     * twin behind it; the download arrow drops once into its tray when tapped.
+     * Each law is a small sheet of paper: a folded corner and a few printed lines.
+     * Pressing the card lifts the sheet off its twin behind it; the download arrow
+     * drops once into its tray when tapped.
      * The whole card opens the document; the download is its own action.
      */
     interface Props {
@@ -52,13 +52,7 @@
                         <span class="ink" style="--w: 70%"></span>
                         <span class="ink" style="--w: 52%"></span>
                         <span class="ink" style="--w: 62%"></span>
-                    </span>
-                    <span class="tab {isLaw ? '' : 'is-instruction'}">
-                        {#if info.number}
-                            <span class="tabular-nums">{info.number}</span>
-                        {:else}
-                            <AppIcon name={law.icon} size={14} weight="bold" />
-                        {/if}
+                        <span class="pdf">PDF</span>
                     </span>
                 </span>
 
@@ -118,7 +112,7 @@
     /* ---------- The sheet ---------- */
     .sheet {
         position: absolute;
-        inset: 0 4px 8px;
+        inset: 0 4px;
         border-radius: 8px;
         border: 1px solid var(--color-outline-variant);
         background: var(--color-surface-container);
@@ -130,6 +124,7 @@
         transform-origin: 30% 100%;
     }
     .front {
+        overflow: visible;
         display: flex;
         flex-direction: column;
         gap: 5px;
@@ -152,36 +147,26 @@
         background: linear-gradient(135deg, transparent 50%, var(--color-surface-container-high) 50%);
         border-bottom-right-radius: 3px;
     }
+    /* File-type label stuck on the sheet's lower corner. */
+    .pdf {
+        position: absolute;
+        right: -5px;
+        bottom: 7px;
+        padding: 1px 5px;
+        border-radius: 5px;
+        background: var(--color-secondary);
+        color: #fff;
+        font-size: 9px;
+        font-weight: 800;
+        line-height: 13px;
+        letter-spacing: 0.04em;
+        box-shadow: 0 2px 6px color-mix(in srgb, var(--color-secondary) 35%, transparent);
+    }
     .ink {
         height: 3px;
         width: var(--w);
         border-radius: 9px;
         background: var(--color-outline-variant);
-    }
-    .tab {
-        position: absolute;
-        bottom: 0;
-        left: 50%;
-        transform: translateX(-50%);
-        display: grid;
-        place-items: center;
-        min-width: 32px;
-        height: 24px;
-        padding: 0 7px;
-        border-radius: 99px;
-        background: var(--color-secondary);
-        color: #fff;
-        font-size: 13px;
-        font-weight: 800;
-        box-shadow:
-            0 0 0 3px var(--color-surface-container),
-            0 4px 10px color-mix(in srgb, var(--color-secondary) 35%, transparent);
-    }
-    .tab.is-instruction {
-        background: var(--color-primary);
-        box-shadow:
-            0 0 0 3px var(--color-surface-container),
-            0 4px 10px color-mix(in srgb, var(--color-primary) 30%, transparent);
     }
 
     /* ---------- Meta ---------- */
