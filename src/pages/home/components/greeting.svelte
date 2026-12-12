@@ -21,7 +21,6 @@
     const hours = now.getHours() + now.getMinutes() / 60;
     const salutation = hours >= 4 && hours < 12 ? "صباح الخير" : "مساء الخير";
     const isDay = hours >= 6 && hours < 18;
-    const today = new Intl.DateTimeFormat("ar-IQ", { weekday: "long", day: "numeric", month: "long" }).format(now);
 
     // Where the sun/moon is along its path (0 = rising, right → 1 = setting, left),
     // kept off the very edges so it is always fully visible.
@@ -79,7 +78,6 @@
             <h1 class="overflow-hidden text-title-1 text-on-surface">
                 <span class="block truncate" in:reveal={{ delay: reducedMotion() ? 0 : 220 }}>{name}</span>
             </h1>
-            <p class="text-caption text-on-surface-variant" in:rise|global={{ delay: stagger(6), y: 8 }}>{today}</p>
         </div>
 
         <button

@@ -27,18 +27,6 @@
         rejected: "x-circle",
         announcement: "megaphone",
     };
-    // Semantic colour = information (status), never decoration.
-    const KIND_TONE: Record<NotificationKind, string> = {
-        submission: "bg-info-container text-info",
-        "status-change": "bg-info-container text-info",
-        "payment-request": "bg-payment-container text-payment",
-        "payment-confirmed": "bg-success-container text-success",
-        "missing-documents": "bg-warning-container text-warning",
-        approved: "bg-success-container text-success",
-        rejected: "bg-danger-container text-danger",
-        announcement: "bg-secondary-container text-secondary",
-    };
-
     const THRESHOLD = 72;
     const x = new Spring(0, { stiffness: 0.15, damping: 0.8 });
     let start: { x: number; y: number } | null = null;
@@ -79,11 +67,11 @@
     }
 </script>
 
-<div class="relative overflow-hidden rounded-card">
-    <!-- Revealed behind the row while swiping -->
+<div class="relative overflow-hidden rounded-[18px]">
+    <!-- Revealed behind the card while swiping -->
     {#if !item.read}
         <div
-            class="absolute inset-0 flex items-center px-6 bg-primary-container text-primary {x.current > 0
+            class="absolute inset-0 flex items-center px-6 bg-secondary-container text-secondary {x.current > 0
                 ? 'justify-start'
                 : 'justify-end'}"
             aria-hidden="true"
@@ -105,26 +93,49 @@
         onpointermove={move}
         onpointerup={up}
         onpointercancel={up}
-        class="relative w-full flex items-start gap-3 p-4 text-start touch-pan-y select-none transition-colors duration-[var(--duration-base)] {item.read
-            ? 'bg-surface-container'
-            : 'bg-surface-container shadow-e1'}"
+        class="card relative flex w-full items-start gap-4 p-5 text-start touch-pan-y select-none {item.read
+            ? ''
+            : 'is-unread'}"
         style="transform: translateX({x.current}px)"
         aria-label="{item.title}{item.read ? '' : '، غير مقروء'}"
     >
-        <span class="grid place-items-center w-11 h-11 shrink-0 rounded-full {KIND_TONE[item.kind]}">
-            <AppIcon name={KIND_ICON[item.kind]} size={20} weight="fill" />
+        <span class="mark grid h-12 w-12 shrink-0 place-items-center rounded-full" aria-hidden="true">
+            <AppIcon name={KIND_ICON[item.kind]} size={20} weight={item.read ? "regular" : "fill"} />
         </span>
-        <span class="flex-1 min-w-0">
-            <span class="flex items-start gap-2">
-                <span class="flex-1 text-label {item.read ? 'text-on-surface-variant' : 'text-on-surface'}"
-                    >{item.title}</span
-                >
-                {#if !item.read}
-                    <span class="mt-1.5 w-2 h-2 shrink-0 rounded-full bg-primary" aria-hidden="true"></span>
-                {/if}
+        <span class="min-w-0 flex-1">
+            <span class="flex items-center gap-2 text-caption text-on-surface-muted">
+                {#if !item.read}<span class="h-2 w-2 shrink-0 rounded-full bg-secondary/70"></span>{/if}
+                {formatRelativeArabic(item.date)}
             </span>
-            <span class="mt-1 block text-body text-on-surface-variant line-clamp-2">{item.body}</span>
-            <span class="mt-1.5 block text-caption text-on-surface-muted">{formatRelativeArabic(item.date)}</span>
+            <span class="mt-1.5 block text-[16px] leading-[26px] font-bold text-on-surface">{item.title}</span>
+            <span class="mt-1.5 block text-[14px] leading-[26px] text-on-surface-variant line-clamp-2">{item.body}</span
+            >
         </span>
     </button>
 </div>
+
+<style>
+    .card {
+        border-radius: 18px;
+        border: 1px solid var(--color-outline-variant);
+        background: var(--color-surface-container);
+        transition: border-color var(--duration-base) var(--ease-standard);
+    }
+    .card.is-unread {
+        border-color: color-mix(in srgb, var(--color-secondary) 38%, var(--color-outline-variant));
+    }
+    .mark {
+        border: 1px solid var(--color-outline-variant);
+        color: var(--color-on-surface-variant);
+        transition:
+            background-color var(--duration-base) var(--ease-standard),
+            box-shadow var(--duration-base) var(--ease-standard);
+    }
+    /* Unread: a filled gold seal inside a soft halo. */
+    .is-unread .mark {
+        border: 2px solid color-mix(in srgb, var(--color-secondary) 70%, transparent);
+        background: var(--color-surface-container);
+        color: color-mix(in srgb, var(--color-secondary) 70%, black);
+        box-shadow: 0 0 0 5px var(--color-secondary-container);
+    }
+</style>
