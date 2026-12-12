@@ -159,7 +159,7 @@
 
             <!-- Date badge (changes with the slide) -->
             <span
-                class="absolute bottom-3 start-4 grid rounded-pill bg-secondary-container px-3 py-1 text-caption font-bold text-secondary shadow-e1"
+                class="absolute bottom-3 start-4 grid rounded-pill border border-white/30 bg-white/20 px-3 py-1 text-caption font-bold text-white shadow-[0_4px_14px_rgb(0_0_0/0.18)] backdrop-blur-md backdrop-saturate-150"
             >
                 {#key current.id}
                     <span class="[grid-area:1/1]" in:textIn out:out>{formatArabicDate(current.date)}</span>

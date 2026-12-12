@@ -5,6 +5,7 @@
     import Button from "@/components/ui/button.svelte";
     import CountUp from "@/components/ui/count-up.svelte";
     import ReceiptCard from "@/components/requests/receipt-card.svelte";
+    import StatusNote from "@/components/requests/status-note.svelte";
     import SubmittedSheet from "@/components/requests/submitted-sheet.svelte";
     import JourneyHeader from "@/components/requests/journey-header.svelte";
     import Sheet from "@/components/ui/sheet.svelte";
@@ -73,21 +74,21 @@
 
         <!-- Where the request stands now -->
         {#if paidNow}
-            <section class="flex items-center gap-3 rounded-card bg-success-container px-4 py-3.5" in:pop>
-                <AppIcon name="check-circle" size={22} weight="fill" class="shrink-0 text-success" />
-                <p class="text-label text-on-surface">تم الدفع بنجاح، ستنتقل معاملتك للمرحلة التالية قريباً.</p>
-            </section>
+            <div in:pop>
+                <StatusNote
+                    status="completed"
+                    message={{
+                        id: "paid-now",
+                        title: "تم الدفع بنجاح",
+                        body: "ستنتقل معاملتك للمرحلة التالية قريباً.",
+                        date: new Date().toISOString(),
+                    }}
+                />
+            </div>
         {:else if latestMessage}
-            <section
-                class="flex items-start gap-3 rounded-card px-4 py-3.5 {STATUS_TOKEN_BG[def.token]}"
-                in:rise={{ delay: stagger(1) }}
-            >
-                <AppIcon name="info" size={20} weight="fill" class="mt-0.5 shrink-0 {STATUS_TOKEN_TEXT[def.token]}" />
-                <div class="min-w-0">
-                    <p class="text-label {STATUS_TOKEN_TEXT[def.token]}">{latestMessage.title}</p>
-                    <p class="mt-0.5 text-body text-on-surface-variant">{latestMessage.body}</p>
-                </div>
-            </section>
+            <div in:rise={{ delay: stagger(1) }}>
+                <StatusNote status={request.status} message={latestMessage} />
+            </div>
         {/if}
 
         <!-- Payment due (one primary action) -->
