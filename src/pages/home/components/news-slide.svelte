@@ -30,7 +30,7 @@
                 seen = true;
                 io.disconnect();
             },
-            { threshold: 0.35 },
+            { threshold: 0 },
         );
         io.observe(node);
         return { destroy: () => io.disconnect() };
