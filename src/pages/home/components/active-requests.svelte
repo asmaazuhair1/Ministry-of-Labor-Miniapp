@@ -56,12 +56,14 @@
 
                 <!-- Service + status -->
                 <span class="relative flex items-center gap-3" aria-hidden="true">
-                    <IconFrame
-                        icon={request.serviceIcon}
-                        logo={request.serviceLogo}
-                        size="md"
-                        transitionName="request-icon-{request.id}"
-                    />
+                    <span class="ring">
+                        <IconFrame
+                            icon={request.serviceIcon}
+                            logo={request.serviceLogo}
+                            size="md"
+                            transitionName="request-icon-{request.id}"
+                        />
+                    </span>
                     <span class="min-w-0 flex-1">
                         <span class="block text-headline text-on-surface line-clamp-1">{request.serviceTitle}</span>
                     </span>
@@ -118,6 +120,44 @@
 </div>
 
 <style>
+    /* Emblem ring: a thin gold-to-teal hairline a breath away from the disc,
+       its light turning slowly round it. */
+    .ring {
+        position: relative;
+        display: grid;
+        flex-shrink: 0;
+        padding: 4px;
+        border-radius: 999px;
+    }
+    .ring::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        padding: 1.5px;
+        border-radius: inherit;
+        background: conic-gradient(
+            from 200deg,
+            var(--color-secondary),
+            color-mix(in srgb, var(--color-secondary) 15%, transparent) 30%,
+            color-mix(in srgb, var(--color-primary) 45%, transparent) 55%,
+            color-mix(in srgb, var(--color-secondary) 15%, transparent) 80%,
+            var(--color-secondary)
+        );
+        -webkit-mask:
+            linear-gradient(#000 0 0) content-box,
+            linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask:
+            linear-gradient(#000 0 0) content-box,
+            linear-gradient(#000 0 0);
+        mask-composite: exclude;
+        animation: ring-turn 14s linear infinite;
+    }
+    @keyframes ring-turn {
+        to {
+            transform: rotate(360deg);
+        }
+    }
     /* ---------- Glass, as on the «طلباتي» cards ---------- */
     .glass-card {
         border-radius: 24px;
@@ -218,6 +258,7 @@
         }
     }
     @media (prefers-reduced-motion: reduce) {
+        .ring::before,
         .road,
         .pulse,
         .light {
