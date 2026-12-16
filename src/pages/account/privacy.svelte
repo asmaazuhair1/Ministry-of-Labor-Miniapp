@@ -46,7 +46,7 @@
                         {/if}
                     </span>
                     <span class="sign" aria-hidden="true">
-                        <AppIcon name="plus" size={20} weight="bold" />
+                        <AppIcon name="plus" size={14} weight="bold" />
                     </span>
                 </button>
 
@@ -109,8 +109,8 @@
     .sign {
         display: grid;
         place-items: center;
-        width: 40px;
-        height: 40px;
+        width: 28px;
+        height: 28px;
         flex-shrink: 0;
         border-radius: 50%;
         background: var(--color-primary-container);

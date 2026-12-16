@@ -3,11 +3,11 @@
     import type { ServiceSummary } from "@/types/services";
 
     /*
-     * Service card as a pill. The emblem sits in a soft teal disc at the reading
+     * Service card: a soft-cornered card. The emblem sits in a soft teal disc at the reading
      * edge, hanging just past the pill's rounded end, and a thin gold arc rides over
-     * the disc like a horizon. The arrow at the far end trails a short dash.
+     * the disc like a horizon.
      * On arrival the disc settles in and the arc is drawn over it; pressing turns
-     * the arc a little, stretches the dash and nudges the arrow.
+     * the arc a little and nudges the arrow, whose dash stretches.
      * A closed service greys out its disc and arc and says why.
      */
     interface Props {
@@ -48,7 +48,7 @@
     type="button"
     use:watch
     onclick={() => onClick(service.id)}
-    class="card group relative flex min-h-[68px] w-full items-center gap-3 py-3 ps-[88px] pe-5 text-start {seen
+    class="card group relative flex min-h-[68px] w-full items-center gap-3 py-3 ps-[98px] pe-5 text-start {seen
         ? 'is-seen'
         : ''} {closed ? 'is-closed' : ''}"
     style="--i: {Math.min(index, 6)}"
@@ -68,7 +68,7 @@
 
     <span class="relative min-w-0 flex-1">
         <span
-            class="block text-[15px] leading-[23px] font-bold line-clamp-2 {closed
+            class="block text-[14px] leading-[22px] font-bold line-clamp-2 {closed
                 ? 'text-on-surface-variant'
                 : 'text-on-surface'}">{service.title}</span
         >
@@ -99,7 +99,7 @@
         inset-block: 0;
         inset-inline-start: 34px;
         inset-inline-end: 0;
-        border-radius: 999px;
+        border-radius: 12px;
         border: 1px solid var(--color-outline-variant);
         background: var(--color-surface-container);
         transition: border-color var(--duration-base) var(--ease-standard);
@@ -185,12 +185,14 @@
         background: var(--color-surface-container-high);
         color: var(--color-on-surface-variant);
     }
+
+    /* ---------- Arrow with a dash on its right ---------- */
     .go {
         position: relative;
         display: flex;
-        align-items: center;
-        gap: 3px;
         flex-shrink: 0;
+        align-items: center;
+        gap: 4px;
         color: var(--color-primary);
         transition: transform var(--duration-base) var(--ease-decelerate);
     }
@@ -198,11 +200,11 @@
         width: 10px;
         height: 2px;
         border-radius: 2px;
-        background: color-mix(in srgb, var(--color-primary) 35%, transparent);
+        background: color-mix(in srgb, var(--color-primary) 30%, transparent);
         transition: width var(--duration-base) var(--ease-decelerate);
     }
     .card:active .go {
-        transform: translateX(-4px);
+        transform: translateX(-3px);
     }
     .card:active .dash {
         width: 16px;

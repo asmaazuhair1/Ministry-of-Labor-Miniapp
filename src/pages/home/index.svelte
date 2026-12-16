@@ -112,8 +112,8 @@
         <SectionHeader title="الاخبار" actionLabel="الكل" onAction={() => go("/news")} />
         {#if newsQuery.isLoading}
             <div class="flex gap-3 overflow-hidden">
-                <Skeleton class="shrink-0 w-[85%] h-[188px] rounded-card" />
-                <Skeleton class="shrink-0 w-[85%] h-[188px] rounded-card" />
+                <Skeleton class="shrink-0 w-[78%] h-[188px] rounded-card" />
+                <Skeleton class="shrink-0 w-[78%] h-[188px] rounded-card" />
             </div>
         {:else}
             <NewsCarousel news={newsQuery.data ?? []} />

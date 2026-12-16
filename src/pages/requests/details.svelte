@@ -4,6 +4,7 @@
     import Skeleton from "@/components/loading/skeleton.svelte";
     import Button from "@/components/ui/button.svelte";
     import CountUp from "@/components/ui/count-up.svelte";
+    import PaymentDue from "@/components/requests/payment-due.svelte";
     import ReceiptCard from "@/components/requests/receipt-card.svelte";
     import StatusNote from "@/components/requests/status-note.svelte";
     import SubmittedSheet from "@/components/requests/submitted-sheet.svelte";
@@ -93,23 +94,13 @@
 
         <!-- Payment due (one primary action) -->
         {#if needsPayment && request.payment}
-            <section
-                class="flex items-center gap-3 rounded-card border border-outline-variant bg-surface-container p-4 shadow-e1"
-                in:rise={{ delay: stagger(2) }}
-            >
-                <span
-                    class="grid w-12 h-12 shrink-0 place-items-center rounded-frame bg-payment-container text-payment"
-                >
-                    <AppIcon name="wallet" size={24} weight="fill" />
-                </span>
-                <div class="min-w-0 flex-1">
-                    <p class="text-headline text-on-surface tabular-nums">
-                        <CountUp value={request.payment.amount} /> <span class="text-caption">د.ع</span>
-                    </p>
-                    <p class="text-caption text-on-surface-muted truncate">{request.payment.label}</p>
-                </div>
-                <Button onclick={() => (payOpen = true)}>ادفع الآن</Button>
-            </section>
+            <div in:rise={{ delay: stagger(2) }}>
+                <PaymentDue
+                    amount={request.payment.amount}
+                    label={request.payment.label}
+                    onPay={() => (payOpen = true)}
+                />
+            </div>
         {/if}
 
         <!-- Receipt -->

@@ -8,8 +8,8 @@
     /*
      * Article page shared by news and announcement details: full-bleed photo with
      * gentle parallax and a smoked-glass date on its top corner, a rounded sheet
-     * lifting over it, the headline, then the text along a thin gold rule with a
-     * drop cap. Scroll-linked effects are transform-only and rAF-throttled; parallax
+     * lifting over it, the headline, then the text along a thin gold rule.
+     * Scroll-linked effects are transform-only and rAF-throttled; parallax
      * is off under reduced motion.
      */
     interface Props {
@@ -29,18 +29,6 @@
 
     // The summary opens the text; the body follows.
     const paragraphs = $derived([lead ?? "", ...(body ?? "").split(/\n+/)].map((s) => s.trim()).filter(Boolean));
-
-    /*
-     * Drop cap. A letter that never joins the next one (ا د ذ ر ز و…) stands alone;
-     * any other first letter would break its word, so the whole word is set large.
-     */
-    const opening = $derived.by(() => {
-        const text = paragraphs[0] ?? "";
-        if (!text) return null;
-        if ("اأإآٱدذرزوؤء".includes(text[0])) return { cap: text[0], glued: true, rest: text.slice(1) };
-        const word = text.split(/\s/)[0];
-        return { cap: word, glued: false, rest: text.slice(word.length) };
-    });
 
     // Scroll: parallax offset + reading progress.
     let parallax = $state(0);
@@ -90,38 +78,35 @@
 
         <!-- Date -->
         <span
-            class="date absolute top-4 start-gutter flex items-center gap-3 px-3.5 py-2.5 text-white"
+            class="date absolute top-4 start-gutter flex items-center gap-2 px-2.5 py-1.5 text-white"
             style="view-transition-name: {kind}-date-{id}"
             in:pop={{ delay: reducedMotion() ? 0 : 220 }}
         >
-            <span class="text-[26px] font-bold leading-none tabular-nums">{formatArabicDay(date)}</span>
-            <span class="h-7 w-[1.5px] rounded-full bg-secondary" aria-hidden="true"></span>
+            <span class="text-[18px] font-bold leading-none tabular-nums">{formatArabicDay(date)}</span>
+            <span class="h-5 w-[1.5px] rounded-full bg-secondary" aria-hidden="true"></span>
             <span class="grid text-center">
-                <span class="text-label leading-4">{formatArabicMonth(date)}</span>
-                <span class="text-caption leading-4 text-white/80 tabular-nums">{formatArabicYear(date)}</span>
+                <span class="text-[11px] font-bold leading-[14px]">{formatArabicMonth(date)}</span>
+                <span class="text-[10px] leading-[13px] text-white/80 tabular-nums">{formatArabicYear(date)}</span>
             </span>
         </span>
     </div>
 
     <!-- Sheet lifting over the photo -->
     <div class="relative -mt-8 rounded-t-[26px] bg-surface px-gutter pt-6 pb-10">
-        <h1 class="text-title-1 leading-[1.4] text-on-surface" style="view-transition-name: {kind}-title-{id}">
+        <h1
+            class="text-[16px] leading-[26px] font-bold text-on-surface"
+            style="view-transition-name: {kind}-title-{id}"
+        >
             {title}
         </h1>
         <span class="divide mt-2 block h-1.5" aria-hidden="true"></span>
 
-        {#if opening}
+        {#if paragraphs.length}
             <div class="relative mt-3 ps-[18px]" in:rise={{ delay: stagger(2) }}>
                 <span class="rule" aria-hidden="true"></span>
 
-                <p class="text-[15px] leading-[28px] text-on-surface-variant">
-                    <span class="sr-only">{paragraphs[0]}</span>
-                    <span aria-hidden="true"
-                        ><span class="cap {opening.glued ? 'letter' : 'word'}">{opening.cap}</span>{opening.rest}</span
-                    >
-                </p>
-                {#each paragraphs.slice(1) as paragraph, i (i)}
-                    <p class="mt-4 clear-both text-[14px] leading-[23px] text-on-surface-variant">{paragraph}</p>
+                {#each paragraphs as paragraph, i (i)}
+                    <p class="{i ? 'mt-4' : ''} text-[14px] leading-[23px] text-on-surface-variant">{paragraph}</p>
                 {/each}
             </div>
         {/if}
@@ -140,7 +125,7 @@
     }
     .date {
         border: 1px solid rgb(255 255 255 / 0.16);
-        border-radius: 20px 14px 14px 20px;
+        border-radius: 12px;
         background: rgb(17 27 25 / 0.58);
         backdrop-filter: blur(10px);
     }
@@ -157,19 +142,6 @@
         background: color-mix(in srgb, var(--color-secondary) 45%, var(--color-surface));
         transform-origin: top;
         animation: grow 900ms var(--ease-decelerate) 250ms both;
-    }
-    .cap {
-        color: var(--color-secondary);
-        font-weight: 700;
-    }
-    .cap.letter {
-        float: right;
-        margin-left: 10px;
-        font-size: 44px;
-        line-height: 52px;
-    }
-    .cap.word {
-        font-size: 24px;
     }
     @keyframes grow {
         from {
