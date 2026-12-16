@@ -32,11 +32,7 @@
             description="تابعنا للاطّلاع على آخر أخبار الوزارة وفعالياتها."
         />
     {:else}
-        <PageBanner
-            title="أخبار"
-            accent="الوزارة"
-            description="آخر أخبار وزارة العمل والشؤون الاجتماعية ومبادراتها وفعالياتها."
-        />
+        <PageBanner title="أخبار" accent="الوزارة" description="آخر أخبار الوزارة وفعالياتها." />
 
         <ul class="mt-5 flex flex-col gap-5">
             {#each news as item, i (item.id)}

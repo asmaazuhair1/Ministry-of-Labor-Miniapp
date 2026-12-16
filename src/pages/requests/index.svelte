@@ -63,11 +63,7 @@
             onAction={() => go("/services")}
         />
     {:else}
-        <PageBanner
-            title="متابعة"
-            accent="الطلبات"
-            description="تابع حالة معاملاتك ومراحل إنجازها أولاً بأول، واطّلع على ما يحتاج إجراءً منك."
-        />
+        <PageBanner title="متابعة" accent="الطلبات" description="تابع حالة معاملاتك أولاً بأول." />
 
         <div class="mt-5" in:rise={{ delay: stagger(1) }}>
             <Tabs items={tabs} value={group} onChange={(id) => (group = id as Group)} label="تصفية الطلبات" />

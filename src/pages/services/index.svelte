@@ -42,11 +42,7 @@
 </script>
 
 <div class="px-gutter pt-5 pb-6">
-    <PageBanner
-        title="الخدمات"
-        accent="الإلكترونية"
-        description="مجموعة متكاملة من خدمات وزارة العمل والشؤون الاجتماعية، قدّم عليها إلكترونياً وتابعها خطوة بخطوة."
-    />
+    <PageBanner title="الخدمات" accent="الإلكترونية" description="قدّم على خدمات الوزارة إلكترونياً." />
 
     <div class="mt-5" in:rise={{ delay: stagger(1) }}>
         <SearchInput value={search} placeholder="ابحث عن خدمة..." onInput={(v) => (search = v)} />
