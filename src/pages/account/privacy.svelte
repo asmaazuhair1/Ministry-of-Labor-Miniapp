@@ -1,177 +1,158 @@
 <script lang="ts">
-    import { onMount } from "svelte";
+    import { slide } from "svelte/transition";
     import AppIcon from "@/components/app-icon.svelte";
     import PageBanner from "@/components/ui/page-banner.svelte";
-    import { PRIVACY_CHAPTERS } from "@/config/demo/legal.demo";
-    import { formatArabicNumber } from "@/utils/format.util";
-    import { reducedMotion, rise, stagger } from "@/utils/motion";
+    import { PRIVACY_CHAPTERS, PRIVACY_UPDATED } from "@/config/demo/legal.demo";
+    import { formatArabicDate } from "@/utils/format.util";
+    import { duration, easing, reducedMotion, rise, stagger } from "@/utils/motion";
+    import { haptic } from "@/utils/superqi.util";
 
     /*
-     * "Your data's thread". One thread runs
-     * down the reading side with a stop per chapter. As the citizen reads, the thread
-     * fills in primary up to the reading line, each stop it reaches lights up with a
-     * brief gold ring, and the chapter under the reading line rises into a white card.
+     * The policy as a numbered index. Each chapter is one calm card: a large
+     * light numeral, its title and a one-line preview. Opening a card tints it,
+     * turns the plus into a close, lights the numeral in gold and unfolds the
+     * full text beside a gold reading line that draws itself down.
      */
-    const total = PRIVACY_CHAPTERS.length;
+    let openIndex = $state<number | null>(0);
 
-    let list = $state<HTMLElement | null>(null);
-    let current = $state(0);
-    let fill = $state(0);
-    let ticking = false;
-
-    function measure() {
-        ticking = false;
-        if (!list) return;
-        const line = window.innerHeight * 0.45;
-        const items = [...list.querySelectorAll<HTMLElement>("[data-chapter]")];
-        let at = 0;
-        items.forEach((el, i) => {
-            if (el.getBoundingClientRect().top < line) at = i;
-        });
-        const bottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
-        current = bottom ? items.length - 1 : at;
-
-        const box = list.getBoundingClientRect();
-        fill = bottom ? 1 : Math.min(Math.max((line - box.top) / box.height, 0), 1);
+    function toggle(i: number) {
+        haptic("light");
+        openIndex = openIndex === i ? null : i;
     }
-    function schedule() {
-        if (ticking) return;
-        ticking = true;
-        requestAnimationFrame(measure);
-    }
-    onMount(measure);
+
+    const unfold = () => ({ duration: reducedMotion() ? 0 : duration("slow"), easing: easing("decelerate") });
 </script>
 
-<svelte:window onscroll={schedule} onresize={schedule} />
-
-<div class="px-gutter pt-5 pb-12">
+<div class="px-gutter pt-5 pb-10">
     <PageBanner title="سياسة" accent="الخصوصية" description="حماية بياناتك" />
 
-    <!-- The thread -->
-    <ol class="relative mt-6" bind:this={list} style="--fill:{fill}">
-        <span class="rail" aria-hidden="true"></span>
-        <span class="rail lit-rail" aria-hidden="true"></span>
-
+    <ul class="mt-5 flex flex-col gap-3">
         {#each PRIVACY_CHAPTERS as chapter, i (chapter.title)}
-            {@const reached = i <= current}
-            <li data-chapter class="relative flex gap-3 pb-4" in:rise={{ delay: reducedMotion() ? 0 : stagger(i + 2) }}>
-                <span class="stop {reached ? 'is-reached' : ''}" aria-hidden="true">
-                    <span class="tabular-nums">{formatArabicNumber(i + 1)}</span>
-                </span>
-                <article class="page min-w-0 flex-1 {i === current ? 'is-current' : ''}">
-                    <p class="sr-only">البند {i + 1} من {total}</p>
-                    <h2 class="flex items-center gap-2 text-[16px] leading-[24px] font-bold text-on-surface">
-                        <AppIcon name={chapter.icon} size={18} class="shrink-0 text-primary" />
-                        {chapter.title}
-                    </h2>
-                    {#each chapter.paragraphs as paragraph, k (k)}
-                        <p class="mt-2 text-[14px] leading-[26px] text-on-surface-variant">{paragraph}</p>
-                    {/each}
-                </article>
+            {@const open = openIndex === i}
+            <li class="card {open ? 'is-open' : ''}" in:rise={{ delay: reducedMotion() ? 0 : stagger(i + 2) }}>
+                <button
+                    type="button"
+                    onclick={() => toggle(i)}
+                    aria-expanded={open}
+                    class="flex w-full items-center gap-4 px-4 py-4 text-start"
+                >
+                    <span class="numeral" aria-hidden="true">{i + 1}</span>
+                    <span class="min-w-0 flex-1">
+                        <span class="block text-[16px] leading-[26px] font-bold text-on-surface">{chapter.title}</span>
+                        {#if !open}
+                            <span class="mt-0.5 block truncate text-[13px] leading-[22px] text-on-surface-variant">
+                                {chapter.paragraphs.join(" ")}
+                            </span>
+                        {/if}
+                    </span>
+                    <span class="sign" aria-hidden="true">
+                        <AppIcon name="plus" size={20} weight="bold" />
+                    </span>
+                </button>
+
+                {#if open}
+                    <div class="flex gap-4 px-4 pb-5" transition:slide={unfold()}>
+                        <span class="reading" aria-hidden="true"></span>
+                        <div class="min-w-0 flex-1">
+                            {#each chapter.paragraphs as paragraph, k (k)}
+                                <p class="text-[15px] leading-[30px] text-on-surface {k ? 'mt-2' : ''}">
+                                    {paragraph}
+                                </p>
+                            {/each}
+                        </div>
+                    </div>
+                {/if}
             </li>
         {/each}
+    </ul>
 
-        <li class="relative flex items-center gap-3" in:rise={{ delay: reducedMotion() ? 0 : stagger(total + 2) }}>
-            <span class="stop end {fill >= 1 ? 'is-reached' : ''}" aria-hidden="true">
-                <AppIcon name="check" size={16} weight="bold" />
-            </span>
-            <p class="text-label text-on-surface-variant">شكراً لثقتك.</p>
-        </li>
-    </ol>
+    <p
+        class="mt-6 text-center text-caption text-on-surface-muted"
+        in:rise={{ delay: stagger(PRIVACY_CHAPTERS.length + 2) }}
+    >
+        آخر تحديث: {formatArabicDate(PRIVACY_UPDATED)}
+    </p>
 </div>
 
 <style>
-    /* ---- Thread: a quiet rail, filled in primary up to the reading line. */
-    .rail {
-        position: absolute;
-        inset-inline-start: 15px;
-        top: 16px;
-        bottom: 16px;
-        width: 2px;
-        border-radius: 2px;
-        background: var(--color-outline-variant);
+    .card {
+        overflow: hidden;
+        border-radius: 20px;
+        border: 1px solid var(--color-outline-variant);
+        background: var(--color-surface-container);
+        transition:
+            background-color var(--duration-slow) var(--ease-standard),
+            border-color var(--duration-slow) var(--ease-standard);
     }
-    .lit-rail {
-        background: var(--color-primary);
-        transform-origin: top;
-        transform: scaleY(var(--fill));
-        transition: transform 120ms linear;
+    .card.is-open {
+        border-color: color-mix(in srgb, var(--color-primary) 30%, var(--color-outline-variant));
+        background: color-mix(in srgb, var(--color-primary-container) 35%, var(--color-surface-container));
     }
 
-    .stop {
-        position: relative;
-        z-index: 1;
+    /* Large light numeral; it warms to gold when its chapter is open. */
+    .numeral {
+        width: 28px;
+        flex-shrink: 0;
+        text-align: center;
+        font-size: 34px;
+        font-weight: 300;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        color: color-mix(in srgb, var(--color-primary) 45%, var(--color-surface-container));
+        transition: color var(--duration-slow) var(--ease-standard);
+    }
+    .is-open .numeral {
+        color: var(--color-secondary);
+    }
+
+    /* Plus → close: the disc fills and the plus turns a quarter and a half. */
+    .sign {
         display: grid;
         place-items: center;
-        width: 32px;
-        height: 32px;
-        margin-top: 14px;
+        width: 40px;
+        height: 40px;
         flex-shrink: 0;
         border-radius: 50%;
-        border: 2px solid var(--color-outline-variant);
-        background: var(--color-surface);
-        color: var(--color-on-surface-muted);
-        font-size: 13px;
-        font-weight: 700;
+        background: var(--color-primary-container);
+        color: var(--color-primary);
         transition:
-            background-color var(--duration-slow) var(--ease-standard),
-            border-color var(--duration-slow) var(--ease-standard),
-            color var(--duration-slow) var(--ease-standard);
+            background-color var(--duration-base) var(--ease-standard),
+            color var(--duration-base) var(--ease-standard),
+            transform var(--duration-slow) var(--ease-spring);
     }
-    .stop.end {
-        margin-top: 0;
-    }
-    .stop.is-reached {
-        border-color: var(--color-primary);
+    .is-open .sign {
         background: var(--color-primary);
         color: var(--color-on-primary);
-    }
-    /* A gold ring breathes out once when a stop is reached. */
-    .stop::after {
-        content: "";
-        position: absolute;
-        inset: -2px;
-        border-radius: 50%;
-        border: 2px solid var(--color-secondary);
-        opacity: 0;
-    }
-    .stop.is-reached::after {
-        animation: ring 900ms var(--ease-decelerate) both;
-    }
-    @keyframes ring {
-        from {
-            opacity: 0.9;
-            transform: scale(1);
-        }
-        to {
-            opacity: 0;
-            transform: scale(1.7);
-        }
+        transform: rotate(135deg);
     }
 
-    /* ---- The chapter under the reading line rises into a white card. */
-    .page {
-        border-radius: 16px;
-        padding: 16px 18px 18px;
-        background: transparent;
-        transition:
-            background-color var(--duration-slow) var(--ease-standard),
-            box-shadow var(--duration-slow) var(--ease-standard),
-            transform var(--duration-slow) var(--ease-standard);
+    /* Gold reading line beside the text; draws down, fading at its foot. */
+    .reading {
+        width: 2px;
+        flex-shrink: 0;
+        margin-inline: 13px;
+        border-radius: 2px;
+        background: linear-gradient(to bottom, var(--color-secondary), transparent);
+        transform-origin: top;
+        animation: draw 700ms var(--ease-decelerate) 120ms both;
     }
-    .page.is-current {
-        background: var(--color-surface-container);
-        box-shadow: 0 6px 22px rgb(17 27 25 / 0.06);
-        transform: translateY(-2px);
+    @keyframes draw {
+        from {
+            transform: scaleY(0);
+        }
+        to {
+            transform: none;
+        }
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .stop,
-        .stop::after,
-        .page,
-        .lit-rail {
-            animation: none !important;
+        .card,
+        .numeral,
+        .sign {
             transition: none;
+        }
+        .reading {
+            animation: none;
         }
     }
 </style>

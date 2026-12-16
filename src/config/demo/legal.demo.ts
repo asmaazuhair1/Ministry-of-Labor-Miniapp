@@ -8,6 +8,9 @@ export interface LegalChapter {
     paragraphs: string[];
 }
 
+/** When the privacy policy was last revised (ISO date). */
+export const PRIVACY_UPDATED = "2026-11-01";
+
 export const PRIVACY_CHAPTERS: LegalChapter[] = [
     {
         icon: "identification-card",

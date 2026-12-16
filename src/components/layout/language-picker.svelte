@@ -8,8 +8,8 @@
 
     /*
      * First-launch language picker, in the ministry's own look: a light page with a
-     * faint shanasheel lattice, the emblem in a white seal inside a slowly turning
-     * ring of gold ticks, a gold "welcome", the platform name, a short divider, then
+     * faint shanasheel lattice, the emblem inside the splash's sunflower crowd of
+     * teal and gold dots (they gather in, then drift round very slowly), a gold "welcome", the platform name, a short divider, then
      * two language cards (letter tile, name, Latin subtitle, arrow). Everything
      * enters in sequence once the splash has gone (`delay`), and the page lifts
      * away after a choice. Transform/opacity only; static under reduced motion.
@@ -25,7 +25,26 @@
         { id: "ar", letter: "ع", name: "العربية", latin: "ARABIC" },
         { id: "ku", letter: "ک", name: "کوردی", latin: "KURDISH · SORANI" },
     ];
-    const TICKS = 36;
+
+    /* The splash's sunflower spiral (360×360 box); the first seeds are left out for the emblem. */
+    const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+    const STEP = 10.2;
+    const FIRST = 66;
+    const COUNT = 210;
+    const DOTS = Array.from({ length: COUNT }, (_, k) => {
+        const n = FIRST + k;
+        const r = STEP * Math.sqrt(n);
+        const a = n * GOLDEN;
+        const far = k / (COUNT - 1);
+        return {
+            x: +(180 + r * Math.cos(a)).toFixed(2),
+            y: +(180 + r * Math.sin(a)).toFixed(2),
+            size: +(3.3 - far * 2.1).toFixed(2),
+            opacity: +(1 - far * 0.82).toFixed(2),
+            gold: n % 7 === 0,
+            far: +far.toFixed(3),
+        };
+    });
 
     let picked = $state<AppLanguage | null>(null);
 
@@ -50,43 +69,25 @@
     <div
         class="relative flex w-full max-w-[480px] flex-col items-center px-gutter pt-[max(48px,env(safe-area-inset-top))] pb-[max(32px,env(safe-area-inset-bottom))]"
     >
-        <!-- Seal: emblem in a white disc inside a turning ring of gold ticks -->
-        <div class="seal relative grid w-[220px] h-[220px] place-items-center" aria-hidden="true">
-            <svg viewBox="0 0 220 220" class="ticks absolute inset-0 w-full h-full text-secondary">
-                {#each Array(TICKS) as _, i (i)}
-                    <line
-                        x1="110"
-                        y1={i % 3 === 0 ? 6 : 12}
-                        x2="110"
-                        y2="24"
-                        stroke="currentColor"
-                        stroke-width={i % 3 === 0 ? 2 : 1.2}
-                        stroke-linecap="round"
-                        opacity={i % 3 === 0 ? 0.9 : 0.45}
-                        transform="rotate({(360 / TICKS) * i} 110 110)"
+        <!-- Seal: the emblem inside the splash's sunflower crowd of dots -->
+        <div class="seal relative w-[240px] h-[240px]" aria-hidden="true">
+            <svg viewBox="0 0 360 360" class="crowd absolute inset-0 w-full h-full overflow-visible">
+                {#each DOTS as dot (dot.x + "," + dot.y)}
+                    <circle
+                        class="dot"
+                        cx={dot.x}
+                        cy={dot.y}
+                        r={dot.size}
+                        fill={dot.gold ? "var(--color-secondary)" : "var(--color-primary)"}
+                        style="--o:{dot.opacity}; --f:{dot.far}"
                     />
                 {/each}
             </svg>
-            <svg viewBox="0 0 220 220" class="arc absolute inset-0 w-full h-full text-primary">
-                <circle
-                    cx="110"
-                    cy="110"
-                    r="100"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    pathLength="1"
-                    stroke-dasharray="0.22 1"
-                />
-                <circle cx="10" cy="110" r="5" class="fill-secondary" />
-            </svg>
-            <span
-                class="disc relative grid w-[148px] h-[148px] place-items-center rounded-full bg-surface-container shadow-e2 ring-1 ring-outline-variant"
-            >
-                <span class="absolute inset-2 rounded-full border border-dashed border-primary/25"></span>
-                <img src="/logo.png" alt="" class="logo w-[112px] h-[112px] object-contain" />
-            </span>
+            <img
+                src="/logo.png"
+                alt=""
+                class="logo absolute top-1/2 left-1/2 w-[35%] h-[35%] -translate-x-1/2 -translate-y-1/2 object-contain"
+            />
         </div>
 
         <!-- Welcome -->
@@ -161,23 +162,20 @@
         transform: translateY(-16px);
         pointer-events: none;
     }
-    .disc {
-        animation: pop var(--duration-slow) var(--ease-spring) calc(var(--start) + 80ms) both;
+    .crowd {
+        transform-origin: center;
+        animation:
+            gather 2000ms cubic-bezier(0.16, 0.75, 0.2, 1) calc(var(--start) + 60ms) both,
+            drift 120s linear calc(var(--start) + 2060ms) infinite;
+    }
+    .dot {
+        opacity: var(--o);
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: seed 700ms var(--ease-decelerate) calc(var(--start) + 120ms + var(--f) * 900ms) both;
     }
     .logo {
-        animation: pop var(--duration-slow) var(--ease-spring) calc(var(--start) + 220ms) both;
-    }
-    .ticks {
-        transform-origin: center;
-        animation:
-            fade var(--duration-hero) var(--ease-standard) calc(var(--start) + 120ms) both,
-            spin 60s linear infinite;
-    }
-    .arc {
-        transform-origin: center;
-        animation:
-            fade var(--duration-slow) var(--ease-standard) calc(var(--start) + 300ms) both,
-            spin-back 14s linear infinite;
+        animation: arrive 900ms var(--ease-decelerate) calc(var(--start) + 100ms) both;
     }
     .step {
         animation: rise var(--duration-slow) var(--ease-decelerate) both;
@@ -189,10 +187,26 @@
             opacity: 0;
         }
     }
-    @keyframes pop {
+    @keyframes gather {
+        from {
+            transform: rotate(-70deg) scale(1.3);
+        }
+    }
+    @keyframes drift {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+    @keyframes seed {
         from {
             opacity: 0;
-            transform: scale(0.7);
+            transform: scale(0);
+        }
+    }
+    @keyframes arrive {
+        from {
+            opacity: 0;
+            scale: 0.86;
         }
     }
     @keyframes rise {
@@ -201,23 +215,12 @@
             transform: translateY(14px);
         }
     }
-    @keyframes spin {
-        to {
-            transform: rotate(360deg);
-        }
-    }
-    @keyframes spin-back {
-        to {
-            transform: rotate(-360deg);
-        }
-    }
 
     @media (prefers-reduced-motion: reduce) {
         .picker,
-        .disc,
+        .crowd,
+        .dot,
         .logo,
-        .ticks,
-        .arc,
         .step {
             animation: none;
         }
