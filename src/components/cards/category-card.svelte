@@ -4,30 +4,26 @@
     import type { ServiceCategory } from "@/types/services";
 
     /*
-     * Category card, made to stand three in a row. Soft water fills the top in the
-     * category's own tint and ends in a wave; the wave and its gold line run on from
-     * card to card, and the emblem floats on it, bobbing very slightly. Same water as
-     * the service cards below.
+     * Category card, made to stand three in a row. The same language as the
+     * service pills: the emblem in a white disc with a thin gold arc riding over
+     * it like a horizon, on a quiet wash of the category's tint that fades down the
+     * card. On arrival the disc settles and the arc is drawn over it, card after
+     * card; pressing turns the arc a little and lifts the disc.
      */
     interface Props {
         category: ServiceCategory;
-        /** Total services in the category. */
+        /** Total services in the category (read out with the name). */
         total?: number;
-        /** Services currently open for applications. */
-        available?: number;
-        /** Position in the row, so neighbouring waves join. */
+        /** Position in the row (staggers the arrival). */
         index?: number;
         onClick: (id: string) => void;
     }
-    const { category, total = 0, available = 0, index = 0, onClick }: Props = $props();
+    const { category, total = 0, index = 0, onClick }: Props = $props();
 
     const FORMS: [string, string, string, string] = ["خدمة", "خدمات", "خدمات", "خدمة"];
 
-    /* Half a wave per card, in a 100×96 box. */
-    const dips = $derived(index % 2 === 0);
-    const wave = (y: number, reach: number) => `M0 ${y} C32 ${y + reach} 68 ${y + reach} 100 ${y}`;
-    const shore = $derived(wave(68, dips ? 20 : -20));
-    const inner = $derived([wave(48, dips ? 16 : -16), wave(28, dips ? 12 : -12)]);
+    /* Arc over the disc: radius 44 around (48, 48), over the top, ends a touch under the horizontal. */
+    const ARC = "M4.7 55.6 A44 44 0 1 1 91.3 55.6";
 
     let seen = $state(false);
     function watch(node: Element) {
@@ -52,125 +48,120 @@
     type="button"
     use:watch
     onclick={() => onClick(category.id)}
-    class="card pressable group relative flex w-full flex-col items-center overflow-hidden rounded-card bg-surface-container px-1.5 pb-3.5 text-center shadow-e1 active:shadow-none {seen
+    class="card group relative flex w-full flex-col items-center overflow-hidden px-2 pt-4 pb-5 text-center {seen
         ? 'is-seen'
         : ''}"
     style="--tint: var(--color-{category.accent}-container); --i:{index}; view-transition-name: category-{category.id}"
     aria-label="{category.title}، {total} {arabicCountNoun(total, FORMS)}"
 >
-    <svg class="water" viewBox="0 0 100 96" preserveAspectRatio="none" fill="none" aria-hidden="true">
-        <path d="{shore} V0 H0 Z" class="fill" />
-        {#each inner as d, i (i)}
-            <path {d} class="current" style="--n:{i}" vector-effect="non-scaling-stroke" />
-        {/each}
-        <g class="shore"><path d={shore} class="thread" vector-effect="non-scaling-stroke" /></g>
-    </svg>
+    <span class="wash" aria-hidden="true"></span>
 
-    <span class="float {dips ? 'is-low' : ''}" aria-hidden="true">
+    <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 96 96" class="arc"><path d={ARC} pathLength="1" /></svg>
         <span class="disc">
             {#if category.logo}
-                <img src={category.logo} alt="" draggable="false" class="h-[46px] w-[46px] object-contain" />
+                <img src={category.logo} alt="" draggable="false" class="h-[50px] w-[50px] rounded-full object-cover" />
             {:else}
-                <AppIcon name={category.icon} size={26} weight="duotone" class="text-primary" />
+                <AppIcon name={category.icon} size={26} weight="fill" class="text-primary" />
             {/if}
         </span>
     </span>
 
     <span
-        class="relative mt-[114px] grid min-h-[40px] flex-1 place-items-center text-[13px] leading-[20px] font-bold text-on-surface"
+        class="relative mt-2 grid min-h-[40px] place-items-center text-[13px] leading-[20px] font-bold text-on-surface"
         >{category.title}</span
     >
-    <span
-        class="relative mt-1.5 inline-flex items-center gap-1.5 text-caption text-on-surface-variant"
-        aria-hidden="true"
-    >
-        <span class="h-1.5 w-1.5 rotate-45 rounded-[1px] {available > 0 ? 'bg-secondary' : 'bg-outline'}"></span>
-        <span class="tabular-nums">{total}</span>
-        {arabicCountNoun(total, FORMS)}
-    </span>
 </button>
 
 <style>
-    .water {
+    .card {
+        border-radius: 22px;
+        border: 1px solid var(--color-outline-variant);
+        background: var(--color-surface-container);
+        transition:
+            transform var(--duration-fast) var(--ease-standard),
+            border-color var(--duration-base) var(--ease-standard);
+    }
+    .card:active {
+        transform: scale(0.97);
+        border-color: color-mix(in srgb, var(--color-primary) 30%, var(--color-outline-variant));
+    }
+
+    /* The category's tint, high in the card, fading down. */
+    .wash {
         position: absolute;
         inset-inline: 0;
         top: 0;
-        width: 100%;
-        height: 96px;
+        height: 70%;
+        background: linear-gradient(to bottom, color-mix(in srgb, var(--tint) 70%, transparent), transparent);
+        opacity: 0;
+        transition: opacity 900ms var(--ease-standard) calc(var(--i) * 120ms);
     }
-    .fill {
-        fill: color-mix(in srgb, var(--tint) 78%, var(--color-surface-container));
+    .is-seen .wash {
+        opacity: 1;
     }
-    .current {
-        stroke: var(--color-primary);
-        stroke-width: 1.25;
-        stroke-linecap: round;
-        stroke-dasharray: 22 30;
-        opacity: 0.18;
-        animation: drift calc(9s + var(--n) * 3s) linear infinite;
-    }
-    .thread {
-        stroke: var(--color-secondary);
-        stroke-width: 1.75;
-    }
-    /* The gold line is drawn in reading order, one card handing it to the next. */
-    .shore {
-        clip-path: inset(-6px 0 -6px 100%);
-        transition: clip-path 700ms linear calc(150ms + var(--i) * 620ms);
-    }
-    .is-seen .shore {
-        clip-path: inset(-6px 0 -6px 0);
-    }
-    .float {
-        position: absolute;
-        left: 50%;
-        top: 24px;
-        margin-left: -30px;
-        animation: bob 6s ease-in-out calc(var(--i) * -1.7s) infinite;
-    }
-    .float.is-low {
-        top: 44px;
-    }
-    .disc {
+
+    /* ---------- Disc + arc ---------- */
+    .mark {
+        position: relative;
         display: grid;
         place-items: center;
-        width: 60px;
-        height: 60px;
+        width: 96px;
+        height: 96px;
+    }
+    .arc {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        transition: transform 600ms var(--ease-decelerate);
+    }
+    .arc path {
+        fill: none;
+        stroke: color-mix(in srgb, var(--color-secondary) 75%, transparent);
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        transition: stroke-dashoffset 900ms var(--ease-decelerate) calc(250ms + var(--i) * 140ms);
+    }
+    .is-seen .arc path {
+        stroke-dashoffset: 0;
+    }
+    .card:active .arc {
+        transform: rotate(-14deg);
+    }
+    .disc {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 70px;
+        height: 70px;
         border-radius: 50%;
         background: var(--color-surface-container);
-        box-shadow: 0 6px 18px color-mix(in srgb, var(--color-primary) 16%, transparent);
+        box-shadow: 0 6px 16px color-mix(in srgb, var(--color-primary) 14%, transparent);
         opacity: 0;
-        transform: translateY(16px);
+        transform: scale(0.8);
         transition:
-            opacity 600ms var(--ease-standard) calc(200ms + var(--i) * 140ms),
-            transform 900ms var(--ease-decelerate) calc(200ms + var(--i) * 140ms);
+            opacity 500ms var(--ease-standard) calc(60ms + var(--i) * 140ms),
+            transform 700ms var(--ease-spring) calc(60ms + var(--i) * 140ms);
     }
     .is-seen .disc {
         opacity: 1;
         transform: none;
     }
     .card:active .disc {
-        transform: scale(1.06);
+        transform: translateY(-3px);
         transition: transform var(--duration-base) var(--ease-decelerate);
     }
-    @keyframes drift {
-        to {
-            stroke-dashoffset: 104;
-        }
-    }
-    @keyframes bob {
-        50% {
-            transform: translateY(3px);
-        }
-    }
+
     @media (prefers-reduced-motion: reduce) {
-        .current,
-        .float {
-            animation: none;
-        }
-        .shore,
-        .disc,
-        .card:active .disc {
+        .card,
+        .wash,
+        .arc,
+        .arc path,
+        .disc {
             transition: none;
         }
     }

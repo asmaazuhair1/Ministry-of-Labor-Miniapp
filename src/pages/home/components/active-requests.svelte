@@ -1,8 +1,8 @@
 <script lang="ts">
+    import { formatArabicNumber } from "@/utils/format.util";
     import AppIcon from "@/components/app-icon.svelte";
     import IconFrame from "@/components/ui/icon-frame.svelte";
-    import LatticePattern from "@/assets/patterns/lattice-pattern.svelte";
-    import { STATUS_DEFINITIONS, STATUS_TOKEN_DOT, STATUS_TOKEN_TEXT } from "@/config/status.config";
+    import { STATUS_DEFINITIONS, STATUS_TOKEN_TEXT } from "@/config/status.config";
     import { reducedMotion, rise, stagger } from "@/utils/motion";
     import { go } from "@/utils/navigation";
     import type { RequestSummary } from "@/types/requests";
@@ -45,12 +45,14 @@
                 type="button"
                 onclick={() => go(`/requests/${request.id}`)}
                 aria-label="{request.serviceTitle}، {def.label}، {p.percent}٪"
-                class="pressable relative flex h-full w-full flex-col overflow-hidden rounded-card border border-outline-variant bg-surface-container p-4 text-start shadow-e1 active:shadow-none"
+                class="glass-card pressable relative flex h-full w-full flex-col overflow-hidden p-4 text-start"
             >
-                <LatticePattern
-                    tile={20}
-                    class="corner-lattice pointer-events-none absolute -top-2 -end-2 w-28 h-28 text-primary opacity-[0.09]"
-                />
+                <!-- Same glass as the cards on «طلباتي»: soft lights under a frosted layer. -->
+                <span class="lights" aria-hidden="true">
+                    <span class="light b"></span>
+                    <span class="light c"></span>
+                </span>
+                <span class="veil" aria-hidden="true"></span>
 
                 <!-- Service + status -->
                 <span class="relative flex items-center gap-3" aria-hidden="true">
@@ -72,9 +74,7 @@
                         class="absolute inset-x-2 top-1/2 h-0.5 -translate-y-1/2 rounded-pill bg-surface-container-high"
                     ></span>
                     <span
-                        class="road absolute start-2 top-1/2 h-0.5 -translate-y-1/2 rounded-pill {STATUS_TOKEN_DOT[
-                            def.token
-                        ]}"
+                        class="road absolute start-2 top-1/2 h-0.5 -translate-y-1/2 rounded-pill bg-primary"
                         style="width: calc((100% - 1rem) * {p.total > 1
                             ? p.at / (p.total - 1)
                             : 0}); animation-delay: {reducedMotion() ? 0 : 200 + i * 80}ms"
@@ -82,21 +82,14 @@
                     <span class="absolute inset-0 flex items-center justify-between">
                         {#each request.stages as stage, s (stage.key)}
                             {#if stage.state === "done"}
-                                <span
-                                    class="grid w-4 h-4 place-items-center rounded-full text-on-primary {STATUS_TOKEN_DOT[
-                                        def.token
-                                    ]}"
-                                >
+                                <span class="grid w-4 h-4 place-items-center rounded-full text-on-primary bg-primary">
                                     <AppIcon name="check" size={10} weight="bold" />
                                 </span>
                             {:else if s === p.at}
                                 <span class="relative grid w-4 h-4 place-items-center">
-                                    <span class="pulse absolute inset-0 rounded-full {STATUS_TOKEN_DOT[def.token]}"
-                                    ></span>
+                                    <span class="pulse absolute inset-0 rounded-full bg-primary"></span>
                                     <span
-                                        class="relative w-4 h-4 rounded-full border-[3px] border-surface-container {STATUS_TOKEN_DOT[
-                                            def.token
-                                        ]}"
+                                        class="relative w-4 h-4 rounded-full border-[3px] border-surface-container bg-primary"
                                     ></span>
                                 </span>
                             {:else}
@@ -110,8 +103,10 @@
                 <!-- Current stage -->
                 <span class="relative mt-4 flex items-end justify-between gap-3" aria-hidden="true">
                     <span class="min-w-0">
-                        <span class="block text-caption text-on-surface-muted">المرحلة {p.at + 1} من {p.total}</span>
-                        <span class="block truncate text-label text-on-surface">{p.current}</span>
+                        <span class="block text-caption font-bold text-on-surface"
+                            >المرحلة {formatArabicNumber(p.at + 1)} من {formatArabicNumber(p.total)}</span
+                        >
+                        <span class="block truncate text-label {STATUS_TOKEN_TEXT[def.token]}">{p.current}</span>
                     </span>
                     <span class="shrink-0 text-title-2 tabular-nums {STATUS_TOKEN_TEXT[def.token]}"
                         >{p.percent}<span class="text-caption">٪</span></span
@@ -123,9 +118,79 @@
 </div>
 
 <style>
-    /* Lattice fades out from the corner instead of ending in a hard square. */
-    :global(.corner-lattice) {
-        mask-image: radial-gradient(circle at 0 0, black, transparent 70%);
+    /* ---------- Glass, as on the «طلباتي» cards ---------- */
+    .glass-card {
+        border-radius: 24px;
+        background: var(--color-surface-container);
+    }
+    .glass-card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        padding: 1.25px;
+        border-radius: inherit;
+        background: linear-gradient(
+            215deg,
+            rgb(255 255 255 / 1) 0%,
+            color-mix(in srgb, var(--color-primary) 14%, rgb(255 255 255 / 0.6)) 45%,
+            color-mix(in srgb, var(--color-primary) 22%, transparent) 100%
+        );
+        -webkit-mask:
+            linear-gradient(#000 0 0) content-box,
+            linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask:
+            linear-gradient(#000 0 0) content-box,
+            linear-gradient(#000 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+    }
+    .lights {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+    }
+    .light {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(28px);
+        opacity: 0.75;
+    }
+    .light.b {
+        width: 190px;
+        height: 150px;
+        bottom: -80px;
+        inset-inline-start: -50px;
+        background: color-mix(in srgb, var(--color-primary) 35%, transparent);
+        animation: drift-b 19s ease-in-out infinite alternate;
+    }
+    .light.c {
+        width: 110px;
+        height: 110px;
+        top: 30%;
+        inset-inline-start: 38%;
+        background: color-mix(in srgb, var(--color-secondary) 35%, transparent);
+        animation: drift-c 22s ease-in-out infinite alternate;
+    }
+    .veil {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: rgb(255 255 255 / 0.62);
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.95);
+        -webkit-backdrop-filter: blur(18px) saturate(1.4);
+        backdrop-filter: blur(18px) saturate(1.4);
+    }
+    @keyframes drift-b {
+        to {
+            transform: translate(36px, -18px) scale(1.08);
+        }
+    }
+    @keyframes drift-c {
+        to {
+            transform: translate(30px, 18px) scale(0.9);
+        }
     }
     .road {
         transform-origin: right;
@@ -154,7 +219,8 @@
     }
     @media (prefers-reduced-motion: reduce) {
         .road,
-        .pulse {
+        .pulse,
+        .light {
             animation: none;
         }
     }

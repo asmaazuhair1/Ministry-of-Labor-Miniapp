@@ -312,7 +312,7 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
 ];
 
 /** Retired services: no longer offered, kept only so existing requests can still open their form. */
-const RETIRED = new Set(["emp-project-registration", "sp-annual-statement"]);
+const RETIRED = new Set(["emp-project-registration", "sp-annual-statement", "demo-all-fields"]);
 
 export const SERVICE_SUMMARIES: ServiceSummary[] = SERVICE_DETAILS.filter((s) => !RETIRED.has(s.id)).map((s) => ({
     id: s.id,

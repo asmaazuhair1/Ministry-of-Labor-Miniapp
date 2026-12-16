@@ -3,15 +3,16 @@
     import type { ServiceSummary } from "@/types/services";
 
     /*
-     * Service card. Each card holds one bend of a river: calm water on the right with
-     * the service's emblem floating in it, and a gold shoreline. Bends alternate and
-     * meet edge to edge, so a list of cards reads as one river winding down the page.
-     * The shoreline draws downward as the card arrives and the current drifts slowly.
-     * A closed service is a dry bend: no gold, no current, no colour.
+     * Service card as a pill. The emblem sits in a soft teal disc at the reading
+     * edge, hanging just past the pill's rounded end, and a thin gold arc rides over
+     * the disc like a horizon. The arrow at the far end trails a short dash.
+     * On arrival the disc settles in and the arc is drawn over it; pressing turns
+     * the arc a little, stretches the dash and nudges the arrow.
+     * A closed service greys out its disc and arc and says why.
      */
     interface Props {
         service: ServiceSummary;
-        /** Position in the list, so neighbouring bends join. */
+        /** Position in the list (staggers the arrival). */
         index?: number;
         onClick: (id: string) => void;
     }
@@ -20,16 +21,9 @@
     const closed = $derived(service.availability !== "available");
     const badge = $derived(service.availability === "soon" ? "قريباً" : "منتهية");
 
-    /* Half a wave per card, in a 160×112 box whose right edge is the card's. */
-    const out = $derived(index % 2 === 0);
-    const bend = (x: number, reach: number) => `M${x} 0 C${x - reach} 34 ${x - reach} 78 ${x} 112`;
-    const shore = $derived(bend(58, out ? 12 : -12));
-    const currents = $derived([
-        bend(72, out ? 11 : -11),
-        bend(88, out ? 10 : -10),
-        bend(108, out ? 9 : -9),
-        bend(132, out ? 8 : -8),
-    ]);
+    /* Arc over the disc: radius 39 around (42, 42), from just under the left of the
+       horizontal, over the top, to just under the right. */
+    const ARC = "M3.6 48.9 A39 39 0 1 1 80.4 48.9";
 
     let seen = $state(false);
     function watch(node: Element) {
@@ -54,141 +48,174 @@
     type="button"
     use:watch
     onclick={() => onClick(service.id)}
-    class="card pressable group relative flex h-[112px] w-full items-center overflow-hidden rounded-card bg-surface-container text-start shadow-e1 active:shadow-none {seen
+    class="card group relative flex min-h-[68px] w-full items-center gap-3 py-3 ps-[88px] pe-5 text-start {seen
         ? 'is-seen'
         : ''} {closed ? 'is-closed' : ''}"
+    style="--i: {Math.min(index, 6)}"
 >
-    <!-- The bend -->
-    <svg class="water" viewBox="0 0 160 112" preserveAspectRatio="none" fill="none" aria-hidden="true">
-        <path d="{shore} H160 V0 Z" class="fill" />
-        {#if !closed}
-            {#each currents as d, i (i)}
-                <path {d} class="current" style="--i:{i}" vector-effect="non-scaling-stroke" />
-            {/each}
-            <g class="shore">
-                <path d={shore} class="thread" vector-effect="non-scaling-stroke" />
-            </g>
-        {/if}
-    </svg>
-    <span
-        class="float {out ? 'is-out' : ''}"
-        aria-hidden="true"
-        style="view-transition-name: service-icon-{service.id}"
-    >
-        {#if service.logo}
-            <img src={service.logo} alt="" draggable="false" class="h-full w-full rounded-full object-cover" />
-        {:else}
-            <AppIcon name={service.icon} size={32} weight="duotone" class="text-primary" />
-        {/if}
+    <span class="pill" aria-hidden="true"></span>
+
+    <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 84 84" class="arc"><path d={ARC} pathLength="1" /></svg>
+        <span class="disc" style="view-transition-name: service-icon-{service.id}">
+            {#if service.logo}
+                <img src={service.logo} alt="" draggable="false" class="h-[48px] w-[48px] rounded-full object-cover" />
+            {:else}
+                <AppIcon name={service.icon} size={24} weight="fill" class="text-primary" />
+            {/if}
+        </span>
     </span>
 
-    <span class="words relative min-w-0 flex-1">
+    <span class="relative min-w-0 flex-1">
         <span
-            class="text-[14px] leading-[21px] font-bold line-clamp-4 {closed
+            class="block text-[15px] leading-[23px] font-bold line-clamp-2 {closed
                 ? 'text-on-surface-variant'
                 : 'text-on-surface'}">{service.title}</span
         >
         {#if closed}
-            <span class="mt-1 block text-caption font-bold text-on-surface-variant">{badge}</span>
+            <span class="badge mt-1">{badge}</span>
         {/if}
     </span>
+
+    {#if !closed}
+        <span class="go" aria-hidden="true">
+            <span class="dash"></span>
+            <AppIcon name="arrow-left" size={16} weight="bold" />
+        </span>
+    {/if}
 </button>
 
 <style>
     .card {
-        --w: 160px;
-        --emblem: 70px;
-        /* One margin for every title, close to the shore and clear of its widest bend (0.69 × the water). */
-        padding-inline: calc(var(--w) * 0.69 + 14px) 18px;
+        transition: transform var(--duration-fast) var(--ease-standard);
     }
-    .water {
+    .card:active {
+        transform: scale(0.985);
+    }
+
+    /* The pill starts just inside the disc, so the disc hangs past its end. */
+    .pill {
         position: absolute;
-        right: 0;
-        top: 0;
-        width: var(--w);
-        height: 100%;
+        inset-block: 0;
+        inset-inline-start: 34px;
+        inset-inline-end: 0;
+        border-radius: 999px;
+        border: 1px solid var(--color-outline-variant);
+        background: var(--color-surface-container);
+        transition: border-color var(--duration-base) var(--ease-standard);
     }
-    .fill {
-        fill: color-mix(in srgb, var(--color-primary-container) 72%, var(--color-surface-container));
+    .card:active .pill {
+        border-color: color-mix(in srgb, var(--color-primary) 30%, var(--color-outline-variant));
     }
-    .is-closed .fill {
-        fill: var(--color-surface-container-high);
+    .is-closed .pill {
+        background: color-mix(in srgb, var(--color-surface-container-high) 55%, var(--color-surface-container));
     }
-    .current {
-        stroke: var(--color-primary);
-        stroke-width: 1.25;
-        stroke-linecap: round;
-        stroke-dasharray: 26 34;
-        opacity: 0.2;
-        animation: drift calc(9s + var(--i) * 2s) linear infinite;
-    }
-    .shore {
-        clip-path: inset(0 -8px 100% -8px);
-        transition: clip-path 1100ms var(--ease-standard) 100ms;
-    }
-    .is-seen .shore {
-        clip-path: inset(0 -8px 0 -8px);
-    }
-    .thread {
-        stroke: var(--color-secondary);
-        stroke-width: 1.75;
-    }
-    .float {
+
+    /* ---------- Disc + arc ---------- */
+    .mark {
         position: absolute;
         top: 50%;
-        right: calc(var(--w) * 0.295);
+        inset-inline-start: 0;
+        width: 84px;
+        height: 84px;
+        margin-top: -42px;
         display: grid;
         place-items: center;
-        width: var(--emblem);
-        height: var(--emblem);
-        margin: calc(var(--emblem) / -2) calc(var(--emblem) / -2) 0 0;
+    }
+    .arc {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        transition: transform 600ms var(--ease-decelerate);
+    }
+    .arc path {
+        fill: none;
+        stroke: color-mix(in srgb, var(--color-secondary) 70%, transparent);
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        transition: stroke-dashoffset 800ms var(--ease-decelerate) calc(200ms + var(--i) * 90ms);
+    }
+    .is-seen .arc path {
+        stroke-dashoffset: 0;
+    }
+    .is-closed .arc path {
+        stroke: var(--color-outline-variant);
+    }
+    .card:active .arc {
+        transform: rotate(-12deg);
+    }
+    .disc {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 62px;
+        height: 62px;
         border-radius: 50%;
-        background: var(--color-surface-container);
-        box-shadow: 0 6px 18px color-mix(in srgb, var(--color-primary) 16%, transparent);
+        background: var(--color-primary-container);
         opacity: 0;
-        transform: translateY(14px);
+        transform: scale(0.8);
         transition:
-            opacity 600ms var(--ease-standard) 180ms,
-            transform 900ms var(--ease-decelerate) 180ms;
+            opacity 500ms var(--ease-standard) calc(var(--i) * 90ms),
+            transform 700ms var(--ease-spring) calc(var(--i) * 90ms);
     }
-    /* The emblem leans into its bend. */
-    .float.is-out {
-        right: calc(var(--w) * 0.335);
-    }
-    .is-seen .float {
+    .is-seen .disc {
         opacity: 1;
         transform: none;
     }
-    .card:active .float {
-        transform: scale(1.06);
+    .is-closed .disc {
+        background: var(--color-surface-container-high);
+        filter: grayscale(1);
+    }
+    .is-closed .disc img {
+        opacity: 0.6;
+    }
+
+    /* ---------- Text + arrow ---------- */
+    .badge {
+        display: inline-block;
+        padding: 0 10px;
+        border-radius: 99px;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 20px;
+        background: var(--color-surface-container-high);
+        color: var(--color-on-surface-variant);
+    }
+    .go {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        flex-shrink: 0;
+        color: var(--color-primary);
         transition: transform var(--duration-base) var(--ease-decelerate);
     }
-    .is-closed .float {
-        box-shadow: none;
+    .dash {
+        width: 10px;
+        height: 2px;
+        border-radius: 2px;
+        background: color-mix(in srgb, var(--color-primary) 35%, transparent);
+        transition: width var(--duration-base) var(--ease-decelerate);
     }
-    .is-closed .float > :global(*) {
-        filter: grayscale(1);
-        opacity: 0.45;
+    .card:active .go {
+        transform: translateX(-4px);
     }
-    @keyframes drift {
-        to {
-            stroke-dashoffset: -120;
-        }
+    .card:active .dash {
+        width: 16px;
     }
-    @media (max-width: 340px) {
-        .card {
-            --w: 116px;
-            --emblem: 52px;
-            padding-inline-end: 14px;
-        }
-    }
+
     @media (prefers-reduced-motion: reduce) {
-        .current {
-            animation: none;
-        }
-        .shore,
-        .float,
-        .card:active .float {
+        .card,
+        .pill,
+        .arc,
+        .arc path,
+        .disc,
+        .go,
+        .dash {
             transition: none;
         }
     }

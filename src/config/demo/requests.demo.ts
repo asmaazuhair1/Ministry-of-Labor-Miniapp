@@ -188,33 +188,6 @@ export const REQUEST_DETAILS: RequestDetail[] = [
             },
         ],
     },
-    {
-        id: "req-1007",
-        reference: "DEMO-2026-700112",
-        serviceId: "demo-all-fields",
-        serviceTitle: "نموذج تجريبي لكل الحقول",
-        serviceIcon: "list-checks",
-        categoryId: "employment",
-        status: "audit",
-        submittedAt: "2026-12-04T10:15:00",
-        stages: [
-            { key: "audit", title: "التدقيق", state: "current", date: "2026-12-04T10:15:00" },
-            { key: "data-review", title: "تدقيق البيانات والمستندات", state: "upcoming" },
-            { key: "result", title: "النتيجة النهائية", state: "upcoming" },
-        ],
-        formData: [],
-        fields: ALL_FIELDS_SUBMITTED,
-        documents: [],
-        payment: null,
-        messages: [
-            {
-                id: "m1",
-                title: "تم استلام الطلب",
-                body: "طلبك التجريبي قيد التدقيق. يعرض هذا الطلب كل أنواع الحقول كما قُدّمت.",
-                date: "2026-12-04T10:20:00",
-            },
-        ],
-    },
 ];
 
 export const REQUEST_SUMMARIES: RequestSummary[] = REQUEST_DETAILS.map((r) => ({
