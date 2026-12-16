@@ -1,5 +1,6 @@
 <script lang="ts">
     import AppIcon from "@/components/app-icon.svelte";
+    import IconFrame from "@/components/ui/icon-frame.svelte";
     import { STATUS_DEFINITIONS } from "@/config/status.config";
     import { formatArabicDate, formatArabicNumber } from "@/utils/format.util";
     import type { RequestSummary } from "@/types/requests";
@@ -9,7 +10,7 @@
      * slowly at the reading side: the ministry's teal and a touch of gold; the far
      * side stays clear. On the glass, the card
      * answers two questions at a glance:
-     *   1. Which request?  Emblem in a glass disc, the service name and date.
+     *   1. Which request?  Emblem in a gold ring, the service name and date.
      *   2. Where is it?    A glass status chip with a breathing dot, "stage 2 of 3",
      *                      and a road with one stop per stage, as on the home page.
      * Arrival: the road is drawn up to the current stop, which pulses softly.
@@ -63,16 +64,13 @@
     <span class="glass relative block p-4">
         <!-- 1. Which request -->
         <span class="flex items-start gap-3">
-            <span
-                class="disc grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-full"
-                style="view-transition-name: request-icon-{request.id}"
-                aria-hidden="true"
-            >
-                {#if request.serviceLogo}
-                    <img src={request.serviceLogo} alt="" draggable="false" class="h-full w-full object-cover" />
-                {:else}
-                    <AppIcon name={request.serviceIcon} size={24} weight="fill" class="text-primary" />
-                {/if}
+            <span class="ring" aria-hidden="true">
+                <IconFrame
+                    icon={request.serviceIcon}
+                    logo={request.serviceLogo}
+                    size="sm"
+                    transitionName="request-icon-{request.id}"
+                />
             </span>
             <span class="min-w-0 flex-1">
                 <span class="block text-[15px] leading-[23px] font-bold text-on-surface line-clamp-2"
@@ -197,9 +195,43 @@
         -webkit-backdrop-filter: blur(18px) saturate(1.4);
         backdrop-filter: blur(18px) saturate(1.4);
     }
-    .disc {
-        background: rgb(255 255 255 / 0.75);
-        border: 1px solid rgb(255 255 255 / 0.95);
+    /* Emblem ring: a thin gold-to-teal hairline a breath away from the disc,
+       its light turning slowly round it (as on the home active requests). */
+    .ring {
+        position: relative;
+        display: grid;
+        flex-shrink: 0;
+        padding: 3px;
+        border-radius: 999px;
+    }
+    .ring::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        padding: 1.5px;
+        border-radius: inherit;
+        background: conic-gradient(
+            from 200deg,
+            var(--color-secondary),
+            color-mix(in srgb, var(--color-secondary) 15%, transparent) 30%,
+            color-mix(in srgb, var(--color-primary) 45%, transparent) 55%,
+            color-mix(in srgb, var(--color-secondary) 15%, transparent) 80%,
+            var(--color-secondary)
+        );
+        -webkit-mask:
+            linear-gradient(#000 0 0) content-box,
+            linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask:
+            linear-gradient(#000 0 0) content-box,
+            linear-gradient(#000 0 0);
+        mask-composite: exclude;
+        animation: ring-turn 14s linear infinite;
+    }
+    @keyframes ring-turn {
+        to {
+            transform: rotate(360deg);
+        }
     }
 
     /* ---------- Status ---------- */
@@ -286,6 +318,7 @@
         .road {
             transition: none;
         }
+        .ring::before,
         .light,
         .beacon::after,
         .pulse {

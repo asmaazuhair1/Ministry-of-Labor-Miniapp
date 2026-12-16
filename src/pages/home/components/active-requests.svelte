@@ -60,7 +60,7 @@
                         <IconFrame
                             icon={request.serviceIcon}
                             logo={request.serviceLogo}
-                            size="md"
+                            size="sm"
                             transitionName="request-icon-{request.id}"
                         />
                     </span>
@@ -126,7 +126,7 @@
         position: relative;
         display: grid;
         flex-shrink: 0;
-        padding: 4px;
+        padding: 3px;
         border-radius: 999px;
     }
     .ring::before {
