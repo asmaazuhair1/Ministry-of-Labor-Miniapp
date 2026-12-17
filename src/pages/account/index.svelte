@@ -74,10 +74,10 @@
             </svg>
 
             <div class="relative z-10 flex items-start gap-4 px-gutter pt-7">
-                <span class="relative h-[92px] w-[92px] shrink-0" in:pop={{ delay: 80 }} aria-hidden="true">
+                <span class="relative h-[76px] w-[76px] shrink-0" in:pop={{ delay: 80 }} aria-hidden="true">
                     <span class="blob"></span>
                     <span class="portrait absolute inset-0 grid place-items-center text-on-primary">
-                        <AppIcon name="user" size={52} weight="duotone" />
+                        <AppIcon name="user" size={42} weight="duotone" />
                     </span>
                 </span>
 
@@ -229,7 +229,7 @@
         rotate: 45deg;
     }
     .portrait {
-        border-radius: 24px;
+        border-radius: 20px;
         background:
             radial-gradient(90% 90% at 22% 12%, rgb(255 255 255 / 0.32), transparent 60%),
             linear-gradient(150deg, var(--color-primary) 10%, color-mix(in srgb, var(--color-primary) 45%, black) 90%);
