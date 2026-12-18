@@ -10,8 +10,10 @@
         /** Second part of the title, in gold. */
         accent?: string;
         description?: string;
+        /** Optional count pill opposite the title, e.g. "٦ مستند". */
+        badge?: string;
     }
-    const { title, accent = "", description = "" }: Props = $props();
+    const { title, accent = "", description = "", badge = "" }: Props = $props();
 
     const uid = $props.id();
 
@@ -21,10 +23,18 @@
 <section class="sky relative -mx-gutter -mt-5 overflow-hidden px-gutter pt-6 pb-12" in:rise>
     <!-- Words -->
     <div class="relative z-10">
-        <h2 class="text-title-1 text-on-surface" in:rise|global={{ delay: stagger(1) }}>
-            {title}
-            {#if accent}<span class="text-secondary">{accent}</span>{/if}
-        </h2>
+        <div class="flex items-start justify-between gap-3">
+            <h2 class="text-title-1 text-on-surface" in:rise|global={{ delay: stagger(1) }}>
+                {title}
+                {#if accent}<span class="text-secondary">{accent}</span>{/if}
+            </h2>
+            {#if badge}
+                <span
+                    class="mt-1 shrink-0 rounded-[8px] border border-secondary/30 bg-secondary-container/60 px-2.5 py-1 text-[11px] leading-4 font-bold text-secondary"
+                    in:rise|global={{ delay: stagger(2) }}>{badge}</span
+                >
+            {/if}
+        </div>
         {#if description}
             <p class="mt-1.5 text-body text-on-surface-variant" in:rise|global={{ delay: stagger(3) }}>{description}</p>
         {/if}

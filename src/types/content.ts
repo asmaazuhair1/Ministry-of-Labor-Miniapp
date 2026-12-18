@@ -48,4 +48,6 @@ export interface LawDocument {
     fileUrl: string | null;
     /** Human-readable file size, e.g. "2.4 MB". */
     fileSize?: string;
+    /** Official number as printed on the document, e.g. "37 لسنة 2015". When missing it is read from the title. */
+    lawNumber?: string;
 }
