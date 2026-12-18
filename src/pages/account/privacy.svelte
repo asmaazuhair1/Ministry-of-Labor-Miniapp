@@ -1,158 +1,204 @@
 <script lang="ts">
     import { slide } from "svelte/transition";
+    import { cubicOut } from "svelte/easing";
     import AppIcon from "@/components/app-icon.svelte";
-    import PageBanner from "@/components/ui/page-banner.svelte";
-    import { PRIVACY_CHAPTERS, PRIVACY_UPDATED } from "@/config/demo/legal.demo";
-    import { formatArabicDate } from "@/utils/format.util";
-    import { duration, easing, reducedMotion, rise, stagger } from "@/utils/motion";
+    import NumberNode from "@/components/ui/number-node.svelte";
+    import PageHero from "@/components/ui/page-hero.svelte";
+    import { PRIVACY_SECTIONS } from "@/config/demo/legal.demo";
+    import { reducedMotion } from "@/utils/motion";
     import { haptic } from "@/utils/superqi.util";
 
     /*
-     * The policy as a numbered index. Each chapter is one calm card: a large
-     * light numeral, its title and a one-line preview. Opening a card tints it,
-     * turns the plus into a close, lights the numeral in gold and unfolds the
-     * full text beside a gold reading line that draws itself down.
+     * Privacy policy as a reading path: each chapter in its own card, its number in a
+     * framed node beside the title. Opening a chapter fills its node teal and sets a
+     * gold arc orbiting the frame while the text unfolds; chapters already read keep
+     * a gold frame and a small check. One chapter is open at a time.
      */
-    let openIndex = $state<number | null>(0);
+    let open = $state<number | null>(null);
+    let read = $state<Set<number>>(new Set());
 
     function toggle(i: number) {
         haptic("light");
-        openIndex = openIndex === i ? null : i;
+        open = open === i ? null : i;
+        if (!read.has(i)) read = new Set([...read, i]);
     }
 
-    const unfold = () => ({ duration: reducedMotion() ? 0 : duration("slow"), easing: easing("decelerate") });
+    function preview(i: number): string {
+        const s = PRIVACY_SECTIONS[i];
+        if (s.paragraphs?.[0]) return s.paragraphs[0];
+        // bullets: drop "label: " prefixes and end stops, then join
+        return (s.bullets ?? []).map((b) => b.replace(/^[^:]*:\s/, "").replace(/[.،]\s*$/, "")).join("، ");
+    }
+
+    const unfold = () => ({ duration: reducedMotion() ? 0 : 380, easing: cubicOut });
 </script>
 
-<div class="px-gutter pt-5 pb-10">
-    <PageBanner title="سياسة" accent="الخصوصية" description="حماية بياناتك" />
+<PageHero overline="حماية بياناتك" title="سياسة الخصوصية" icon="lock-simple" />
 
-    <ul class="mt-5 flex flex-col gap-3">
-        {#each PRIVACY_CHAPTERS as chapter, i (chapter.title)}
-            {@const open = openIndex === i}
-            <li class="card {open ? 'is-open' : ''}" in:rise={{ delay: reducedMotion() ? 0 : stagger(i + 2) }}>
+<div class="page">
+    <ol class="path">
+        {#each PRIVACY_SECTIONS as s, i (s.title)}
+            {@const on = open === i}
+            <li class="step" class:on class:seen={read.has(i)} style:--i={i}>
                 <button
                     type="button"
+                    class="head"
                     onclick={() => toggle(i)}
-                    aria-expanded={open}
-                    class="flex w-full items-center gap-4 px-4 py-4 text-start"
+                    aria-expanded={on}
+                    aria-controls={`pv-${i}`}
                 >
-                    <span class="numeral" aria-hidden="true">{i + 1}</span>
-                    <span class="min-w-0 flex-1">
-                        <span class="block text-[16px] leading-[26px] font-bold text-on-surface">{chapter.title}</span>
-                        {#if !open}
-                            <span class="mt-0.5 block truncate text-[13px] leading-[22px] text-on-surface-variant">
-                                {chapter.paragraphs.join(" ")}
-                            </span>
-                        {/if}
+                    <NumberNode value={i + 1} index={i} open={on} seen={read.has(i)} />
+                    <span class="titles">
+                        <span class="title">{s.title}</span>
+                        {#if !on}<span class="peek">{preview(i)}</span>{/if}
                     </span>
-                    <span class="sign" aria-hidden="true">
-                        <AppIcon name="plus" size={14} weight="bold" />
-                    </span>
+                    <span class="caret" aria-hidden="true"><AppIcon name="caret-down" size={16} weight="bold" /></span>
                 </button>
 
-                {#if open}
-                    <div class="flex gap-4 px-4 pb-5" transition:slide={unfold()}>
-                        <span class="reading" aria-hidden="true"></span>
-                        <div class="min-w-0 flex-1">
-                            {#each chapter.paragraphs as paragraph, k (k)}
-                                <p class="text-[15px] leading-[30px] text-on-surface {k ? 'mt-2' : ''}">
-                                    {paragraph}
-                                </p>
-                            {/each}
-                        </div>
+                {#if on}
+                    <div class="body" id={`pv-${i}`} transition:slide={unfold()}>
+                        {#each s.paragraphs ?? [] as p, j (j)}<p class="text">{p}</p>{/each}
+                        {#if s.bullets}
+                            <ul>
+                                {#each s.bullets as b, j (j)}
+                                    {@const at = b.indexOf(": ")}
+                                    <li class="text" style:--j={j}>
+                                        {#if at > 0}<b>{b.slice(0, at)}</b>{b.slice(at + 2)}{:else}{b}{/if}
+                                    </li>
+                                {/each}
+                            </ul>
+                        {/if}
                     </div>
                 {/if}
             </li>
         {/each}
-    </ul>
-
-    <p
-        class="mt-6 text-center text-caption text-on-surface-muted"
-        in:rise={{ delay: stagger(PRIVACY_CHAPTERS.length + 2) }}
-    >
-        آخر تحديث: {formatArabicDate(PRIVACY_UPDATED)}
-    </p>
+    </ol>
 </div>
 
 <style>
-    .card {
+    .page {
+        padding: 14px 16px calc(36px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* ── Chapters: each in its own card ── */
+    .path {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .step {
+        position: relative;
         overflow: hidden;
-        border-radius: 20px;
-        border: 1px solid var(--color-outline-variant);
+        border-radius: var(--radius-card);
         background: var(--color-surface-container);
+        border: 1px solid color-mix(in srgb, var(--color-primary) 14%, transparent);
         transition:
-            background-color var(--duration-slow) var(--ease-standard),
-            border-color var(--duration-slow) var(--ease-standard);
+            background-color 0.35s ease-out,
+            border-color 0.35s ease-out;
+        animation: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) calc(80ms + var(--i) * 55ms) backwards;
     }
-    .card.is-open {
-        border-color: color-mix(in srgb, var(--color-primary) 30%, var(--color-outline-variant));
-        background: color-mix(in srgb, var(--color-primary-container) 35%, var(--color-surface-container));
-    }
-
-    /* Large light numeral; it warms to gold when its chapter is open. */
-    .numeral {
-        width: 28px;
-        flex-shrink: 0;
-        text-align: center;
-        font-size: 34px;
-        font-weight: 300;
-        line-height: 1;
-        font-variant-numeric: tabular-nums;
-        color: color-mix(in srgb, var(--color-primary) 45%, var(--color-surface-container));
-        transition: color var(--duration-slow) var(--ease-standard);
-    }
-    .is-open .numeral {
-        color: var(--color-secondary);
+    /* open card stays white; only its edge firms up a little */
+    .step.on {
+        border-color: color-mix(in srgb, var(--color-primary) 22%, transparent);
     }
 
-    /* Plus → close: the disc fills and the plus turns a quarter and a half. */
-    .sign {
-        display: grid;
-        place-items: center;
-        width: 28px;
-        height: 28px;
+    .head {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        width: 100%;
+        min-height: 68px;
+        padding: 10px 14px;
+        padding-inline-start: 22px;
+        text-align: start;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .head:focus:not(:focus-visible) {
+        outline: none;
+    }
+
+    .titles {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+    }
+    .title {
+        font-size: 0.9375rem;
+        font-weight: 800;
+        line-height: 1.6;
+        color: var(--color-on-surface);
+    }
+    .peek {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        font-size: 0.75rem;
+        color: var(--color-on-surface-variant);
+    }
+
+    .caret {
         flex-shrink: 0;
-        border-radius: 50%;
-        background: var(--color-primary-container);
+        display: flex;
+        color: color-mix(in srgb, var(--color-primary) 55%, var(--color-on-surface-variant));
+        transition:
+            transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+            color 0.3s;
+    }
+    .step.on .caret {
+        transform: rotate(180deg);
         color: var(--color-primary);
-        transition:
-            background-color var(--duration-base) var(--ease-standard),
-            color var(--duration-base) var(--ease-standard),
-            transform var(--duration-slow) var(--ease-spring);
-    }
-    .is-open .sign {
-        background: var(--color-primary);
-        color: var(--color-on-primary);
-        transform: rotate(135deg);
     }
 
-    /* Gold reading line beside the text; draws down, fading at its foot. */
-    .reading {
-        width: 2px;
-        flex-shrink: 0;
-        margin-inline: 13px;
-        border-radius: 2px;
-        background: linear-gradient(to bottom, var(--color-secondary), transparent);
-        transform-origin: top;
-        animation: draw 700ms var(--ease-decelerate) 120ms both;
+    /* open text aligned with the title */
+    .body {
+        padding: 0 18px 18px;
+        padding-inline-start: 78px;
     }
-    @keyframes draw {
+    .text {
+        font-size: 0.9375rem;
+        line-height: 2;
+        color: var(--color-on-surface-variant);
+    }
+    ul {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    li.text {
+        animation: in 0.45s cubic-bezier(0.22, 1, 0.36, 1) calc(120ms + var(--j) * 60ms) backwards;
+    }
+    li b {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 700;
+        line-height: 1.8;
+        color: var(--color-on-surface);
+    }
+
+    @keyframes rise {
         from {
-            transform: scaleY(0);
+            transform: translateY(12px);
+            opacity: 0;
         }
-        to {
-            transform: none;
+    }
+    @keyframes in {
+        from {
+            transform: translateY(6px);
+            opacity: 0;
         }
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .card,
-        .numeral,
-        .sign {
-            transition: none;
-        }
-        .reading {
+        .step,
+        li.text {
             animation: none;
+        }
+        .step,
+        .caret {
+            transition: none;
         }
     }
 </style>

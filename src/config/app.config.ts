@@ -13,6 +13,10 @@ export interface AppConfig {
     api: {
         baseUrl: string;
     };
+    /** Support contacts. Empty means "not provided yet": the UI hides that contact. */
+    support: {
+        phone: string;
+    };
     features: {
         enableDebugger: boolean;
         demoMode: boolean;
@@ -28,6 +32,9 @@ export const appConfig: AppConfig = {
     },
     api: {
         baseUrl: import.meta.env.VITE_BASE_URL ?? "",
+    },
+    support: {
+        phone: (import.meta.env.VITE_SUPPORT_PHONE ?? "").trim(),
     },
     features: {
         enableDebugger: import.meta.env.VITE_ENVIRONMENT !== "production",

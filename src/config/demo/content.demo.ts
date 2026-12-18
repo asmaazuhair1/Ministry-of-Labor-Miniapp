@@ -1,3 +1,4 @@
+import { appConfig } from "@/config/app.config";
 import type { Announcement, FaqItem, LawDocument, NewsItem } from "@/types/content";
 
 /** DEMO featured announcements for the Home slider. */
@@ -98,7 +99,7 @@ export const DEMO_NEWS: NewsItem[] = [
     },
 ];
 
-/** DEMO frequently asked questions. */
+/** DEMO frequently asked questions (the organization name comes from the app config). */
 export const DEMO_FAQS: FaqItem[] = [
     {
         id: "f1",
@@ -107,13 +108,13 @@ export const DEMO_FAQS: FaqItem[] = [
     },
     {
         id: "f2",
-        question: "كيف أتابع حالة معاملتي؟",
-        answer: "من قسم «طلباتي» يمكنك متابعة مراحل كل معاملة وحالتها الحالية وأي إجراء مطلوب.",
+        question: "ما المستندات المطلوبة لتقديم الطلب؟",
+        answer: "تظهر متطلبات كل خدمة ومستنداتها في صفحة الخدمة قبل التقديم، وترفع المستندات ضمن نموذج الطلب نفسه.",
     },
     {
         id: "f3",
-        question: "هل هذه بيانات رسمية؟",
-        answer: "لا، جميع الخدمات والبيانات في هذه النسخة تجريبية ولأغراض العرض فقط وغير رسمية.",
+        question: "كيف أتابع حالة معاملتي؟",
+        answer: "من قسم «طلباتي» يمكنك متابعة مراحل كل معاملة وحالتها الحالية وأي إجراء مطلوب.",
     },
     {
         id: "f4",
@@ -127,16 +128,10 @@ export const DEMO_FAQS: FaqItem[] = [
     },
     {
         id: "f6",
-        question: "كيف أنسخ الرقم المرجعي؟",
-        answer: "افتح الطلب من «طلباتي» واضغط على الرقم المرجعي أسفل اسم الخدمة.",
+        question: `كيف أتواصل مع ${appConfig.metadata.ministryShortName} في حالة وجود استفسار عاجل؟`,
+        answer: `يمكنك الاتصال بخط المساعدة من بطاقة «هل لديك مشكلة؟» أعلى هذه الصفحة، أو مراجعة أقرب دائرة تابعة لـ${appConfig.metadata.ministryName}.`,
     },
 ];
-
-export const DEMO_CONTACT = {
-    phone: "+964 000 000 0000",
-    email: "info@example.iq",
-    workingHours: "الأحد - الخميس، ٨:٠٠ ص - ٢:٠٠ م",
-};
 
 /** DEMO laws and instructions (titles only; files are not bundled in demo mode). */
 export const DEMO_LAWS: LawDocument[] = [
