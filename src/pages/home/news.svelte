@@ -20,12 +20,10 @@
 </script>
 
 {#if query.isLoading}
-    <Skeleton class="h-72 rounded-none" />
-    <div class="px-gutter pt-6 flex flex-col gap-3">
-        <Skeleton class="h-7 w-11/12" />
-        <Skeleton class="h-7 w-2/3" />
-        <Skeleton class="h-4 w-1/2" />
-        <Skeleton class="mt-4 h-4 w-full" />
+    <Skeleton class="h-[300px] rounded-none" />
+    <div class="px-gutter pt-8 flex flex-col gap-3">
+        <Skeleton class="h-6 w-11/12" />
+        <Skeleton class="mt-2 h-4 w-full" />
         <Skeleton class="h-4 w-full" />
         <Skeleton class="h-4 w-4/5" />
     </div>

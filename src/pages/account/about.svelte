@@ -89,10 +89,6 @@
                 </li>
             {/each}
         </ul>
-
-        <p class="mt-9 text-caption text-on-surface-variant">
-            {appConfig.metadata.country} · الإصدار <bdi dir="ltr">1.0.0</bdi> · نسخة تجريبية
-        </p>
     </div>
 </div>
 
