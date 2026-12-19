@@ -1,6 +1,7 @@
 import type { SubmittedField } from "@/types/form-fields";
 
-export type RequestStatus = "audit" | "payment" | "data-review" | "completed" | "rejected" | "action-required";
+export type RequestStatus =
+    "audit" | "payment" | "data-review" | "completed" | "rejected" | "cancelled" | "action-required";
 
 export type StageState = "done" | "current" | "upcoming";
 

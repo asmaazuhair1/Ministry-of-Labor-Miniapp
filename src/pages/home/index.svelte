@@ -9,6 +9,7 @@
     import NewsCarousel from "./components/news-carousel.svelte";
     import ActiveRequests from "./components/active-requests.svelte";
     import LawsList from "@/components/cards/laws-list.svelte";
+    import { isClosed } from "@/config/status.config";
     import { createQuery } from "@/hooks/create-query.svelte";
     import { getCategories, getServices } from "@/pages/services/service";
     import { getRequests } from "@/pages/requests/service";
@@ -29,10 +30,10 @@
     const categoryCards = $derived(categoriesQuery.data ?? []);
 
     const requestsQuery = createQuery<RequestSummary[]>({ key: "home-requests", fetcher: getRequests });
-    /** Open requests (not completed or rejected), newest first. */
+    /** Open requests (not completed, rejected or cancelled), newest first. */
     const activeRequests = $derived(
         (requestsQuery.data ?? [])
-            .filter((r) => r.status !== "completed" && r.status !== "rejected")
+            .filter((r) => !isClosed(r.status))
             .sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime()),
     );
 

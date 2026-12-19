@@ -11,12 +11,12 @@
     import SubmittedSheet from "@/components/requests/submitted-sheet.svelte";
     import JourneyHeader from "@/components/requests/journey-header.svelte";
     import Sheet from "@/components/ui/sheet.svelte";
-    import { STATUS_DEFINITIONS, STATUS_TOKEN_BG, STATUS_TOKEN_TEXT } from "@/config/status.config";
-    import { pop, rise, stagger } from "@/utils/motion";
+    import { isClosed, STATUS_DEFINITIONS, STATUS_TOKEN_BG, STATUS_TOKEN_TEXT } from "@/config/status.config";
+    import { pop, reducedMotion, rise, stagger } from "@/utils/motion";
     import { go, goReplace } from "@/utils/navigation";
     import { haptic } from "@/utils/superqi.util";
     import { createQuery } from "@/hooks/create-query.svelte";
-    import { getRequestById } from "./service";
+    import { cancelRequest, getRequestById } from "./service";
     import type { RequestDetail, RequestDocument } from "@/types/requests";
 
     interface Props {
@@ -28,16 +28,18 @@
         key: "request-details",
         fetcher: () => getRequestById(params?.requestId ?? ""),
     });
-    const request = $derived(query.data ?? null);
+    /** The request as it stands after the citizen cancelled it here. */
+    let cancelled = $state<RequestDetail | null>(null);
+    const request = $derived(cancelled ?? query.data ?? null);
     const def = $derived(request ? STATUS_DEFINITIONS[request.status] : null);
     const latestMessage = $derived(request?.messages[request.messages.length - 1]);
-    const isOpen = $derived(!!request && request.status !== "completed" && request.status !== "rejected");
+    const isOpen = $derived(!!request && !isClosed(request.status));
 
     // Demo payment (no real money moves).
     let payOpen = $state(false);
     let paying = $state(false);
     let paidNow = $state(false);
-    const needsPayment = $derived(!!request?.payment && !request.payment.paid && !paidNow);
+    const needsPayment = $derived(isOpen && !!request?.payment && !request.payment.paid && !paidNow);
     const hasReceipt = $derived(!!request?.payment && (request.payment.paid || paidNow));
 
     async function confirmPayment() {
@@ -47,6 +49,28 @@
         payOpen = false;
         paidNow = true;
         haptic("success");
+    }
+
+    // Cancelling is possible until the fees are paid, and always asks first.
+    const canCancel = $derived(isOpen && !hasReceipt);
+    let cancelOpen = $state(false);
+    let cancelling = $state(false);
+    let cancelError = $state("");
+
+    async function confirmCancel() {
+        if (!request || cancelling) return;
+        cancelling = true;
+        cancelError = "";
+        try {
+            cancelled = (await cancelRequest(request.id)).data;
+            cancelOpen = false;
+            haptic("success");
+            window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" });
+        } catch {
+            cancelError = "تعذّر إلغاء الطلب. حاول مرة أخرى.";
+        } finally {
+            cancelling = false;
+        }
     }
 
     // Sheets: attachment preview, receipt, help.
@@ -122,12 +146,14 @@
             </section>
         {/if}
 
-        <!-- Edit and help -->
+        <!-- Edit, help and cancel -->
         <div class="mt-2" in:rise={{ delay: stagger(4) }}>
             <RequestAssist
                 canEdit={isOpen}
                 onEdit={() => go(`/services/${request.serviceId}`)}
                 onHelp={() => (helpOpen = true)}
+                {canCancel}
+                onCancel={() => ((cancelError = ""), (cancelOpen = true))}
             />
         </div>
     </div>
@@ -191,6 +217,23 @@
             <p class="mt-3 text-caption text-on-surface-muted">نسخة تجريبية — معاينة الملف غير متاحة في العرض.</p>
         {/if}
         <Button variant="ghost" block class="mt-4" onclick={() => (previewDoc = null)}>إغلاق</Button>
+    </Sheet>
+
+    <Sheet open={cancelOpen} title="إلغاء الطلب؟" onClose={() => !cancelling && (cancelOpen = false)}>
+        <p class="text-body text-on-surface-variant">
+            سيُلغى طلب <span class="font-bold text-on-surface">«{request.serviceTitle}»</span> ذو الرقم
+            <span class="font-bold whitespace-nowrap text-on-surface" dir="ltr">{request.reference}</span>، ولن تتم
+            معالجته.
+        </p>
+        {#if cancelError}
+            <p class="mt-3 text-caption font-bold text-danger" role="alert">{cancelError}</p>
+        {/if}
+        <div class="mt-5 flex flex-col gap-2">
+            <Button variant="danger" size="lg" block loading={cancelling} onclick={confirmCancel}
+                >نعم، ألغِ الطلب</Button
+            >
+            <Button variant="ghost" block disabled={cancelling} onclick={() => (cancelOpen = false)}>الرجوع</Button>
+        </div>
     </Sheet>
 
     <Sheet open={helpOpen} title="تواجه مشكلة؟" onClose={() => (helpOpen = false)}>

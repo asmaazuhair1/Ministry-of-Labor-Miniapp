@@ -2,9 +2,11 @@
     import AppIcon from "@/components/app-icon.svelte";
 
     /*
-     * The two things a citizen may still need on a request, each told by a small scene.
+     * What a citizen may still need on a request, each told by a small scene.
      * Edit: a pen wipes the wrong line off the form, writes it again, and it is ticked.
      * Help: a question arrives, the team types, and the answer is there.
+     * Cancel: the form slides back into its folder, and the folder is crossed. It sits
+     * last and alone, and is only there until the fees are paid.
      * The scenes take turns (half a cycle apart) and rest between. The rule about the
      * audit stage is a margin note tied to the edit card by a gold thread, since it
      * only speaks about editing. Without motion each scene shows its happy ending.
@@ -14,8 +16,11 @@
         canEdit: boolean;
         onEdit: () => void;
         onHelp: () => void;
+        /** Not paid yet, so it can still be withdrawn. */
+        canCancel?: boolean;
+        onCancel?: () => void;
     }
-    const { canEdit, onEdit, onHelp }: Props = $props();
+    const { canEdit, onEdit, onHelp, canCancel = false, onCancel }: Props = $props();
 
     let seen = $state(false);
     function watch(node: HTMLElement) {
@@ -101,6 +106,38 @@
                 <span class="font-bold text-on-surface">«تحديث الطلب»</span> قبل انتهاء مرحلة التدقيق.
             </p>
         </div>
+    {/if}
+
+    {#if canCancel}
+        <button type="button" onclick={onCancel} class="tile wide pressable mt-4">
+            <span class="scene short bg-danger-container/45" aria-hidden="true">
+                <svg viewBox="0 0 160 108" fill="none" class="h-full w-full">
+                    <path
+                        class="folder-back"
+                        d="M42 46a6 6 0 0 1 6-6h18l7 8h39a6 6 0 0 1 6 6v36a6 6 0 0 1-6 6H48a6 6 0 0 1-6-6z"
+                    />
+                    <g class="slip">
+                        <rect class="slip-paper" x="52" y="12" width="56" height="60" rx="6" />
+                        <path class="ink" d="M98 25H78" />
+                        <path class="ink faint" d="M98 36H62M98 47H62M98 58H74" />
+                    </g>
+                    <rect class="folder" x="37" y="60" width="86" height="40" rx="8" />
+                    <g class="cross">
+                        <circle cx="44" cy="94" r="10" />
+                        <path d="M40.5 90.5l7 7M47.5 90.5l-7 7" />
+                    </g>
+                </svg>
+            </span>
+            <span class="words">
+                <span class="flex items-center justify-between gap-1 whitespace-nowrap">
+                    <span class="text-headline text-danger">إلغاء الطلب</span>
+                    <AppIcon name="arrow-left" size={16} weight="bold" class="arrow shrink-0 text-danger" />
+                </span>
+                <span class="mt-0.5 block text-caption text-on-surface-variant"
+                    >لا تريد إكمال هذا الطلب؟ يمكنك إلغاؤه قبل الدفع، ولن تتم معالجته.</span
+                >
+            </span>
+        </button>
     {/if}
 </section>
 
@@ -283,6 +320,39 @@
         opacity: 0;
     }
 
+    /* ---------- Cancel: back into the folder, crossed ---------- */
+    .short {
+        height: 104px;
+    }
+    .folder-back {
+        fill: color-mix(in srgb, var(--color-danger) 26%, var(--color-surface-container));
+    }
+    .folder {
+        fill: color-mix(in srgb, var(--color-danger) 12%, var(--color-surface-container));
+        stroke: color-mix(in srgb, var(--color-danger) 32%, var(--color-surface-container));
+    }
+    .slip {
+        transform: translateY(24px);
+    }
+    .slip-paper {
+        fill: var(--color-surface-container);
+        stroke: color-mix(in srgb, var(--color-danger) 22%, var(--color-surface-container));
+    }
+    .cross {
+        transform-box: fill-box;
+        transform-origin: center;
+    }
+    .cross circle {
+        fill: var(--color-danger);
+        stroke: var(--color-surface-container);
+        stroke-width: 2;
+    }
+    .cross path {
+        stroke: white;
+        stroke-width: 2.2;
+        stroke-linecap: round;
+    }
+
     /* ---------- The note ---------- */
     .thread path {
         stroke: var(--color-secondary);
@@ -340,6 +410,12 @@
         }
         .dots i:nth-child(3) {
             animation-delay: 280ms !important;
+        }
+        .is-seen .slip {
+            animation: withdraw var(--cycle) linear calc(var(--cycle) / -4) infinite;
+        }
+        .is-seen .cross {
+            animation: cross var(--cycle) linear calc(var(--cycle) / -4) infinite;
         }
         .thread path {
             stroke-dashoffset: 1;
@@ -445,6 +521,40 @@
             transform: scale(1);
         }
         97%,
+        100% {
+            opacity: 0;
+            transform: scale(1);
+        }
+    }
+    @keyframes withdraw {
+        0%,
+        12% {
+            transform: none;
+            animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+        }
+        30%,
+        88% {
+            transform: translateY(24px);
+            animation-timing-function: ease-in-out;
+        }
+        98%,
+        100% {
+            transform: none;
+        }
+    }
+    @keyframes cross {
+        0%,
+        27% {
+            opacity: 0;
+            transform: scale(0.4);
+            animation-timing-function: cubic-bezier(0.34, 1.3, 0.64, 1);
+        }
+        33%,
+        86% {
+            opacity: 1;
+            transform: scale(1);
+        }
+        91%,
         100% {
             opacity: 0;
             transform: scale(1);

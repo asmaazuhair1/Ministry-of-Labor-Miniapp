@@ -21,7 +21,8 @@
     const { request }: Props = $props();
 
     const total = $derived(request.stages.length);
-    const rejected = $derived(request.status === "rejected");
+    /** Ended without a result: the doorway carries a cross instead of a tick. */
+    const rejected = $derived(request.status === "rejected" || request.status === "cancelled");
     const currentIndex = $derived.by(() => {
         const c = request.stages.findIndex((s) => s.state === "current");
         if (c >= 0) return c;
@@ -29,7 +30,8 @@
     });
 
     let picked = $state<number | null>(null);
-    const shown = $derived(picked ?? currentIndex);
+    // A cancelled request has fewer stages, so an earlier pick may no longer exist.
+    const shown = $derived(picked !== null && picked < total ? picked : currentIndex);
     const stage = $derived(request.stages[shown]);
     /** Said beside the stage; the current one needs no words, its gold sun says it. */
     const stateText = $derived(

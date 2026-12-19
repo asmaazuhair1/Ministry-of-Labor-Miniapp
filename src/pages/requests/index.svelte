@@ -5,6 +5,7 @@
     import Skeleton from "@/components/loading/skeleton.svelte";
     import Tabs from "@/components/ui/tabs.svelte";
     import PageBanner from "@/components/ui/page-banner.svelte";
+    import { isClosed } from "@/config/status.config";
     import { createQuery } from "@/hooks/create-query.svelte";
     import { duration, easing, fadeIn, reducedMotion, rise, stagger } from "@/utils/motion";
     import { go } from "@/utils/navigation";
@@ -19,19 +20,21 @@
     );
 
     // Hick: four clear groups instead of seven status filters.
-    type Group = "all" | "open" | "completed" | "rejected";
-    const CLOSED: RequestStatus[] = ["completed", "rejected"];
+    type Group = "all" | "open" | "completed" | "rejected" | "cancelled";
     const NEEDS_YOU: RequestStatus[] = ["payment", "action-required"];
     let group = $state<Group>("all");
 
     const inGroup = (r: RequestSummary, g: Group) =>
-        g === "all" ? true : g === "open" ? !CLOSED.includes(r.status) : r.status === g;
+        g === "all" ? true : g === "open" ? !isClosed(r.status) : r.status === g;
 
+    const cancelledCount = $derived(requests.filter((r) => inGroup(r, "cancelled")).length);
     const tabs = $derived([
         { id: "all", label: "الكل", count: requests.length },
         { id: "open", label: "قيد المتابعة", count: requests.filter((r) => inGroup(r, "open")).length },
         { id: "completed", label: "مكتملة", count: requests.filter((r) => inGroup(r, "completed")).length },
         { id: "rejected", label: "مرفوضة", count: requests.filter((r) => inGroup(r, "rejected")).length },
+        // Only there once something has been cancelled.
+        ...(cancelledCount ? [{ id: "cancelled", label: "ملغاة", count: cancelledCount }] : []),
     ]);
 
     // Requests that need the citizen float to the top of their group.

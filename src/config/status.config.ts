@@ -14,8 +14,14 @@ export const STATUS_DEFINITIONS: Record<RequestStatus, StatusDefinition> = {
     "data-review": { label: "تدقيق البيانات", token: "review", icon: "file-magnifying-glass" },
     completed: { label: "مكتمل", token: "success", icon: "check-circle" },
     rejected: { label: "مرفوض", token: "danger", icon: "x-circle" },
+    cancelled: { label: "ملغى", token: "danger", icon: "x-circle" },
     "action-required": { label: "بانتظار إجراء", token: "warning", icon: "warning-circle" },
 };
+
+/** The request has ended: nothing more will happen to it, and it cannot be changed. */
+export function isClosed(status: RequestStatus): boolean {
+    return status === "completed" || status === "rejected" || status === "cancelled";
+}
 
 /** Text color per status token. */
 export const STATUS_TOKEN_TEXT: Record<StatusToken, string> = {

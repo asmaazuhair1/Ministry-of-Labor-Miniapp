@@ -1,6 +1,6 @@
 <script lang="ts">
     import AppIcon from "@/components/app-icon.svelte";
-    import { STATUS_DEFINITIONS } from "@/config/status.config";
+    import { isClosed, STATUS_DEFINITIONS } from "@/config/status.config";
     import { formatRelativeArabic } from "@/utils/format.util";
     import type { RequestMessage, RequestStatus } from "@/types/requests";
 
@@ -17,7 +17,7 @@
     const { status, message }: Props = $props();
 
     const def = $derived(STATUS_DEFINITIONS[status]);
-    const moving = $derived(status !== "completed" && status !== "rejected");
+    const moving = $derived(!isClosed(status));
     const showLabel = $derived(message.title.trim() !== def.label);
 </script>
 

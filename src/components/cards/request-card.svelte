@@ -1,7 +1,7 @@
 <script lang="ts">
     import AppIcon from "@/components/app-icon.svelte";
     import IconFrame from "@/components/ui/icon-frame.svelte";
-    import { STATUS_DEFINITIONS } from "@/config/status.config";
+    import { isClosed, STATUS_DEFINITIONS } from "@/config/status.config";
     import { formatArabicDate, formatArabicNumber } from "@/utils/format.util";
     import type { RequestSummary } from "@/types/requests";
 
@@ -25,7 +25,7 @@
     const total = $derived(request.stages.length);
     const currentIndex = $derived(request.stages.findIndex((s) => s.state === "current"));
     const shownIndex = $derived(currentIndex >= 0 ? currentIndex : total - 1);
-    const finished = $derived(request.status === "completed" || request.status === "rejected");
+    const finished = $derived(isClosed(request.status));
 
     let seen = $state(false);
     function watch(node: Element) {
@@ -103,7 +103,11 @@
             ></span>
             <span class="absolute inset-0 flex items-center justify-between">
                 {#each request.stages as stage, s (stage.key)}
-                    {#if stage.state === "done"}
+                    {#if stage.key === "cancelled"}
+                        <span class="grid h-4 w-4 place-items-center rounded-full bg-danger text-on-primary">
+                            <AppIcon name="x" size={10} weight="bold" />
+                        </span>
+                    {:else if stage.state === "done"}
                         <span class="grid h-4 w-4 place-items-center rounded-full bg-primary text-on-primary">
                             <AppIcon name="check" size={10} weight="bold" />
                         </span>
