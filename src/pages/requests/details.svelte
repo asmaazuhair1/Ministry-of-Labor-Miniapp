@@ -6,6 +6,7 @@
     import CountUp from "@/components/ui/count-up.svelte";
     import PaymentDue from "@/components/requests/payment-due.svelte";
     import ReceiptCard from "@/components/requests/receipt-card.svelte";
+    import RequestAssist from "@/components/requests/request-assist.svelte";
     import StatusNote from "@/components/requests/status-note.svelte";
     import SubmittedSheet from "@/components/requests/submitted-sheet.svelte";
     import JourneyHeader from "@/components/requests/journey-header.svelte";
@@ -121,62 +122,14 @@
             </section>
         {/if}
 
-        <!-- Actions -->
-        <div class="mt-2 flex flex-col gap-3" in:rise={{ delay: stagger(4) }}>
-            {#if isOpen}
-                <button
-                    type="button"
-                    onclick={() => go(`/services/${request.serviceId}`)}
-                    class="pressable flex items-center gap-3 rounded-card border border-outline-variant bg-surface-container p-4 text-start shadow-e1"
-                >
-                    <span
-                        class="grid w-11 h-11 shrink-0 place-items-center rounded-frame border border-secondary/30 bg-secondary-container text-secondary"
-                    >
-                        <AppIcon name="pencil" size={20} />
-                    </span>
-                    <span class="min-w-0 flex-1">
-                        <span class="block text-headline text-on-surface">تحديث الطلب</span>
-                        <span class="block text-caption text-on-surface-muted">تعديل البيانات المقدمة</span>
-                    </span>
-                    <span
-                        class="grid w-9 h-9 shrink-0 place-items-center rounded-full bg-secondary-container text-secondary"
-                    >
-                        <AppIcon name="arrow-left" size={16} weight="bold" />
-                    </span>
-                </button>
-            {/if}
-            <button
-                type="button"
-                onclick={() => (helpOpen = true)}
-                class="pressable flex items-center gap-3 rounded-card border border-outline-variant bg-surface-container p-4 text-start shadow-e1"
-            >
-                <span
-                    class="grid w-11 h-11 shrink-0 place-items-center rounded-frame border border-primary/25 bg-primary-container text-primary"
-                >
-                    <AppIcon name="headset" size={20} />
-                </span>
-                <span class="min-w-0 flex-1">
-                    <span class="block text-headline text-on-surface">تواجه مشكلة؟</span>
-                    <span class="block text-caption text-on-surface-muted">فريق الدعم جاهز على مدار الساعة</span>
-                </span>
-                <span class="grid w-9 h-9 shrink-0 place-items-center rounded-full bg-primary-container text-primary">
-                    <AppIcon name="arrow-left" size={16} weight="bold" />
-                </span>
-            </button>
+        <!-- Edit and help -->
+        <div class="mt-2" in:rise={{ delay: stagger(4) }}>
+            <RequestAssist
+                canEdit={isOpen}
+                onEdit={() => go(`/services/${request.serviceId}`)}
+                onHelp={() => (helpOpen = true)}
+            />
         </div>
-
-        <!-- Notice -->
-        {#if isOpen}
-            <section
-                class="mt-2 flex items-start gap-3 rounded-card border border-danger/20 bg-danger-container px-4 py-3.5"
-                in:rise={{ delay: stagger(5) }}
-            >
-                <AppIcon name="warning-circle" size={20} weight="fill" class="mt-0.5 shrink-0 text-danger" />
-                <p class="text-body text-on-surface-variant">
-                    إذا كانت معلومات طلبك غير صحيحة، يمكنك تحديثها من «تحديث الطلب» قبل انتهاء مرحلة التدقيق.
-                </p>
-            </section>
-        {/if}
     </div>
 
     {#if request.payment}
