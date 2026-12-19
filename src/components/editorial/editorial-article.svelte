@@ -2,18 +2,19 @@
     import type { Snippet } from "svelte";
     import IconFrame from "@/components/ui/icon-frame.svelte";
     import LatticePattern from "@/assets/patterns/lattice-pattern.svelte";
-    import { formatArabicDay, formatArabicMonth, formatArabicYear } from "@/utils/format.util";
-    import { reducedMotion, rise, stagger } from "@/utils/motion";
+    import { formatArabicDate } from "@/utils/format.util";
+    import { rise, stagger } from "@/utils/motion";
 
     /*
-     * Article page shared by news and announcement details: the day on the horizon.
-     * The photo ends in a level horizon that swells round the day, the way the bottom
-     * navigation swells round its active tab. The month and year sit beside it, then
-     * the headline and plain text on the open page.
-     * Arrival: the photo settles from a slow zoom, a gold thread is drawn from the
-     * day's side along the horizon, the day lands and its ring closes. Paragraphs
-     * surface as they are reached, and the same horizon, small, closes the article.
-     * Afterwards only the photo keeps a very slow drift.
+     * Article page shared by news and announcement details: five columns.
+     * The photo hangs as five columns of slightly different lengths, like the pillars
+     * of the building, each with a teal or gold hem showing under it. The date sits on
+     * its top corner; the headline and one running text follow. Pale columns rise from
+     * the bottom of the page to answer them.
+     * Arrival: the columns unroll one after another from the reading side, the coloured
+     * hem first and the photo after it; the picture itself stays still while it is
+     * uncovered. Then the date lands and the headline rises word by word.
+     * At rest the column ends breathe, each at its own pace. Transforms only.
      */
     interface Props {
         id: string;
@@ -28,17 +29,22 @@
         children?: Snippet;
     }
 
-    const uid = $props.id();
     const { id, kind, title, date, lead, body, image, icon, children }: Props = $props();
 
-    // The summary opens the text; the body follows.
-    const paragraphs = $derived([lead ?? "", ...(body ?? "").split(/\n+/)].map((s) => s.trim()).filter(Boolean));
-
-    // Drawn right to left at a fixed size and pinned to the right edge, so it never distorts.
-    const HORIZON = "M508 44 C470 44 468 4 430 4 C392 4 390 44 352 44 H0";
+    // The summary runs straight into the body, as one text.
+    const paragraphs = $derived(
+        [lead, body]
+            .map((s) => s?.trim())
+            .filter(Boolean)
+            .join(" ")
+            .split(/\n+/)
+            .map((s) => s.trim())
+            .filter(Boolean),
+    );
+    const words = $derived(title.split(/\s+/).filter(Boolean));
 
     /** Marks a node once it is reached, so its CSS transition plays. */
-    function reveal(node: HTMLElement | SVGElement) {
+    function reveal(node: HTMLElement) {
         if (typeof IntersectionObserver === "undefined") {
             node.dataset.seen = "true";
             return;
@@ -52,18 +58,27 @@
         return { destroy: () => io.disconnect() };
     }
 
-    // Scroll: parallax offset + reading progress.
-    let parallax = $state(0);
+    /*
+     * Left to right. `length` is where the column ends (px); `pace` its breathing time (s).
+     * The photo keeps still because each picture moves against its column.
+     */
+    const COLUMNS = [
+        { length: 326, pace: 7, hem: "var(--color-primary)" },
+        { length: 302, pace: 6, hem: "var(--color-secondary)" },
+        { length: 318, pace: 8, hem: "var(--color-primary-container)" },
+        { length: 296, pace: 6.5, hem: "var(--color-secondary)" },
+        { length: 312, pace: 7.5, hem: "var(--color-primary)" },
+    ];
+
+    // Reading progress.
     let progress = $state(0);
     let ticking = false;
     function onScroll() {
         if (ticking) return;
         ticking = true;
         requestAnimationFrame(() => {
-            const y = window.scrollY;
-            parallax = reducedMotion() ? 0 : Math.min(y, 320) * 0.35;
             const max = document.documentElement.scrollHeight - window.innerHeight;
-            progress = max > 0 ? Math.min(1, y / max) : 0;
+            progress = max > 0 ? Math.min(1, window.scrollY / max) : 0;
             ticking = false;
         });
     }
@@ -78,84 +93,51 @@
     </span>
 </div>
 
-<article>
-    <!-- Photo and horizon -->
-    <div class="relative">
-        <div class="relative h-[300px] overflow-hidden bg-primary-container">
-            {#if image}
-                <div class="absolute inset-0 will-change-transform" style="transform: translateY({parallax}px)">
-                    <img
-                        src={image}
-                        alt=""
-                        draggable="false"
-                        class="photo h-full w-full object-cover"
-                        style="view-transition-name: {kind}-photo-{id}"
-                    />
-                </div>
-            {:else}
-                <LatticePattern tile={36} class="absolute inset-0 w-full h-full text-primary/10" />
-                <span class="absolute inset-0 grid place-items-center pb-10">
-                    <IconFrame {icon} size="xl" class="bg-surface-container" />
-                </span>
-            {/if}
-
-            <svg
-                class="pointer-events-none absolute right-0 -bottom-px h-[60px] w-[480px] max-w-none"
-                viewBox="0 0 480 60"
-                fill="none"
-                aria-hidden="true"
-            >
-                <defs>
-                    <linearGradient id="{uid}-thread" x1="480" x2="130" y1="0" y2="0" gradientUnits="userSpaceOnUse">
-                        <stop offset="0" stop-color="var(--color-secondary)" />
-                        <stop offset="0.4" stop-color="var(--color-secondary)" />
-                        <stop offset="1" stop-color="var(--color-secondary)" stop-opacity="0" />
-                    </linearGradient>
-                </defs>
-                <path d="{HORIZON} V60 H508 Z" fill="var(--color-surface)" />
-                <path class="thread" d={HORIZON} stroke="url(#{uid}-thread)" stroke-width="1.75" pathLength="1" />
-            </svg>
-        </div>
-
-        <!-- Date: the day on the horizon, month and year beside it -->
-        <time
-            datetime={date}
-            class="absolute start-5 -bottom-1.5 flex items-end gap-3"
-            style="view-transition-name: {kind}-date-{id}"
-        >
-            <span class="day relative grid h-[54px] w-[54px] place-items-center rounded-full bg-surface-container">
-                <svg
-                    class="absolute inset-0 h-full w-full -rotate-90"
-                    viewBox="0 0 54 54"
-                    fill="none"
-                    aria-hidden="true"
-                >
-                    <circle class="ring" cx="27" cy="27" r="26" pathLength="1" />
-                </svg>
-                <span class="text-[20px] leading-none font-bold text-primary tabular-nums">{formatArabicDay(date)}</span
-                >
-            </span>
+<article class="relative -mb-8 flex min-h-[calc(100dvh-4rem)] flex-col">
+    <!-- The photo, in five columns -->
+    <div class="columns" style="view-transition-name: {kind}-photo-{id}" aria-hidden="true">
+        {#each COLUMNS as column, i (i)}
             <span
-                class="when relative top-1.5 text-[12px] leading-[18px] font-bold text-on-surface-variant tabular-nums"
-            >
-                {formatArabicMonth(date)}
-                {formatArabicYear(date)}
+                class="column hem"
+                style="--i:{i}; --order:{4 - i}; --length:{column.length +
+                    8}px; --pace:{column.pace}s; background:{column.hem}"
+            ></span>
+            <span class="column" style="--i:{i}; --order:{4 - i}; --length:{column.length}px; --pace:{column.pace}s">
+                <span class="picture bg-primary-container">
+                    {#if image}
+                        <img src={image} alt="" draggable="false" class="h-full w-full object-cover" />
+                    {:else}
+                        <LatticePattern tile={36} class="absolute inset-0 h-full w-full text-primary/10" />
+                        <span class="absolute inset-0 grid place-items-center">
+                            <IconFrame {icon} size="xl" class="bg-surface-container" />
+                        </span>
+                    {/if}
+                </span>
             </span>
-        </time>
+        {/each}
     </div>
 
-    <div class="px-gutter pt-8 pb-10">
+    <!-- Date: the same glass pill as the announcement card, on the photo's top corner -->
+    <time
+        datetime={date}
+        class="date absolute top-4 start-4 rounded-pill border border-white/30 bg-white/20 px-3 py-1 text-caption font-bold text-white shadow-[0_4px_14px_rgb(0_0_0/0.18)] backdrop-blur-md backdrop-saturate-150"
+        style="view-transition-name: {kind}-date-{id}"
+    >
+        {formatArabicDate(date)}
+    </time>
+
+    <div class="relative px-gutter pt-3 pb-10">
         <h1
-            class="text-[16px] leading-[26px] font-bold text-on-surface text-pretty"
+            class="text-[16px] leading-[26px] font-bold text-pretty text-on-surface"
             style="view-transition-name: {kind}-title-{id}"
         >
-            {title}
+            {#each words as word, i (i)}<span class="word" style:--i={Math.min(i, 12)}>{word}</span>{" "}{/each}
         </h1>
 
         {#each paragraphs as paragraph, i (i)}
             <p
                 use:reveal
-                class="para {i ? 'mt-4' : 'mt-3'} text-[14px] leading-[26px] text-on-surface-variant text-pretty"
+                class="para {i ? 'mt-4' : 'mt-2'} text-[14px] leading-[26px] text-pretty text-on-surface"
                 style:--i={i}
             >
                 {paragraph}
@@ -167,142 +149,143 @@
                 {@render children()}
             </div>
         {/if}
+    </div>
 
-        <!-- The horizon again, small: the article ends here -->
-        <svg
-            use:reveal
-            class="end mx-auto mt-10 block"
-            width="112"
-            height="16"
-            viewBox="0 0 112 16"
-            fill="none"
-            aria-hidden="true"
-        >
-            <path d="M112 14 H74 C64 14 64 3 56 3 C48 3 48 14 38 14 H0" pathLength="1" />
-            <circle cx="56" cy="11" r="2" />
-        </svg>
+    <!-- The answer from the ground -->
+    <div class="ground mt-auto" aria-hidden="true">
+        {#each COLUMNS as column, i (i)}
+            <span style="--order:{4 - i}; --pace:{column.pace}s; --rise:{(column.length - 280) * 1.7}px"></span>
+        {/each}
     </div>
 </article>
 
 <style>
-    .photo {
+    /* ---------- The columns ---------- */
+    .columns {
+        container-type: inline-size;
+        position: relative;
+        height: 346px;
+        overflow: hidden;
+    }
+    .column {
+        position: absolute;
+        top: -20px;
+        left: calc(var(--i) * (100cqw + 3px) / 5);
+        width: calc((100cqw + 3px) / 5 - 3px);
+        height: calc(var(--length) + 20px);
+        overflow: hidden;
+        border-radius: 0 0 12px 12px;
         animation:
-            settle 1600ms var(--ease-decelerate) both,
-            drift 22s ease-in-out 1600ms infinite alternate;
+            unroll 1200ms var(--ease-decelerate) calc(260ms + var(--order) * 110ms) backwards,
+            breathe var(--pace) ease-in-out calc(1460ms + var(--order) * 110ms) infinite alternate;
+    }
+    .hem {
+        animation-delay: calc(60ms + var(--order) * 110ms), calc(1260ms + var(--order) * 110ms);
+    }
+    /* Moves exactly against its column, so the picture never shifts. */
+    .picture {
+        position: absolute;
+        top: 20px;
+        left: calc(var(--i) * (100cqw + 3px) / -5);
+        width: 100cqw;
+        height: 330px;
+        animation:
+            hold 1200ms var(--ease-decelerate) calc(260ms + var(--order) * 110ms) backwards,
+            counter var(--pace) ease-in-out calc(1460ms + var(--order) * 110ms) infinite alternate;
     }
 
-    .thread {
-        stroke-dasharray: 1;
-        animation: draw 1400ms var(--ease-standard) 250ms both;
+    .ground {
+        display: flex;
+        gap: 3px;
+        align-items: flex-end;
+        height: 84px;
+        overflow: hidden;
+        direction: ltr;
+    }
+    .ground span {
+        flex: 1;
+        height: calc(var(--rise) + 10px);
+        margin-bottom: -10px;
+        border-radius: 12px 12px 0 0;
+        background: color-mix(in srgb, var(--color-primary-container) 55%, transparent);
+        animation:
+            climb 1100ms var(--ease-decelerate) calc(900ms + var(--order) * 110ms) backwards,
+            breathe var(--pace) ease-in-out calc(2000ms + var(--order) * 110ms) infinite alternate;
+    }
+    .ground span:nth-child(even) {
+        background: color-mix(in srgb, var(--color-secondary-container) 70%, transparent);
     }
 
-    /* ---------- The day ---------- */
-    .day {
-        box-shadow: 0 6px 16px color-mix(in srgb, var(--color-primary) 14%, transparent);
-        animation: land 700ms var(--ease-spring) 350ms both;
-    }
-    .ring {
-        stroke: var(--color-secondary);
-        stroke-width: 1.5;
-        stroke-linecap: round;
-        stroke-dasharray: 1;
-        animation: draw 900ms var(--ease-standard) 700ms both;
-    }
-    .when {
-        animation: slip 600ms var(--ease-decelerate) 800ms both;
+    /* ---------- The date ---------- */
+    .date {
+        animation: settle 800ms var(--ease-spring) 1150ms both;
     }
 
     /* ---------- The text ---------- */
+    .word {
+        display: inline-block;
+        animation: surface 700ms var(--ease-decelerate) calc(1000ms + var(--i) * 70ms) both;
+    }
     .para {
         opacity: 0;
         transform: translateY(12px);
         transition:
             opacity 800ms var(--ease-decelerate),
             transform 800ms var(--ease-decelerate);
-        transition-delay: calc(350ms + min(var(--i), 3) * 140ms);
+        transition-delay: calc(1400ms + min(var(--i), 3) * 160ms);
     }
     .para:global([data-seen]) {
         opacity: 1;
         transform: none;
     }
 
-    /* ---------- The end ---------- */
-    .end path {
-        stroke: var(--color-secondary);
-        stroke-width: 1.5;
-        stroke-linecap: round;
-        stroke-dasharray: 1;
-        stroke-dashoffset: 1;
-        opacity: 0;
-        transition:
-            stroke-dashoffset 1100ms var(--ease-standard) 900ms,
-            opacity 200ms linear 900ms;
+    @keyframes unroll {
+        from {
+            transform: translateY(-101%);
+        }
     }
-    .end circle {
-        fill: var(--color-primary);
-        opacity: 0;
-        transform: translateY(-8px);
-        transition:
-            opacity 400ms var(--ease-decelerate) 1700ms,
-            transform 600ms var(--ease-spring) 1700ms;
+    @keyframes hold {
+        from {
+            transform: translateY(calc((var(--length) + 20px) * 1.01));
+        }
     }
-    .end:global([data-seen]) path {
-        stroke-dashoffset: 0;
-        opacity: 0.7;
+    @keyframes breathe {
+        to {
+            transform: translateY(-9px);
+        }
     }
-    .end:global([data-seen]) circle {
-        opacity: 1;
-        transform: none;
+    @keyframes counter {
+        to {
+            transform: translateY(9px);
+        }
     }
-
+    @keyframes climb {
+        from {
+            transform: translateY(100%);
+        }
+    }
+    @keyframes surface {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+    }
     @keyframes settle {
         from {
-            transform: scale(1.16);
-        }
-        to {
-            transform: scale(1.04);
-        }
-    }
-    @keyframes drift {
-        from {
-            transform: scale(1.04);
-        }
-        to {
-            transform: scale(1.09) translateX(1.5%);
-        }
-    }
-    @keyframes draw {
-        from {
-            stroke-dashoffset: 1;
-        }
-        to {
-            stroke-dashoffset: 0;
-        }
-    }
-    @keyframes land {
-        from {
             opacity: 0;
-            transform: translateY(-14px) scale(0.8);
-        }
-    }
-    @keyframes slip {
-        from {
-            opacity: 0;
-            transform: translateX(10px);
+            transform: translateY(-12px);
         }
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .photo,
-        .thread,
-        .day,
-        .ring,
-        .when {
+        .column,
+        .picture,
+        .ground span,
+        .date,
+        .word {
             animation: none;
         }
-        .para,
-        .end path,
-        .end circle {
+        .para {
             transition: none;
         }
     }

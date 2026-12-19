@@ -44,7 +44,7 @@
     <section class="flex flex-col gap-5" in:rise={{ delay: stagger(0) }}>
         <Greeting name={DEMO_USER.firstName} />
         {#if announcementsQuery.isLoading}
-            <Skeleton class="h-[288px] rounded-hero" />
+            <Skeleton class="h-[260px] rounded-hero" />
         {:else if announcementsQuery.data?.length}
             <StorySlider announcements={announcementsQuery.data} />
         {/if}

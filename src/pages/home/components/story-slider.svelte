@@ -173,12 +173,11 @@
                 <button
                     type="button"
                     onclick={openCurrent}
-                    class="[grid-area:1/1] block w-full px-5 pt-4 pb-5 min-h-[112px] text-start"
+                    class="[grid-area:1/1] flex min-h-[84px] w-full items-center px-5 py-3.5 text-start"
                     in:textIn
                     out:out
                 >
                     <h3 class="text-title-2 text-on-surface line-clamp-2">{current.title}</h3>
-                    <p class="mt-1.5 text-body text-on-surface-variant line-clamp-2">{current.description}</p>
                 </button>
             {/key}
         </div>
