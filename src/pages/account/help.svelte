@@ -134,6 +134,7 @@
             ),
             var(--color-surface-container);
         border: 1px solid color-mix(in srgb, var(--color-primary) 14%, transparent);
+        box-shadow: 0 14px 32px -24px color-mix(in srgb, var(--color-primary) 60%, black);
         animation: rise 600ms var(--ease-decelerate) backwards;
     }
 
@@ -253,6 +254,9 @@
         border-radius: 50%;
         color: var(--color-on-primary);
         background: linear-gradient(150deg, var(--color-primary), color-mix(in srgb, var(--color-primary) 55%, black));
+        box-shadow:
+            0 12px 22px -10px color-mix(in srgb, var(--color-primary) 75%, transparent),
+            inset 0 1px 0 rgb(255 255 255 / 0.25);
         transition: scale var(--duration-base) var(--ease-spring);
     }
 
