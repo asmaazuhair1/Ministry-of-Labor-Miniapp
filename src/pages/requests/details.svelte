@@ -51,6 +51,9 @@
         haptic("success");
     }
 
+    // The submitted data can be changed in the first stage only (initial audit).
+    const canEdit = $derived(isOpen && request?.stages[0]?.state === "current");
+
     // Cancelling is possible until the fees are paid, and always asks first.
     const canCancel = $derived(isOpen && !hasReceipt);
     let cancelOpen = $state(false);
@@ -149,7 +152,7 @@
         <!-- Edit, help and cancel -->
         <div class="mt-2" in:rise={{ delay: stagger(4) }}>
             <RequestAssist
-                canEdit={isOpen}
+                {canEdit}
                 onEdit={() => go(`/services/${request.serviceId}`)}
                 onHelp={() => (helpOpen = true)}
                 {canCancel}

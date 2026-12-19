@@ -7,12 +7,10 @@
      * Help: a question arrives, the team types, and the answer is there.
      * Cancel: the form slides back into its folder, and the folder is crossed. It sits
      * last and alone, and is only there until the fees are paid.
-     * The scenes take turns (half a cycle apart) and rest between. The rule about the
-     * audit stage is a margin note tied to the edit card by a gold thread, since it
-     * only speaks about editing. Without motion each scene shows its happy ending.
+     * The scenes take turns and rest between. Without motion each scene shows its happy ending.
      */
     interface Props {
-        /** The request is still open, so its data can be changed. */
+        /** Still in the first stage, so its data can be changed. */
         canEdit: boolean;
         onEdit: () => void;
         onHelp: () => void;
@@ -94,22 +92,8 @@
         </button>
     </div>
 
-    {#if canEdit}
-        <!-- A margin note on the edit card -->
-        <div class="flex items-start gap-2.5 ps-5">
-            <svg class="thread shrink-0" width="22" height="36" viewBox="0 0 22 36" fill="none" aria-hidden="true">
-                <path d="M19 0 V14 C19 22 14 25 5 25" pathLength="1" />
-                <circle cx="4" cy="25" r="3" />
-            </svg>
-            <p class="note pt-3.5 text-[13px] leading-[22px] text-on-surface-variant">
-                إذا كانت معلومات طلبك غير صحيحة، يمكنك تحديثها من
-                <span class="font-bold text-on-surface">«تحديث الطلب»</span> قبل انتهاء مرحلة التدقيق.
-            </p>
-        </div>
-    {/if}
-
     {#if canCancel}
-        <button type="button" onclick={onCancel} class="tile wide pressable mt-4">
+        <button type="button" onclick={onCancel} class="tile wide pressable mt-3">
             <span class="scene short bg-danger-container/45" aria-hidden="true">
                 <svg viewBox="0 0 160 108" fill="none" class="h-full w-full">
                     <path
@@ -353,16 +337,6 @@
         stroke-linecap: round;
     }
 
-    /* ---------- The note ---------- */
-    .thread path {
-        stroke: var(--color-secondary);
-        stroke-width: 1.5;
-        stroke-dasharray: 1;
-    }
-    .thread circle {
-        fill: var(--color-secondary);
-    }
-
     @media (prefers-reduced-motion: no-preference) {
         .is-seen .wrong {
             animation: wrong var(--cycle) var(--ease-standard) infinite;
@@ -416,22 +390,6 @@
         }
         .is-seen .cross {
             animation: cross var(--cycle) linear calc(var(--cycle) / -4) infinite;
-        }
-        .thread path {
-            stroke-dashoffset: 1;
-        }
-        .thread circle,
-        .note {
-            opacity: 0;
-        }
-        .is-seen .thread path {
-            animation: thread 900ms var(--ease-standard) 500ms forwards;
-        }
-        .is-seen .thread circle {
-            animation: appear 300ms ease-out 1250ms forwards;
-        }
-        .is-seen .note {
-            animation: appear 700ms ease-out 1200ms forwards;
         }
     }
 
@@ -641,16 +599,6 @@
         }
         30% {
             transform: translateY(-4px);
-        }
-    }
-    @keyframes thread {
-        to {
-            stroke-dashoffset: 0;
-        }
-    }
-    @keyframes appear {
-        to {
-            opacity: 1;
         }
     }
 </style>
