@@ -177,7 +177,9 @@
                     in:textIn
                     out:out
                 >
-                    <h3 class="text-title-2 text-on-surface line-clamp-2">{current.title}</h3>
+                    <h3 class="text-[16px] leading-[24px] font-extrabold text-on-surface line-clamp-2">
+                        {current.title}
+                    </h3>
                 </button>
             {/key}
         </div>
