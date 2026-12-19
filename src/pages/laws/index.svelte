@@ -28,22 +28,9 @@
     />
 
     {#if lawsQuery.isLoading}
-        <div class="mt-5 flex flex-col gap-4" aria-busy="true" aria-label="جارٍ التحميل">
+        <div class="mt-5 flex flex-col gap-3" aria-busy="true" aria-label="جارٍ التحميل">
             {#each Array(4) as _, i (i)}
-                <!-- Mirrors the card's two zones so nothing jumps when the real cards land. -->
-                <div class="overflow-hidden rounded-card border border-outline-variant/60 bg-surface-container">
-                    <div class="flex items-center gap-3.5 p-4">
-                        <Skeleton class="h-10 w-10 shrink-0 rounded-[10px]" />
-                        <div class="flex flex-1 flex-col gap-2.5">
-                            <Skeleton class="h-4 w-3/4" />
-                            <Skeleton class="h-3 w-16" />
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-2.5 border-t border-outline-variant/40 px-4 py-3">
-                        <Skeleton class="h-7 w-7 shrink-0 rounded-lg" />
-                        <Skeleton class="h-3.5 w-24" />
-                    </div>
-                </div>
+                <Skeleton class="h-[108px] rounded-card" />
             {/each}
         </div>
     {:else if lawsQuery.error}

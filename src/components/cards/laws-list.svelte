@@ -1,176 +1,224 @@
 <script lang="ts">
     import AppIcon from "@/components/app-icon.svelte";
     import { downloadLaw } from "@/pages/laws/download";
-    import { lawIcon } from "@/pages/laws/helpers";
     import { formatArabicDate } from "@/utils/format.util";
+    import { reducedMotion, rise, stagger } from "@/utils/motion";
     import { go } from "@/utils/navigation";
     import { haptic } from "@/utils/superqi.util";
     import type { LawDocument } from "@/types/content";
 
     /*
-     * Each law is one entry in the ministry's register, the same card on Home and on
-     * the laws page. Two zones: the entry row (an embossed gold seal, the title and the
-     * date) opens the document; the action band recessed under it downloads the file,
-     * with a wash filling from the reading start and a stamp ring pressed from its plate.
+     * Each law is a small sheet of paper: a folded corner and a few printed lines.
+     * Pressing the card lifts the sheet off its twin behind it; the download arrow
+     * drops once into its tray when tapped.
+     * The whole card opens the document; the download is its own action.
      */
     interface Props {
         laws: LawDocument[];
     }
     const { laws }: Props = $props();
 
-    let stamped = $state<string | null>(null);
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    const NUMBER_RE = /\s*رقم\s*(\d+)\s*لسنة\s*(\d+)\s*/;
 
-    function download(law: LawDocument) {
-        haptic("light");
-        clearTimeout(timer);
-        stamped = law.id;
-        timer = setTimeout(() => (stamped = null), 550);
-        downloadLaw(law);
+    function parse(law: LawDocument) {
+        const match = law.title.match(NUMBER_RE);
+        return {
+            number: match?.[1],
+            year: match?.[2],
+            name: match ? law.title.replace(NUMBER_RE, " ").trim() : law.title,
+        };
     }
 
-    $effect(() => () => clearTimeout(timer));
+    let dropped = $state<string | null>(null);
+    function download(law: LawDocument) {
+        haptic("light");
+        dropped = null;
+        requestAnimationFrame(() => (dropped = law.id));
+        downloadLaw(law);
+    }
 </script>
 
-<ul class="flex flex-col gap-4">
+<ul class="flex flex-col gap-3">
     {#each laws as law, i (law.id)}
-        <li>
-            <article class="lc relative overflow-hidden" style:--lc-delay="{i * 70}ms">
-                <button type="button" class="relative block w-full text-start" onclick={() => go(`/laws/${law.id}`)}>
-                    <span class="relative flex items-center gap-3.5 px-4 py-4">
-                        <span class="seal relative grid h-10 w-10 shrink-0 place-items-center rounded-[10px]">
-                            <AppIcon name={lawIcon(law.kind)} size={24} weight="duotone" />
-                        </span>
-                        <span class="relative flex min-w-0 flex-1 flex-col">
-                            <span class="text-[15px] leading-snug font-black text-on-surface">{law.title}</span>
-                            <span
-                                class="mt-1.5 inline-flex w-fit items-center gap-1 text-[10.5px] font-bold text-on-surface-variant"
-                            >
-                                <AppIcon name="calendar" size={12} weight="bold" />
-                                {formatArabicDate(law.date)}
-                            </span>
-                        </span>
+        {@const info = parse(law)}
+        {@const isLaw = law.kind === "law"}
+        <li in:rise|global={{ delay: reducedMotion() ? 0 : stagger(i) }}>
+            <article class="law relative flex items-center gap-3 p-3.5 pe-3 min-[360px]:gap-4">
+                <!-- The sheet -->
+                <span class="paper relative h-[72px] w-[58px] shrink-0" aria-hidden="true">
+                    <span class="sheet back"></span>
+                    <span class="sheet front">
+                        <span class="fold"></span>
+                        <span class="ink" style="--w: 70%"></span>
+                        <span class="ink" style="--w: 52%"></span>
+                        <span class="ink" style="--w: 62%"></span>
+                        <span class="pdf">PDF</span>
+                    </span>
+                </span>
+
+                <!-- Name + meta -->
+                <div class="min-w-0 flex-1">
+                    <h3 class="text-[15px] leading-[24px] font-bold text-on-surface line-clamp-2">
+                        <!-- Stretched link: the whole card opens the document. -->
+                        <button
+                            type="button"
+                            onclick={() => go(`/laws/${law.id}`)}
+                            class="text-start after:absolute after:inset-0 after:rounded-[20px] after:content-['']"
+                            >{info.name}</button
+                        >
+                    </h3>
+                    {#if info.number}
+                        <span class="sr-only">رقم {info.number} لسنة {info.year}</span>
+                    {/if}
+                    <p class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-on-surface-muted">
+                        <span class="kind {isLaw ? '' : 'is-instruction'}">{isLaw ? "قانون" : "تعليمات"}</span>
+                        <span>{info.year ? `لسنة ${info.year}` : formatArabicDate(law.date)}</span>
+                        {#if law.fileSize}
+                            <span class="h-1 w-1 shrink-0 rounded-full bg-outline" aria-hidden="true"></span>
+                            <bdi dir="ltr">{law.fileSize}</bdi>
+                        {/if}
+                    </p>
+                </div>
+
+                <!-- Download -->
+                <button
+                    type="button"
+                    onclick={() => download(law)}
+                    aria-label="تحميل {law.title}"
+                    class="get pressable relative z-10 grid h-11 w-11 shrink-0 place-items-center rounded-full"
+                >
+                    <span class="arrow {dropped === law.id ? 'is-dropping' : ''}">
+                        <AppIcon name="download" size={20} weight="bold" />
                     </span>
                 </button>
-
-                <div class="action relative flex items-center">
-                    <button
-                        type="button"
-                        class="press relative flex min-w-0 flex-1 items-center gap-2.5 px-4 py-3 text-start"
-                        aria-label="تحميل المستند: {law.title}"
-                        onclick={() => download(law)}
-                    >
-                        <span class="wash pointer-events-none absolute inset-0" aria-hidden="true"></span>
-                        <span class="plate relative grid h-7 w-7 shrink-0 place-items-center rounded-lg">
-                            <span class="relative z-10 flex"><AppIcon name="download" size={16} weight="bold" /></span>
-                            {#if stamped === law.id}
-                                <span class="pulse absolute inset-0 rounded-lg" aria-hidden="true"></span>
-                            {/if}
-                        </span>
-                        <span class="relative text-[13px] font-bold text-on-surface">تحميل المستند</span>
-                    </button>
-                </div>
             </article>
         </li>
     {/each}
 </ul>
 
 <style>
-    .lc {
-        border-radius: var(--radius-card);
-        border: 1px solid color-mix(in srgb, var(--color-outline-variant) 60%, transparent);
+    .law {
+        border-radius: 20px;
+        border: 1px solid var(--color-outline-variant);
         background: var(--color-surface-container);
-        box-shadow: var(--shadow-soft);
-        animation: lc-in 420ms cubic-bezier(0.16, 1, 0.3, 1) var(--lc-delay) backwards;
+        transition:
+            transform var(--duration-fast) var(--ease-standard),
+            box-shadow var(--duration-base) var(--ease-standard);
+    }
+    .law:active {
+        transform: scale(0.985);
     }
 
-    /* Embossed seal plate: a gold hairline and a lit top edge, struck into the card. */
-    .seal {
-        color: var(--color-secondary);
-        background: color-mix(in srgb, var(--color-secondary) 9%, var(--color-surface-container));
-        box-shadow:
-            inset 0 0 0 1px color-mix(in srgb, var(--color-secondary) 28%, transparent),
-            inset 0 1px 0 rgb(255 255 255 / 0.55);
-        animation: lc-seal 460ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--lc-delay) + 180ms) backwards;
-    }
-
-    /* Recessed continuation of the card, not a control sitting on it. */
-    .action {
-        background: color-mix(in srgb, var(--color-surface-container-high) 45%, transparent);
-    }
-    .action::before {
-        content: "";
+    /* ---------- The sheet ---------- */
+    .sheet {
         position: absolute;
-        inset-inline: 0;
-        top: 0;
-        height: 1px;
+        inset: 0 4px;
+        border-radius: 8px;
+        border: 1px solid var(--color-outline-variant);
+        background: var(--color-surface-container);
+        transition: transform var(--duration-base) var(--ease-decelerate);
+    }
+    .back {
+        background: var(--color-surface-container-high);
+        transform: translate(-4px, 3px) rotate(-6deg);
+        transform-origin: 30% 100%;
+    }
+    .front {
+        overflow: visible;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        padding: 18px 8px 0;
+        box-shadow: 0 4px 10px rgb(17 27 25 / 0.06);
+    }
+    /* Press: the top sheet lifts, the one behind fans a little further. */
+    .law:active .front {
+        transform: translateY(-3px);
+    }
+    .law:active .back {
+        transform: translate(-6px, 3px) rotate(-10deg);
+    }
+    .fold {
+        position: absolute;
+        top: -1px;
+        left: -1px;
+        width: 13px;
+        height: 13px;
+        background: linear-gradient(135deg, transparent 50%, var(--color-surface-container-high) 50%);
+        border-bottom-right-radius: 3px;
+    }
+    /* File-type label stuck on the sheet's lower corner. */
+    .pdf {
+        position: absolute;
+        right: -5px;
+        bottom: 7px;
+        padding: 1px 5px;
+        border-radius: 5px;
+        background: var(--color-secondary);
+        color: #fff;
+        font-size: 9px;
+        font-weight: 800;
+        line-height: 13px;
+        letter-spacing: 0.04em;
+        box-shadow: 0 2px 6px color-mix(in srgb, var(--color-secondary) 35%, transparent);
+    }
+    .ink {
+        height: 3px;
+        width: var(--w);
+        border-radius: 9px;
         background: var(--color-outline-variant);
     }
 
-    /* The press wash fills from the reading start. */
-    .wash {
-        background: color-mix(in srgb, var(--color-secondary) 22%, transparent);
-        transform: scaleX(0);
-        transform-origin: right;
-        transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+    /* ---------- Meta ---------- */
+    .kind {
+        padding: 1px 8px;
+        border-radius: 99px;
+        font-weight: 700;
+        background: var(--color-secondary-container);
+        color: color-mix(in srgb, var(--color-secondary) 70%, black);
     }
-    :global([dir="ltr"]) .wash {
-        transform-origin: left;
-    }
-    .press:active .wash {
-        transform: scaleX(1);
-    }
-
-    .plate {
-        color: var(--color-secondary);
-        background: color-mix(in srgb, var(--color-secondary) 12%, var(--color-surface-container));
-        box-shadow:
-            inset 0 0 0 1px color-mix(in srgb, var(--color-secondary) 34%, transparent),
-            inset 0 1px 0 rgb(255 255 255 / 0.6);
-        transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .press:active .plate {
-        transform: translateY(1px) scale(0.94);
+    .kind.is-instruction {
+        background: var(--color-primary-container);
+        color: var(--color-primary);
     }
 
-    /* The stamp press: a ring radiating out of the plate. */
-    .pulse {
-        border: 1.5px solid var(--color-secondary);
-        animation: lc-pulse 550ms ease-out forwards;
+    /* ---------- Download ---------- */
+    .get {
+        border: 1px solid color-mix(in srgb, var(--color-primary) 25%, var(--color-outline-variant));
+        color: var(--color-primary);
+        background: var(--color-surface-container);
+        transition: background-color var(--duration-fast) var(--ease-standard);
     }
-
-    @keyframes lc-in {
-        from {
-            opacity: 0;
-            transform: translateY(10px);
+    .get:active {
+        background: var(--color-primary-container);
+    }
+    .arrow {
+        display: grid;
+    }
+    .arrow.is-dropping {
+        animation: drop 520ms var(--ease-standard);
+    }
+    @keyframes drop {
+        0% {
+            transform: none;
+        }
+        35% {
+            transform: translateY(5px) scaleY(0.88);
+        }
+        70% {
+            transform: translateY(-2px);
+        }
+        100% {
+            transform: none;
         }
     }
-    @keyframes lc-seal {
-        from {
-            opacity: 0;
-            transform: scale(0.82);
-        }
-    }
-    @keyframes lc-pulse {
-        from {
-            opacity: 0.5;
-            transform: scale(1);
-        }
-        to {
-            opacity: 0;
-            transform: scale(2.1);
-        }
-    }
-
     @media (prefers-reduced-motion: reduce) {
-        .lc,
-        .seal,
-        .pulse {
-            animation: none;
-        }
-        .wash,
-        .plate {
+        .law,
+        .sheet {
             transition: none;
+        }
+        .arrow.is-dropping {
+            animation: none;
         }
     }
 </style>

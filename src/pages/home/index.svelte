@@ -124,9 +124,9 @@
     <section in:rise={{ delay: stagger(4) }}>
         <SectionHeader title="القوانين والتعليمات" actionLabel="الكل" onAction={() => go("/laws")} />
         {#if lawsQuery.isLoading}
-            <div class="flex flex-col gap-4">
+            <div class="flex flex-col gap-3">
                 {#each Array(4) as _, i (i)}
-                    <Skeleton class="h-[124px] rounded-card" />
+                    <Skeleton class="h-[108px] rounded-card" />
                 {/each}
             </div>
         {:else}
