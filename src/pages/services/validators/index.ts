@@ -10,12 +10,12 @@ export const VALIDATORS: Record<string, Validator> = {
     nationalId: (value) => {
         const digits = convertArabicToEnglishNumbers(value).replace(/\s/g, "");
         if (!digits) return null;
-        return /^\d{12}$/.test(digits) ? null : "رقم الهوية يجب أن يتكوّن من ١٢ رقماً";
+        return /^\d{12}$/.test(digits) ? null : "رقم الهوية يجب أن يتكوّن من 12 رقماً";
     },
     phone: (value) => {
         const digits = convertArabicToEnglishNumbers(value).replace(/\s/g, "");
         if (!digits) return null;
-        return /^07\d{9}$/.test(digits) ? null : "رقم هاتف غير صحيح (مثال: ٠٧XXXXXXXXX)";
+        return /^07\d{9}$/.test(digits) ? null : "رقم هاتف غير صحيح (مثال: 07XXXXXXXXX)";
     },
     arabicName: (value) => {
         if (!value.trim()) return null;

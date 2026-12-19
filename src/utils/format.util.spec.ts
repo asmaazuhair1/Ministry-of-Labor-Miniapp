@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arabicCountNoun } from "./format.util";
+import { arabicCountNoun, formatArabicDate, formatArabicDateTime, formatCurrencyIQD } from "./format.util";
 
 const FORMS: [string, string, string, string] = ["خدمة متاحة", "خدمتان متاحتان", "خدمات متاحة", "خدمة متاحة"];
 
@@ -23,5 +23,13 @@ describe("readingMinutes", () => {
     });
     it("scales with length", () => {
         expect(readingMinutes(Array(540).fill("كلمة").join(" "))).toBe(3);
+    });
+});
+
+describe("digits", () => {
+    it("writes dates, times and amounts with Western digits", () => {
+        expect(formatArabicDate("2026-11-03T12:00:00")).toBe("3 تشرين الثاني 2026");
+        expect(formatCurrencyIQD(10000)).toBe("10,000 د.ع");
+        expect(formatArabicDateTime("2026-11-03T09:20:00")).not.toMatch(/[٠-٩]/);
     });
 });

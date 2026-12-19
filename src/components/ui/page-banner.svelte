@@ -10,7 +10,7 @@
         /** Second part of the title, in gold. */
         accent?: string;
         description?: string;
-        /** Optional count pill opposite the title, e.g. "٦ مستند". */
+        /** Optional count pill opposite the title, e.g. "6 مستند". */
         badge?: string;
     }
     const { title, accent = "", description = "", badge = "" }: Props = $props();

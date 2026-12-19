@@ -32,7 +32,7 @@ const fNationalId: FormField = {
     name: "nationalId",
     label: "رقم الهوية الوطنية الموحدة",
     type: "national-id",
-    placeholder: "١٢ رقماً",
+    placeholder: "12 رقماً",
     required: true,
     validation: ["nationalId"],
     hint: "يُقبل الإدخال بالأرقام العربية أو الإنجليزية.",
@@ -94,7 +94,7 @@ const GENERIC_REQUEST = {
     eligibility: ["أن يكون المتقدم عراقي الجنسية."],
     declarations: ["أقر بأن جميع البيانات المقدمة صحيحة وتحت مسؤوليتي القانونية."],
     fee: null,
-    processingTime: "تقديري: من ٧ إلى ١٥ يوم عمل",
+    processingTime: "تقديري: من 7 إلى 15 يوم عمل",
     workflow: WF_NO_PAYMENT,
     schema: [
         personalSection,
@@ -160,7 +160,7 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
         eligibility: ["أن يمتلك المتقدم مشروعاً مسجلاً لدى الوزارة."],
         declarations: ["أقر بأن جميع البيانات المقدمة صحيحة.", "أتعهد بسداد أقساط القرض في مواعيدها."],
         fee: null,
-        processingTime: "تقديري: من ١٥ إلى ٣٠ يوم عمل",
+        processingTime: "تقديري: من 15 إلى 30 يوم عمل",
         workflow: WF_NO_PAYMENT,
         schema: [
             personalSection,
@@ -226,7 +226,7 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
             "أتعهد بإبلاغ الوزارة بأي تغيير يطرأ على بيانات المشروع.",
         ],
         fee: null,
-        processingTime: "تقديري: من ١٠ إلى ٢٠ يوم عمل",
+        processingTime: "تقديري: من 10 إلى 20 يوم عمل",
         workflow: WF_NO_PAYMENT,
         schema: [
             personalSection,
@@ -279,7 +279,7 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
             "أتعهد بتحمّل المسؤولية القانونية في حال ثبوت خلاف ذلك.",
         ],
         fee: null,
-        processingTime: "تقديري: من ٣ إلى ٧ أيام عمل",
+        processingTime: "تقديري: من 3 إلى 7 أيام عمل",
         workflow: WF_SIMPLE,
         schema: [
             personalSection,

@@ -35,8 +35,8 @@ describe("validateFieldValue", () => {
     it("checks numbers and their range", () => {
         const f: FieldConfig = { name: "x", label: "العدد", type: "number", min: 1, max: 30 };
         expect(validateFieldValue(f, "٥")).toBeNull();
-        expect(validateFieldValue(f, "40")).toContain("٣٠");
-        expect(validateFieldValue(f, "0")).toContain("١");
+        expect(validateFieldValue(f, "40")).toContain("30");
+        expect(validateFieldValue(f, "0")).toContain("1");
     });
 
     it("caps multiple selections", () => {
@@ -48,7 +48,7 @@ describe("validateFieldValue", () => {
             options: ["a", "b", "c"].map((v) => ({ value: v, label: v })),
         };
         expect(validateFieldValue(f, ["a", "b"])).toBeNull();
-        expect(validateFieldValue(f, ["a", "b", "c"])).toBe("يمكنك اختيار ٢ كحد أقصى");
+        expect(validateFieldValue(f, ["a", "b", "c"])).toBe("يمكنك اختيار 2 كحد أقصى");
     });
 
     it("needs every cascade level", () => {

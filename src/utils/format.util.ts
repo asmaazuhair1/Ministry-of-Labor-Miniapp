@@ -1,15 +1,16 @@
-const LOCALE = "ar-IQ";
+/** Arabic words with Western digits (1234) everywhere in the app. */
+const LOCALE = "ar-IQ-u-nu-latn";
 
 function toDate(value: string | Date): Date {
     return value instanceof Date ? value : new Date(value);
 }
 
-/** e.g. ٢ تشرين الثاني ٢٠٢٦ */
+/** e.g. 2 تشرين الثاني 2026 */
 export function formatArabicDate(value: string | Date): string {
     return new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "long", year: "numeric" }).format(toDate(value));
 }
 
-/** e.g. ٢ تشرين الثاني ٢٠٢٦ - ٩:٢٠ ص */
+/** e.g. 2 تشرين الثاني 2026 - 9:20 ص */
 export function formatArabicDateTime(value: string | Date): string {
     const d = toDate(value);
     const date = new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "long", year: "numeric" }).format(d);
@@ -17,17 +18,17 @@ export function formatArabicDateTime(value: string | Date): string {
     return `${date} - ${time}`;
 }
 
-/** Render a number with Arabic-Indic digits. */
+/** Render a number with Western digits and grouping, e.g. 10,000 */
 export function formatArabicNumber(value: number): string {
     return new Intl.NumberFormat(LOCALE).format(value);
 }
 
-/** e.g. ١٠٬٠٠٠ د.ع */
+/** e.g. 10,000 د.ع */
 export function formatCurrencyIQD(amount: number): string {
     return `${formatArabicNumber(amount)} د.ع`;
 }
 
-/** e.g. قبل ٣ أيام */
+/** e.g. قبل 3 أيام */
 export function formatRelativeArabic(value: string | Date): string {
     const d = toDate(value);
     const diffMs = d.getTime() - Date.now();
@@ -54,7 +55,7 @@ export function arabicCountNoun(count: number, forms: [string, string, string, s
     return forms[3];
 }
 
-/** Day of month only, e.g. ٣ */
+/** Day of month only, e.g. 3 */
 export function formatArabicDay(value: string | Date): string {
     return new Intl.DateTimeFormat(LOCALE, { day: "numeric" }).format(toDate(value));
 }
@@ -64,7 +65,7 @@ export function formatArabicMonth(value: string | Date): string {
     return new Intl.DateTimeFormat(LOCALE, { month: "long" }).format(toDate(value));
 }
 
-/** Year only, e.g. ٢٠٢٦ */
+/** Year only, e.g. 2026 */
 export function formatArabicYear(value: string | Date): string {
     return new Intl.DateTimeFormat(LOCALE, { year: "numeric" }).format(toDate(value));
 }
@@ -75,7 +76,7 @@ export function readingMinutes(text: string): number {
     return Math.max(1, Math.round(words / 180));
 }
 
-/** e.g. "قراءة في دقيقة" / "٣ دقائق قراءة" */
+/** e.g. "قراءة في دقيقة" / "3 دقائق قراءة" */
 export function readingLabel(text: string): string {
     const n = readingMinutes(text);
     if (n === 1) return "قراءة في دقيقة";

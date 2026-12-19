@@ -21,7 +21,7 @@ export const REQUEST_DETAILS: RequestDetail[] = [
         formData: [
             { label: "الاسم الرباعي واللقب", value: "أسماء زهير" },
             { label: "رقم الهوية الوطنية", value: "199012345678" },
-            { label: "عدد أفراد الأسرة", value: "٥" },
+            { label: "عدد أفراد الأسرة", value: "5" },
             { label: "نوع السكن", value: "إيجار" },
         ],
         documents: [{ name: "صورة الهوية الوطنية", fileName: "id-card.jpg" }],
@@ -54,7 +54,7 @@ export const REQUEST_DETAILS: RequestDetail[] = [
         formData: [
             { label: "اسم صاحب العمل / الشركة", value: "شركة الرافدين للمقاولات" },
             { label: "المسمى الوظيفي", value: "فني كهرباء" },
-            { label: "الأجر الشهري", value: "٧٥٠٬٠٠٠ د.ع" },
+            { label: "الأجر الشهري", value: "750,000 د.ع" },
         ],
         documents: [{ name: "نسخة من العقد", fileName: "contract.pdf" }],
         payment: { amount: 10000, currency: "IQD", paid: false, label: "رسم توثيق تقديري (تجريبي)" },

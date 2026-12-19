@@ -44,7 +44,7 @@
             <button
                 type="button"
                 onclick={() => go(`/requests/${request.id}`)}
-                aria-label="{request.serviceTitle}، {def.label}، {p.percent}٪"
+                aria-label="{request.serviceTitle}، {def.label}، {p.percent}%"
                 class="glass-card pressable relative flex h-full w-full flex-col overflow-hidden p-4 text-start"
             >
                 <!-- Same glass as the cards on «طلباتي»: soft lights under a frosted layer. -->
@@ -111,7 +111,7 @@
                         <span class="block truncate text-label {STATUS_TOKEN_TEXT[def.token]}">{p.current}</span>
                     </span>
                     <span class="shrink-0 text-title-2 tabular-nums {STATUS_TOKEN_TEXT[def.token]}"
-                        >{p.percent}<span class="text-caption">٪</span></span
+                        >{p.percent}<span class="text-caption">%</span></span
                     >
                 </span>
             </button>

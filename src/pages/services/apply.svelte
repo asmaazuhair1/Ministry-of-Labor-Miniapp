@@ -310,7 +310,9 @@
                     <div class="relative flex h-[58px] items-center pt-[18px]">
                         <span class="flex-1 text-[16px] font-bold text-on-surface">
                             {values.birthDate
-                                ? new Date(values.birthDate).toLocaleDateString("ar-IQ", { dateStyle: "long" })
+                                ? new Date(values.birthDate).toLocaleDateString("ar-IQ-u-nu-latn", {
+                                      dateStyle: "long",
+                                  })
                                 : ""}
                         </span>
                         <AppIcon name="calendar" size={18} class="shrink-0 -translate-y-1 text-on-surface-muted" />
