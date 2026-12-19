@@ -134,7 +134,6 @@
             ),
             var(--color-surface-container);
         border: 1px solid color-mix(in srgb, var(--color-primary) 14%, transparent);
-        box-shadow: 0 14px 32px -24px color-mix(in srgb, var(--color-primary) 60%, black);
         animation: rise 600ms var(--ease-decelerate) backwards;
     }
 
@@ -254,9 +253,6 @@
         border-radius: 50%;
         color: var(--color-on-primary);
         background: linear-gradient(150deg, var(--color-primary), color-mix(in srgb, var(--color-primary) 55%, black));
-        box-shadow:
-            0 12px 22px -10px color-mix(in srgb, var(--color-primary) 75%, transparent),
-            inset 0 1px 0 rgb(255 255 255 / 0.25);
         transition: scale var(--duration-base) var(--ease-spring);
     }
 
@@ -286,6 +282,12 @@
     }
 
     /* two soft halos keep spreading from the dial */
+    /* out of the grid, so the handset alone sits in the centre */
+    .halo {
+        position: absolute;
+        inset: 0;
+    }
+
     .halo i {
         position: absolute;
         z-index: -1;
@@ -314,16 +316,13 @@
         border-radius: var(--radius-card);
         background: var(--color-surface-container);
         border: 1px solid color-mix(in srgb, var(--color-primary) 14%, transparent);
-        transition:
-            border-color 400ms ease,
-            box-shadow 400ms ease;
+        transition: border-color 400ms ease;
         animation: rise 600ms var(--ease-decelerate) backwards;
         animation-delay: calc(80ms + min(var(--i), 7) * 50ms);
     }
 
     .faq.open {
         border-color: color-mix(in srgb, var(--color-primary) 35%, transparent);
-        box-shadow: 0 14px 32px -22px color-mix(in srgb, var(--color-primary) 60%, black);
     }
 
     .question {
@@ -443,7 +442,6 @@
         color: var(--color-primary);
         background: var(--color-primary-container);
         border: 1px solid color-mix(in srgb, var(--color-primary) 22%, transparent);
-        box-shadow: 0 0 0 4px rgb(255 255 255 / 0.7);
     }
 
     .bubble {
@@ -455,7 +453,6 @@
         border-radius: 12px;
         border-start-start-radius: 4px; /* points at the headset */
         background: var(--color-surface-container);
-        box-shadow: 0 6px 16px -12px color-mix(in srgb, var(--color-primary) 55%, black);
     }
 
     .answer {
