@@ -2,7 +2,8 @@
     import type { Snippet } from "svelte";
     import IconFrame from "@/components/ui/icon-frame.svelte";
     import LatticePattern from "@/assets/patterns/lattice-pattern.svelte";
-    import { formatArabicDate } from "@/utils/format.util";
+    import OrnamentDivider from "@/components/editorial/ornament-divider.svelte";
+    import { formatArabicDay, formatArabicMonth, formatArabicYear } from "@/utils/format.util";
     import { rise, stagger } from "@/utils/motion";
 
     /*
@@ -117,13 +118,18 @@
         {/each}
     </div>
 
-    <!-- Date: the same glass pill as the announcement card, on the photo's top corner -->
+    <!-- Date, on a white plate over the photo's top corner -->
     <time
         datetime={date}
-        class="date absolute top-4 start-4 rounded-pill border border-white/30 bg-white/20 px-3 py-1 text-caption font-bold text-white shadow-[0_4px_14px_rgb(0_0_0/0.18)] backdrop-blur-md backdrop-saturate-150"
+        class="date absolute top-4 start-gutter flex items-center gap-2.5 rounded-card bg-surface-container px-3 py-1.5"
         style="view-transition-name: {kind}-date-{id}"
     >
-        {formatArabicDate(date)}
+        <span class="text-[22px] leading-[28px] font-bold text-primary tabular-nums">{formatArabicDay(date)}</span>
+        <span class="line" aria-hidden="true"></span>
+        <span class="grid text-[12px] leading-[16px]">
+            <span class="font-bold text-on-surface">{formatArabicMonth(date)}</span>
+            <span class="text-on-surface-variant tabular-nums">{formatArabicYear(date)}</span>
+        </span>
     </time>
 
     <div class="relative px-gutter pt-3 pb-10">
@@ -134,10 +140,12 @@
             {#each words as word, i (i)}<span class="word" style:--i={Math.min(i, 12)}>{word}</span>{" "}{/each}
         </h1>
 
+        <OrnamentDivider delay={1300} class="mt-3 mb-2" />
+
         {#each paragraphs as paragraph, i (i)}
             <p
                 use:reveal
-                class="para {i ? 'mt-4' : 'mt-2'} text-[14px] leading-[26px] text-pretty text-on-surface"
+                class="para {i ? 'mt-4' : ''} text-[14px] leading-[26px] text-pretty text-on-surface"
                 style:--i={i}
             >
                 {paragraph}
@@ -218,7 +226,15 @@
 
     /* ---------- The date ---------- */
     .date {
+        box-shadow: 0 6px 18px rgb(17 27 25 / 0.14);
         animation: settle 800ms var(--ease-spring) 1150ms both;
+    }
+    .line {
+        width: 1.5px;
+        height: 26px;
+        border-radius: 1px;
+        background: var(--color-secondary);
+        animation: grow 700ms var(--ease-standard) 1600ms both;
     }
 
     /* ---------- The text ---------- */
@@ -277,11 +293,18 @@
         }
     }
 
+    @keyframes grow {
+        from {
+            transform: scaleY(0);
+        }
+    }
+
     @media (prefers-reduced-motion: reduce) {
         .column,
         .picture,
         .ground span,
         .date,
+        .line,
         .word {
             animation: none;
         }
