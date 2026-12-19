@@ -5,6 +5,7 @@
     import Button from "@/components/ui/button.svelte";
     import CountUp from "@/components/ui/count-up.svelte";
     import PaymentDue from "@/components/requests/payment-due.svelte";
+    import PhotoUploadSheet from "@/components/requests/photo-upload-sheet.svelte";
     import ReceiptCard from "@/components/requests/receipt-card.svelte";
     import RequestAssist from "@/components/requests/request-assist.svelte";
     import StatusNote from "@/components/requests/status-note.svelte";
@@ -16,7 +17,7 @@
     import { go, goReplace } from "@/utils/navigation";
     import { haptic } from "@/utils/superqi.util";
     import { createQuery } from "@/hooks/create-query.svelte";
-    import { cancelRequest, getRequestById } from "./service";
+    import { cancelRequest, getRequestById, replacePhoto } from "./service";
     import type { RequestDetail, RequestDocument } from "@/types/requests";
 
     interface Props {
@@ -28,9 +29,9 @@
         key: "request-details",
         fetcher: () => getRequestById(params?.requestId ?? ""),
     });
-    /** The request as it stands after the citizen cancelled it here. */
-    let cancelled = $state<RequestDetail | null>(null);
-    const request = $derived(cancelled ?? query.data ?? null);
+    /** The request as it stands after the citizen changed it here. */
+    let updated = $state<RequestDetail | null>(null);
+    const request = $derived(updated ?? query.data ?? null);
     const def = $derived(request ? STATUS_DEFINITIONS[request.status] : null);
     const latestMessage = $derived(request?.messages[request.messages.length - 1]);
     const isOpen = $derived(!!request && !isClosed(request.status));
@@ -65,7 +66,7 @@
         cancelling = true;
         cancelError = "";
         try {
-            cancelled = (await cancelRequest(request.id)).data;
+            updated = (await cancelRequest(request.id)).data;
             cancelOpen = false;
             haptic("success");
             window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" });
@@ -74,6 +75,16 @@
         } finally {
             cancelling = false;
         }
+    }
+
+    // A photo the ministry asked to replace.
+    let photoOpen = $state(false);
+    async function sendPhoto(file: File) {
+        if (!request) return;
+        updated = (await replacePhoto(request.id, file)).data;
+        photoOpen = false;
+        haptic("success");
+        window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" });
     }
 
     // Sheets: attachment preview, receipt, help.
@@ -116,7 +127,13 @@
             </div>
         {:else if latestMessage}
             <div in:rise={{ delay: stagger(1) }}>
-                <StatusNote status={request.status} message={latestMessage} />
+                <StatusNote
+                    status={request.status}
+                    message={latestMessage}
+                    action={request.photoNeeded
+                        ? { label: "رفع الصورة", icon: "camera", onClick: () => (photoOpen = true) }
+                        : undefined}
+                />
             </div>
         {/if}
 
@@ -221,6 +238,8 @@
         {/if}
         <Button variant="ghost" block class="mt-4" onclick={() => (previewDoc = null)}>إغلاق</Button>
     </Sheet>
+
+    <PhotoUploadSheet open={photoOpen} onClose={() => (photoOpen = false)} onSend={sendPhoto} />
 
     <Sheet open={cancelOpen} title="إلغاء الطلب؟" onClose={() => !cancelling && (cancelOpen = false)}>
         <p class="text-body text-on-surface-variant">

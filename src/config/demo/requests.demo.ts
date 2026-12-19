@@ -178,6 +178,7 @@ export const REQUEST_DETAILS: RequestDetail[] = [
             { label: "مركز التدريب المفضل", value: "مركز بغداد للتدريب المهني" },
         ],
         documents: [{ name: "صورة شخصية", fileName: "photo.jpg" }],
+        photoNeeded: "صورة شخصية",
         payment: { amount: 5000, currency: "IQD", paid: true, label: "رسم تسجيل تقديري (تجريبي)" },
         messages: [
             {

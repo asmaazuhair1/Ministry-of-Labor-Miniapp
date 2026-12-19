@@ -18,8 +18,7 @@ export function getRequestById(requestId: string) {
  * lasts until the app reloads. The path keeps what was done and ends at the cancelling.
  */
 export function cancelRequest(requestId: string) {
-    const index = REQUEST_DETAILS.findIndex((r) => r.id === requestId);
-    const current = REQUEST_DETAILS[index];
+    const current = REQUEST_DETAILS.find((r) => r.id === requestId);
     if (!current || isClosed(current.status) || current.payment?.paid) {
         return Promise.reject(new Error("لا يمكن إلغاء هذا الطلب."));
     }
@@ -43,12 +42,48 @@ export function cancelRequest(requestId: string) {
             },
         ],
     };
-    REQUEST_DETAILS[index] = cancelled;
-    const summary = REQUEST_SUMMARIES.findIndex((r) => r.id === requestId);
-    REQUEST_SUMMARIES[summary] = {
-        ...REQUEST_SUMMARIES[summary],
-        status: cancelled.status,
-        stages: cancelled.stages,
-    };
+    store(cancelled);
     return demoRequest<RequestDetail>(cancelled, 700);
+}
+
+/**
+ * Send a new photo in place of the one the ministry could not use. DEMO: the photo
+ * stays on this device and the change lasts until the app reloads.
+ */
+export function replacePhoto(requestId: string, file: File) {
+    const current = REQUEST_DETAILS.find((r) => r.id === requestId);
+    if (!current?.photoNeeded || isClosed(current.status)) {
+        return Promise.reject(new Error("لا يحتاج هذا الطلب إلى صورة جديدة."));
+    }
+
+    const name = current.photoNeeded;
+    const updated: RequestDetail = {
+        ...current,
+        status: "data-review",
+        photoNeeded: undefined,
+        documents: current.documents.map((d) =>
+            d.name === name ? { name, fileName: file.name, url: URL.createObjectURL(file), isImage: true } : d,
+        ),
+        messages: [
+            ...current.messages,
+            {
+                id: "photo-replaced",
+                title: "تم استلام الصورة",
+                body: "سيراجع الموظف المختص صورتك الجديدة لإكمال تدقيق طلبك.",
+                date: new Date().toISOString(),
+            },
+        ],
+    };
+    store(updated);
+    return demoRequest<RequestDetail>(updated, 700);
+}
+
+/** Keep a changed request in the demo data, for its details and for the lists. */
+function store(request: RequestDetail) {
+    const replace = <T extends RequestSummary>(list: T[], change: (item: T) => T) => {
+        const index = list.findIndex((r) => r.id === request.id);
+        if (index >= 0) list[index] = change(list[index]);
+    };
+    replace(REQUEST_DETAILS, () => request);
+    replace(REQUEST_SUMMARIES, (r) => ({ ...r, status: request.status, stages: request.stages }));
 }

@@ -1,5 +1,6 @@
 <script lang="ts">
     import AppIcon from "@/components/app-icon.svelte";
+    import Button from "@/components/ui/button.svelte";
     import { isClosed, STATUS_DEFINITIONS } from "@/config/status.config";
     import { formatRelativeArabic } from "@/utils/format.util";
     import type { RequestMessage, RequestStatus } from "@/types/requests";
@@ -13,8 +14,10 @@
     interface Props {
         status: RequestStatus;
         message: RequestMessage;
+        /** What the citizen has to do now, when the message asks for something. */
+        action?: { label: string; icon: string; onClick: () => void };
     }
-    const { status, message }: Props = $props();
+    const { status, message, action }: Props = $props();
 
     const def = $derived(STATUS_DEFINITIONS[status]);
     const moving = $derived(!isClosed(status));
@@ -43,6 +46,9 @@
             <p class="mt-1 text-[13px] leading-[22px] text-on-surface-variant">{message.body}</p>
         </div>
     </div>
+    {#if action}
+        <Button block icon={action.icon} class="mt-4" onclick={action.onClick}>{action.label}</Button>
+    {/if}
 </section>
 
 <style>

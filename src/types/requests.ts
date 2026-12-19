@@ -58,6 +58,8 @@ export interface RequestDetail extends RequestSummary {
     /** Typed answers of a schema-driven form; shown instead of formData when present. */
     fields?: SubmittedField[];
     documents: RequestDocument[];
+    /** Name of the submitted photo the ministry asked to replace, when there is one. */
+    photoNeeded?: string;
     payment: PaymentInfo | null;
     messages: RequestMessage[];
 }
