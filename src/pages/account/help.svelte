@@ -134,7 +134,7 @@
             ),
             var(--color-surface-container);
         border: 1px solid color-mix(in srgb, var(--color-primary) 14%, transparent);
-        box-shadow: 0 14px 32px -24px color-mix(in srgb, var(--color-primary) 60%, black);
+        box-shadow: 0 10px 28px -16px color-mix(in srgb, var(--color-primary) 32%, transparent);
         animation: rise 600ms var(--ease-decelerate) backwards;
     }
 
