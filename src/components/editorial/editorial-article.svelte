@@ -140,7 +140,7 @@
             {#each words as word, i (i)}<span class="word" style:--i={Math.min(i, 12)}>{word}</span>{" "}{/each}
         </h1>
 
-        <OrnamentDivider delay={1300} class="mt-3 mb-2" />
+        <OrnamentDivider delay={150} class="mt-3 mb-2" />
 
         {#each paragraphs as paragraph, i (i)}
             <p
@@ -227,28 +227,28 @@
     /* ---------- The date ---------- */
     .date {
         box-shadow: 0 6px 18px rgb(17 27 25 / 0.14);
-        animation: settle 800ms var(--ease-spring) 1150ms both;
+        animation: settle 800ms var(--ease-spring) 200ms both;
     }
     .line {
         width: 1.5px;
         height: 26px;
         border-radius: 1px;
         background: var(--color-secondary);
-        animation: grow 700ms var(--ease-standard) 1600ms both;
+        animation: grow 700ms var(--ease-standard) 450ms both;
     }
 
-    /* ---------- The text ---------- */
+    /* ---------- The text: readable at once, while the photo is still unrolling ---------- */
     .word {
         display: inline-block;
-        animation: surface 700ms var(--ease-decelerate) calc(1000ms + var(--i) * 70ms) both;
+        animation: surface var(--duration-slow) var(--ease-decelerate) calc(var(--i) * 20ms) both;
     }
     .para {
         opacity: 0;
         transform: translateY(12px);
         transition:
-            opacity 800ms var(--ease-decelerate),
-            transform 800ms var(--ease-decelerate);
-        transition-delay: calc(1400ms + min(var(--i), 3) * 160ms);
+            opacity var(--duration-slow) var(--ease-decelerate),
+            transform var(--duration-slow) var(--ease-decelerate);
+        transition-delay: calc(100ms + min(var(--i), 3) * var(--duration-stagger));
     }
     .para:global([data-seen]) {
         opacity: 1;

@@ -87,7 +87,7 @@
         border-radius: var(--radius-card);
         border: 1px solid color-mix(in srgb, var(--color-outline-variant) 70%, transparent);
         background: var(--color-surface-container);
-        animation: rise 480ms cubic-bezier(0.22, 1, 0.36, 1) 1380ms backwards;
+        animation: rise 480ms cubic-bezier(0.22, 1, 0.36, 1) 240ms backwards;
     }
     .pdf {
         color: var(--color-primary);

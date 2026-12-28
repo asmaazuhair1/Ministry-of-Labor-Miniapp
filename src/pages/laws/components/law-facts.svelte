@@ -26,7 +26,7 @@
 <section aria-label="تفاصيل الوثيقة">
     <dl class="grid grid-cols-2 gap-3">
         {#each tiles as tile, i (tile.key)}
-            <div class="tile flex flex-col gap-2.5 p-3.5" style:animation-delay="{1100 + i * 70}ms">
+            <div class="tile flex flex-col gap-2.5 p-3.5" style:animation-delay="{80 + i * 40}ms">
                 <span
                     class="icon grid h-8 w-8 place-items-center rounded-full"
                     style:animation-delay="{2000 + i * 2000}ms"

@@ -113,7 +113,7 @@
         will-change: transform, opacity;
     }
 
-    /* ── portrait: the tile sits on a soft blob that slowly breathes ── */
+    /* ── portrait: the tile sits on a soft uneven blob; turning it reads as breathing, without repainting ── */
     .portrait {
         position: relative;
         flex-shrink: 0;
@@ -351,8 +351,8 @@
 
     @keyframes blob {
         to {
-            border-radius: 56% 44% 54% 46% / 44% 56% 46% 54%;
-            rotate: 10deg;
+            rotate: 32deg;
+            scale: 1.04;
         }
     }
 

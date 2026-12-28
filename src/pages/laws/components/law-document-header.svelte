@@ -7,8 +7,8 @@
      * The document itself, drawn as a small folio beside its title: a sheet with a
      * folded corner resting on a second sheet, its lines ruled in one after another,
      * and a gold seal carrying the document's glyph stamped onto its foot.
-     * Entrance, once: the sheets settle, the lines rule in, the seal is pressed on and
-     * a ring spreads from it, then the title rises. Afterwards the folio floats, a band
+     * Entrance, once: the title rises at once, so it can be read while the sheets
+     * settle, the lines rule in, the seal is pressed on and a ring spreads from it. Afterwards the folio floats, a band
      * of light crosses the sheet, a caret blinks at the last line and the seal keeps a
      * slow pulse. Nothing moves under reduced motion.
      */
@@ -135,17 +135,22 @@
     }
 
     .title {
-        animation: rise 500ms var(--ease) 920ms backwards;
+        animation: rise 500ms var(--ease) backwards;
     }
 
     .float {
         animation: float 5.5s ease-in-out 1.6s infinite;
     }
+    /* Crosses from the inline start to the inline end; moved by translate, so it costs no layout. */
     .sheen {
-        inset-inline-start: -60%;
+        --way: -1;
+        inset-inline-start: 0;
         background: linear-gradient(100deg, transparent 0%, rgb(255 255 255 / 0.7) 50%, transparent 100%);
         opacity: 0;
         animation: sheen 6s ease-in-out 2.2s infinite;
+    }
+    :global([dir="ltr"]) .sheen {
+        --way: 1;
     }
 
     @keyframes float {
@@ -156,19 +161,19 @@
     @keyframes sheen {
         0% {
             opacity: 0;
-            inset-inline-start: -60%;
+            translate: calc(var(--way) * -120%) 0;
         }
         10% {
             opacity: 1;
         }
         40% {
             opacity: 1;
-            inset-inline-start: 110%;
+            translate: calc(var(--way) * 220%) 0;
         }
         41%,
         100% {
             opacity: 0;
-            inset-inline-start: 110%;
+            translate: calc(var(--way) * 220%) 0;
         }
     }
     @keyframes caret {

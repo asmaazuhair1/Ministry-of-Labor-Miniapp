@@ -28,18 +28,20 @@
     const finished = $derived(isClosed(request.status));
 
     let seen = $state(false);
+    /** On screen right now: the endless motions rest while the card is scrolled away. */
+    let near = $state(false);
     function watch(node: Element) {
         if (typeof IntersectionObserver === "undefined") {
             seen = true;
+            near = true;
             return;
         }
         const io = new IntersectionObserver(
             ([entry]) => {
-                if (!entry.isIntersecting) return;
-                seen = true;
-                io.disconnect();
+                near = entry.isIntersecting;
+                if (entry.intersectionRatio >= 0.3) seen = true;
             },
-            { threshold: 0.3 },
+            { threshold: [0, 0.3] },
         );
         io.observe(node);
         return { destroy: () => io.disconnect() };
@@ -50,9 +52,9 @@
     type="button"
     use:watch
     onclick={() => onClick(request.id)}
-    class="card group relative block w-full overflow-hidden text-start {seen ? 'is-seen' : ''} {finished
-        ? 'is-finished'
-        : ''}"
+    class="card group relative block w-full overflow-hidden text-start {seen ? 'is-seen' : ''} {near
+        ? ''
+        : 'is-away'} {finished ? 'is-finished' : ''}"
     style="--tone: var(--color-{status.token}); --tone-soft: var(--color-{status.token}-container)"
 >
     <!-- Lights behind the glass -->
@@ -316,6 +318,12 @@
         to {
             transform: translateX(-100%);
         }
+    }
+    .is-away .light,
+    .is-away .ring::before,
+    .is-away .beacon::after,
+    .is-away .pulse {
+        animation-play-state: paused;
     }
     @media (prefers-reduced-motion: reduce) {
         .card,
